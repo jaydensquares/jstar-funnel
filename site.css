@@ -85,7 +85,8 @@ h1, h2, h3 { letter-spacing:-.028em; line-height:1.08; margin:0; font-optical-si
   .mega .promo { grid-column:1 / -1; }
   .mega .mob { display:flex !important; }
 }
-@media (max-width:560px) { .mega .w { grid-template-columns:1fr; } .right .btn { padding:9px 12px; } }
+@media (max-width:560px) { .mega .w { grid-template-columns:1fr; } .right .btn { padding:9px 12px; } .right { gap:6px; } .themebtn { width:38px; height:38px; } .burger { width:40px; height:40px; } }
+@media (max-width:400px) { .right .btn { padding:8px 10px; font-size:13.5px; } .brand { font-size:17px; gap:7px; } .themebtn { display:none; } }
 .mega .mob { display:none; grid-column:1 / -1; flex-direction:column; gap:2px; border-top:1px solid var(--line); padding-top:12px; }
 .mega .mob a { text-decoration:none; font-weight:700; padding:12px 0; font-size:17px; }
 

@@ -4,7 +4,7 @@
 export const GROUPS = [
   { name: 'Find leads', items: ['seller-funnel', 'owner-lists', 'agent-offers', 'driving-for-dollars', 'skip-tracing'] },
   { name: 'Run deals', items: ['deal-analyzer', 'photo-to-arv', 'deal-pipeline'] },
-  { name: 'Close & sell', items: ['contracts', 'cash-buyers'] },
+  { name: 'Close & sell', items: ['contracts', 'cash-buyers', 'dispo-desk'] },
   { name: 'Automate', items: ['jstar-ai', 'gohighlevel'] },
 ];
 
@@ -248,6 +248,33 @@ export const FEATURES = {
     ],
     swap: { was: 'Texting buyers one by one from your contacts', wasPrice: 'your time', now: 'one tap' },
     related: ['gohighlevel', 'photo-to-arv', 'contracts'],
+  },
+
+  'dispo-desk': {
+    name: 'Dispo desk', short: 'Built for dispo agents', isNew: true,
+    title: 'Dispo Desk: Software for Wholesale Disposition Agents', desc: 'Add a deal you\'re selling, build a buyer page with photos and AI after-repair renders, blast matching cash buyers by email and text, and take every offer in one place.',
+    h1: 'Built for dispo agents. <em>Sell the deal, not the busywork.</em>',
+    lead: 'Selling your own deals or a partner\'s? Add the address and your price, build a buyer page with photos and AI after-repair renders, send it to every buyer it fits by email or text, and line up the offers side by side.',
+    visual: { type: 'shot', src: '/media/site/c-dispo.jpg', alt: 'Dispo desk on a phone: a deal under offer with price to buyers, ARV, repairs, buyer profit and an accepted offer' },
+    how: [['Add the deal', 'Address and price to buyers. Leave ARV and repairs blank and we pull them from comps.'], ['Build the buyer page', 'Photos, numbers and AI renders of the finished rehab, at one link.'], ['Blast and take offers', 'Email or text every matching buyer, then pick the best offer.']],
+    details: [
+      ['Every deal you\'re selling', 'Selling, under offer, sold and closed, with the price, ARV and buyer profit on each.'],
+      ['Comps on demand', 'Leave ARV and repairs blank and they fill in from comps (uses 1 analysis).'],
+      ['Buyer deal page', 'A link with photos, numbers and potential profit. Buyers make an offer or ask for a showing.'],
+      ['AI after repairs', 'Turn any photo into a concept of the finished rehab. Buyers see it labeled "AI concept".'],
+      ['Email blasts', 'A clean deal email to every buyer you pick, with unsubscribes handled.'],
+      ['Texts', 'One tap per buyer from your phone, or everyone at once through GoHighLevel.'],
+      ['Offers side by side', 'Every offer with price, close time and proof of funds. Accept one and call or text the buyer.'],
+      ['Alerts by email', 'New offers and showing requests go straight to your inbox.'],
+      ['From any address', 'Hit Send to buyers after Run an address and the deal opens in your Dispo desk.'],
+    ],
+    swap: { was: 'Spreadsheets, group texts and a Canva flyer', wasPrice: 'your time', now: 'one desk' },
+    faq: [
+      ['I don\'t find my own deals. Is this for me?', 'Yes. Pick "Dispo agent" when you sign up or in Settings and the app opens on your Dispo desk. Every other tool is still there if you want it.'],
+      ['Where do offers go?', 'Into the deal\'s Offers tab, and to the email you set for new leads and buyer offers in Settings.'],
+      ['Do buyers need an account?', 'No. They open the link, see the deal and send an offer.'],
+    ],
+    related: ['cash-buyers', 'photo-to-arv', 'deal-analyzer'],
   },
 
   'jstar-ai': {
