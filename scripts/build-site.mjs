@@ -51,7 +51,8 @@ function head({ title, desc, canonical, image = '/media/vsl.jpg', extra = '' }) 
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css?v=${V}">
-${extra}</head>
+${extra}<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>`;
 }
