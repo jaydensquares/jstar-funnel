@@ -173,7 +173,7 @@
     ];
     if (c.plan?.customDomain) items.push({ done: c.user.domain?.status === 'live', t: 'Connect your own domain', d: 'Optional. Run your funnel on a domain you own.', href: '#domain', a: 'Connect' });
     const n = items.filter(x => x.done).length;
-    if (n === items.length || store.get('jsGsHide:' + c.user.id)) { host.innerHTML = ''; return; }
+    if (n === items.length || c.user.demo || store.get('jsGsHide:' + c.user.id)) { host.innerHTML = ''; return; }
     host.innerHTML = `<section class="gs" id="gsCard"><div class="gs-top"><b>Getting started</b><span>${n} of ${items.length} done <button class="gs-x" type="button" id="gsHide">Hide</button></span></div>
       <div class="gs-bar"><i style="width:${n / items.length * 100}%"></i></div>
       <ul>${items.filter(x => !x.done).map(x => `<li class="${x.done ? 'done' : ''}"><span class="ck"></span><span class="gt">${esc(x.t)}<small>${esc(x.d)}</small></span>${x.done ? '' : `<a href="${esc(x.href)}"${x.ext ? ' target="_blank" rel="noopener"' : ''}>${esc(x.a)}</a>`}</li>`).join('')}</ul></section>`;
@@ -184,7 +184,7 @@
     // c: { user, plan, leads, usage, funnelUrl }
     init(c, { checklistHost } = {}) {
       ctx = c; checklist(checklistHost, c);
-      if (c.plan?.tier && c.plan.tier !== 'trial' && !store.get(KEY())) setTimeout(welcome, 400);
+      if (c.plan?.tier && c.plan.tier !== 'trial' && !c.user?.demo && !store.get(KEY())) setTimeout(welcome, 400);
     },
     refresh(c, host) { ctx = { ...ctx, ...c }; checklist(host, ctx); },
     start() { if (!card) startTour(); },

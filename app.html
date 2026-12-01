@@ -505,7 +505,7 @@
     let ok = ['leads', 'buyers', 'tools', 'funnel', 'ads', 'domain', 'account', 'affiliate'].includes(t) ? t : 'leads';
     if (document.body.classList.contains('member') && ['funnel', 'ads', 'domain'].includes(ok)) ok = 'leads';
     if (plan.tier === 'trial' && ok !== 'account' && ok !== 'affiliate') { history.replaceState(null, '', '#account'); return tab(); } // no plan: only Plan & account
-    document.querySelectorAll('[data-p]').forEach(s => s.hidden = s.dataset.p !== ok);
+    document.querySelectorAll('[data-p]:not(a)').forEach(s => s.hidden = s.dataset.p !== ok);
     document.querySelectorAll('.side a[data-t]').forEach(a => a.classList.toggle('on', a.dataset.t === ok));
     if (ok === 'domain') loadDomain();
     if (ok === 'buyers') loadBuyers();

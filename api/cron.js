@@ -53,7 +53,7 @@ export default async function handler(req, res) {
   const mName = new Date(mStart + DAY).toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' });
   const out = [];
 
-  const users = (await listDocs('users')).filter(u => !u.disabled && !u.memberOf && (isActive(u) || isOperator(u)));
+  const users = (await listDocs('users')).filter(u => !u.disabled && !u.demo && !u.memberOf && (isActive(u) || isOperator(u)));
   for (const u of users) {
     try {
       const s = u.settings || {}, to = s.notifyEmail || u.email, state = (await getDoc(`t/${u.id}/cron`).catch(() => null)) || {};

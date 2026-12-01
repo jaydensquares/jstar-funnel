@@ -9,6 +9,7 @@ import { listSubs, arrFrom } from '../lib/arr.js';
 import { meterKey, allowances } from '../lib/meter.js';
 import { accountCost, vendorSpend, unitCosts, KINDS } from '../lib/costs.js';
 import { getAff, saveAff, totals, payOut, publicAff } from '../lib/affiliate.js';
+import { demoUser, seedDemo } from '../lib/demo.js';
 
 export const maxDuration = 60;
 const ID = /^[a-z0-9]{6,32}$/;
@@ -39,7 +40,7 @@ export default async function handler(req, res) {
 
   try {
     if (b.action === 'list') {
-      const users = await listDocs('users');
+      const users = (await listDocs('users')).filter(u => !u.demo); // the demo login isn't a customer
       const m = month();
       const rows = await Promise.all(users.map(async u => row(u,
         await getDoc(`t/${u.id}/usage/${m}`).catch(() => null),
@@ -70,7 +71,7 @@ export default async function handler(req, res) {
       try {
         const r = arrFrom(await listSubs());
         const users = await listDocs('users').catch(() => []);
-        const manual = users.filter(u => !u.stripeSubId && u.plan?.tier && !['trial'].includes(u.plan.tier) && !u.operator).length;
+        const manual = users.filter(u => !u.stripeSubId && u.plan?.tier && !['trial'].includes(u.plan.tier) && !u.operator && !u.demo).length;
         return res.status(200).json({ ...r, manual });
       } catch (e) {
         console.error('admin arr', e.message);
@@ -116,6 +117,15 @@ export default async function handler(req, res) {
       if (!op.operator || op.disabled) op = await saveUser({ ...op, operator: true, disabled: false });
       res.setHeader('Set-Cookie', sessionCookie(op.id, op.sessVer || 0));
       return res.status(200).json({ ok: true, url: '/app#leads', email: op.email });
+    }
+
+    if (b.action === 'demo' || b.action === 'demoReset') {
+      // Demo mode: sign this browser into the demo account (sample data), or put its sample data back
+      const notify = String(process.env.NOTIFY_EMAIL || '').split(/[,\s]+/).find(e => e.includes('@'))?.toLowerCase();
+      const { u, fresh } = await demoUser(notify);
+      const seeded = (fresh || b.action === 'demoReset' || !(await countDocs(`t/${u.id}/leads`).catch(() => 0))) ? await seedDemo(u) : null;
+      if (b.action === 'demo') res.setHeader('Set-Cookie', sessionCookie(u.id, u.sessVer || 0));
+      return res.status(200).json({ ok: true, url: '/app#leads', seeded });
     }
 
     if (!ID.test(String(b.id || ''))) return res.status(400).json({ error: 'Bad account id.' });

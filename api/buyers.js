@@ -2,6 +2,7 @@
 // GET ?u=<token> unsubscribes one buyer (link in every blast email).
 import crypto from 'node:crypto';
 import { getActor } from '../lib/auth.js';
+import { isDemoAddress } from '../lib/demoaddr.js';
 import { getDoc, putDoc, deleteDoc, listDocs, newId } from '../lib/db.js';
 import { getDeal, saveDeal } from '../lib/store.js';
 import { getGhl, saveGhl, dropGhl, publicGhl, testGhl, ghlText } from '../lib/ghl.js';
@@ -157,10 +158,12 @@ export default async function handler(req, res) {
             footer: `${esc(biz.company || '')}${mailAddr ? '<br>' + esc(mailAddr) : ''}<br>You're receiving this because you're on our cash buyers list. <a href="${unsub}" style="color:#a5a5a5;text-decoration:underline">Unsubscribe</a>` }),
         };
       };
-      let sent = 0, failed = 0;
-      for (let i = 0; i < to.length; i += 100) {
-        const r = await fetch('https://api.resend.com/emails/batch', { method: 'POST', headers: { Authorization: `Bearer ${key2}`, 'Content-Type': 'application/json' }, body: JSON.stringify(to.slice(i, i + 100).map(body)) });
-        if (r.ok) sent += Math.min(100, to.length - i); else { failed += Math.min(100, to.length - i); console.error('blast', r.status, (await r.text().catch(() => '')).slice(0, 300)); }
+      // Demo-account sample buyers count as sent without emailing anyone
+      const real = to.filter(x => !isDemoAddress(x.email));
+      let sent = to.length - real.length, failed = 0;
+      for (let i = 0; i < real.length; i += 100) {
+        const r = await fetch('https://api.resend.com/emails/batch', { method: 'POST', headers: { Authorization: `Bearer ${key2}`, 'Content-Type': 'application/json' }, body: JSON.stringify(real.slice(i, i + 100).map(body)) });
+        if (r.ok) sent += Math.min(100, real.length - i); else { failed += Math.min(100, real.length - i); console.error('blast', r.status, (await r.text().catch(() => '')).slice(0, 300)); }
       }
       if (!sent) return res.status(502).json({ error: 'Emails didn\'t send. Check that your sending domain is verified.' });
       await saveDeal({ ...deal, blasts: [...(deal.blasts || []), { at: Date.now(), sent, price }].slice(-20), history: [...(deal.history || []), { at: Date.now(), text: `Sent to ${sent} buyer${sent > 1 ? 's' : ''}${price ? ' at ' + $$(price) : ''}` }] }, sc);
