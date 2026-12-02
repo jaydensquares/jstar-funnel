@@ -4,7 +4,8 @@
 export const GROUPS = [
   { name: 'Find leads', items: ['seller-funnel', 'owner-lists', 'agent-offers', 'driving-for-dollars', 'skip-tracing'] },
   { name: 'Run deals', items: ['deal-analyzer', 'photo-to-arv', 'deal-pipeline'] },
-  { name: 'Close & sell', items: ['contracts', 'cash-buyers', 'dispo-desk'] },
+  { name: 'Close & sell', items: ['contracts', 'e-signatures', 'cash-buyers', 'dispo-desk'] },
+  { name: 'Follow up', items: ['email-campaigns', 'automations', 'booking-calendar', 'forms'] },
   { name: 'Automate', items: ['jstar-ai', 'gohighlevel'] },
 ];
 
@@ -275,6 +276,106 @@ export const FEATURES = {
       ['Do buyers need an account?', 'No. They open the link, see the deal and send an offer.'],
     ],
     related: ['cash-buyers', 'photo-to-arv', 'deal-analyzer'],
+  },
+
+  'e-signatures': {
+    name: 'E-signatures', short: 'Sellers sign on their phone', isNew: true,
+    title: 'E-Signatures for Wholesale Contracts', desc: 'Send the purchase agreement, assignment or JV agreement for signature straight from the deal. The seller signs on their phone, and everyone gets the signed copy with an audit trail.',
+    h1: 'Get the contract signed <em>before you leave the driveway.</em>',
+    lead: 'Open the deal, tap Send for signature, and sign it yourself. The seller gets a link by email (or you text it), reads the contract and signs on their phone. When everyone has signed, you both get the signed copy.',
+    visual: { type: 'shot', src: '/media/site/c-sign.jpg', alt: 'A seller signing a purchase agreement on a phone, with the buyer signature already on the page' },
+    how: [['Sign it yourself', 'Draw your signature or type your name.'], ['Send the link', 'By email, or text it from your phone.'], ['They sign on their phone', 'Everyone gets the signed copy.']],
+    details: [
+      ['Purchase, assignment and JV', 'Any contract JStar Pro fills in from the deal can go out for signature.'],
+      ['Draw or type', 'Signers can draw with a finger or type their name.'],
+      ['Know where it stands', 'See when they opened it, send a reminder, or cancel it.'],
+      ['Audit trail', 'Every signed copy ends with a certificate: who signed, when, from what IP, and a fingerprint of the exact contract text.'],
+      ['Saved on the deal', 'The deal history shows when it went out and when it was fully signed.'],
+      ['Print or PDF', 'Signers and you can save the signed copy as a PDF.'],
+    ],
+    note: 'Electronic signatures are valid for real estate contracts under the federal ESIGN Act and the Texas Uniform Electronic Transactions Act. The contracts are templates, so have a real estate attorney review them once.',
+    swap: { was: 'DocuSign or Dotloop on top of everything else', wasPrice: 'another subscription', now: 'included' },
+    faq: [
+      ['Does the seller need an account?', 'No. They open the link, read it, and sign. It works on any phone.'],
+      ['Can more than one person sign?', 'Yes. Add a second seller and each gets their own link.'],
+    ],
+    related: ['contracts', 'deal-pipeline', 'booking-calendar'],
+  },
+
+  'email-campaigns': {
+    name: 'Email campaigns', short: 'Drips to sellers and buyers', isNew: true,
+    title: 'Email Drip Campaigns for Wholesalers', desc: 'Send a series of emails to your seller leads or cash buyers on a schedule. Comes with a ready-made seller nurture sequence. Unsubscribes and your address are handled on every email.',
+    h1: 'Keep following up <em>after you stop thinking about it.</em>',
+    lead: 'Most deals come from the seller who wasn\'t ready the first time. Write a few emails once, pick who gets them, and JStar Pro sends them on schedule: right away, then day 4, day 10, day 21, and beyond.',
+    visual: { type: 'browser', src: '/media/site/campaigns.jpg', alt: 'An email campaign called Seller nurture going to new and contacted leads, with the first email written out' },
+    how: [['Pick a list', 'Seller leads by status and score, or cash buyers by type.'], ['Write the emails', 'Or start from the 5-email seller nurture.'], ['Start it', 'Email 1 goes now, the rest go on schedule.']],
+    details: [
+      ['Seller nurture, ready to go', 'Five emails over 45 days for leads that haven\'t sold yet. Edit anything.'],
+      ['Personalized', '{first_name}, {address}, your name and phone fill in for each person.'],
+      ['Buyer lists too', 'Warm up your cash buyers and ask for their buy box.'],
+      ['Unsubscribes handled', 'Every email has an unsubscribe link and your business address. Unsubscribed people are skipped everywhere.'],
+      ['Add people automatically', 'With an automation, every new lead joins the campaign on its own.'],
+      ['See who got what', 'Who\'s on it, which email they\'re on, and who finished or unsubscribed.'],
+    ],
+    swap: { was: 'Mailchimp plus copying leads in by hand', wasPrice: 'another subscription', now: 'included' },
+    related: ['automations', 'seller-funnel', 'cash-buyers'],
+  },
+
+  'automations': {
+    name: 'Automations', short: 'When this happens, do that', isNew: true,
+    title: 'Real Estate Wholesaling Automations', desc: 'Email new leads the moment they come in, get alerts on hot leads and buyer offers, add people to campaigns and update lead status automatically.',
+    h1: 'Follow up in seconds, <em>even when you\'re on another call.</em>',
+    lead: 'Pick what should trigger it, like a new lead, a booked walkthrough, a buyer offer or a signed contract, then pick what happens: email them, alert you, wait a few days, add them to a campaign. Start from a ready-made one or build your own.',
+    visual: { type: 'browser', src: '/media/site/automations.jpg', alt: 'An automation that emails every new seller lead right away' },
+    how: [['Pick the trigger', 'New lead, lead status, form, booking, offer, signed contract or deal stage.'], ['Add the steps', 'Email them, alert me, wait, add to a campaign, set the status.'], ['Turn it on', 'It runs every time, and you can see how often it ran.']],
+    details: [
+      ['Speed to lead', 'Email every new seller the moment they fill out your funnel.'],
+      ['Hot lead alerts', 'Only fire on leads that score HOT, or on leads from a certain source.'],
+      ['Offer alerts', 'Know the second a buyer makes an offer on your deal page.'],
+      ['Waits', 'Follow up a day or a week later, automatically.'],
+      ['Works with everything', 'Forms, bookings, campaigns, e-signatures and your deal pipeline all trigger automations.'],
+      ['Ready-made', 'Seven ready-made automations to start from.'],
+    ],
+    swap: { was: 'Zapier or a GoHighLevel workflow you have to build', wasPrice: 'another subscription', now: 'included' },
+    related: ['email-campaigns', 'seller-funnel', 'jstar-ai'],
+  },
+
+  'booking-calendar': {
+    name: 'Calendar & booking', short: 'Sellers pick a walkthrough time', isNew: true,
+    title: 'Booking Calendar for Seller Walkthroughs', desc: 'A booking page where sellers and buyers pick a time for a walkthrough or call. It shows up after your funnel, sends confirmations, and keeps your appointments in one place.',
+    h1: 'Let sellers book the walkthrough <em>themselves.</em>',
+    lead: 'Set your hours once. Share your booking link, or let it show up right after a seller fills out your funnel. They pick a time, both of you get a confirmation with an add-to-calendar link, and the appointment lands on your calendar.',
+    visual: { type: 'shot', src: '/media/site/c-book.jpg', alt: 'A seller picking a property walkthrough time on a phone' },
+    how: [['Set your hours', 'Days, times, notice and the gap between appointments.'], ['Share the link', 'Or let it show after your funnel.'], ['Show up', 'Confirmations and cancel links are handled.']],
+    details: [
+      ['Meeting types', 'Walkthrough, phone call, or your own, each with its own length and location.'],
+      ['Right after the funnel', 'Sellers who just asked for an offer can book a walkthrough on the next screen.'],
+      ['Confirmations', 'Both of you get an email with an add-to-calendar link. They can cancel from the email.'],
+      ['Your appointments', 'Upcoming, past and canceled, with call and text buttons.'],
+      ['Add your own', 'Put in appointments you set over the phone.'],
+      ['Their time zone', 'The booking page shows times in the visitor\'s own time zone.'],
+    ],
+    swap: { was: 'Calendly, plus texting back and forth to find a time', wasPrice: 'another subscription', now: 'included' },
+    related: ['seller-funnel', 'automations', 'e-signatures'],
+  },
+
+  'forms': {
+    name: 'Forms & surveys', short: 'Lead forms and buyer sign-ups', isNew: true,
+    title: 'Forms for Seller Leads and Cash Buyer Sign-Ups', desc: 'Build seller lead forms, cash buyer sign-ups and surveys with their own link. Seller responses become scored leads and buyer responses go straight into your buyers list.',
+    h1: 'A form for anything, <em>wired into your leads and buyers.</em>',
+    lead: 'Need a buyer sign-up for a REIA meetup, or a lead form for a landing page? Build it in a minute, share the link, and every answer goes where it belongs: seller forms create scored leads, buyer forms fill your buyers list.',
+    visual: { type: 'browser', src: '/media/site/forms.jpg', alt: 'A cash buyer sign-up form in the form builder, set to add responses to the buyers list' },
+    how: [['Start from a template', 'Seller lead form, cash buyer sign-up, or blank.'], ['Edit the questions', 'Short answer, dropdown, checkboxes, yes/no and more.'], ['Share the link', 'Responses become leads, buyers or survey answers.']],
+    details: [
+      ['Seller forms become leads', 'With an address and phone, the lead gets the same comps, offer range and score as your funnel.'],
+      ['Buyer sign-ups', 'Areas, price range and what they buy go straight into your buyers list.'],
+      ['9 kinds of questions', 'Short answer, paragraph, email, phone, number, dropdown, checkboxes, yes/no, date.'],
+      ['Responses and CSV', 'See every response and download them.'],
+      ['Email alerts', 'Get an email for every response, or send them to a thank-you page.'],
+      ['Spam trap', 'Bots get caught before they reach your inbox.'],
+    ],
+    swap: { was: 'Jotform or Google Forms, then copying answers over', wasPrice: 'your time', now: 'included' },
+    related: ['seller-funnel', 'cash-buyers', 'automations'],
   },
 
   'jstar-ai': {
