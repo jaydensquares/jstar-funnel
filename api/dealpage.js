@@ -6,6 +6,7 @@
 //   POST { action: get | save | addPhoto | removePhoto | offerStatus, dealId }   signed in: manage the page
 // Docs: <base>/dpage/<dealId> page settings · dp/<token> → { scope, dealId } · dpimg/<token>/<id> photo
 //       <base>/doffers/<dealId> { items: [...] }
+import { runAutomations } from '../lib/automations.js';
 import crypto from 'node:crypto';
 import { getActor, getUserById, bizOf, OWNER_BIZ, sendPlainEmail } from '../lib/auth.js';
 import { getDeal, saveDeal } from '../lib/store.js';
@@ -224,6 +225,7 @@ export default async function handler(req, res) {
     if (items.length >= MAX_OFFERS) return res.status(429).json({ error: 'This deal has too many requests right now. Call us instead.' });
     if (items.some(x => x.at > Date.now() - 60e3 && ((o.email && x.email === o.email) || (o.phone && x.phone === o.phone)))) return res.status(200).json({ ok: true });
     await putDoc(`${base(r.scope)}/doffers/${r.dealId}`, { items: [...items, o] }, { keep: 2 });
+    if (kind === 'offer') await runAutomations(r.scope, 'offer_received', { dealId: r.dealId, offer: o }).catch(e => console.error('automations', e.message));
     const fresh = await getDeal(r.dealId, r.scope);
     if (fresh) await saveDeal({ ...fresh, history: [...(fresh.history || []), { at: o.at, text: kind === 'offer' ? `Offer from ${o.name}: ${$$(o.price)}` : `Showing request from ${o.name}` }].slice(-50) }, r.scope).catch(() => {});
     const biz = await bizFor(r.scope);

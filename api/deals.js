@@ -1,5 +1,6 @@
 // Operator deal pipeline: list / get / save / delete (PIN-gated, private Blob storage)
 import { getActor } from '../lib/auth.js';
+import { runAutomations } from '../lib/automations.js';
 import { listDeals, getDeal, saveDeal, deleteDeal } from '../lib/store.js';
 import { getDoc } from '../lib/db.js';
 import { addrKey } from '../lib/skip.js';
@@ -50,8 +51,11 @@ export default async function handler(req, res) {
       else if (!prev) { const k = addrKey(sc, d.address); const c = k && await getDoc(k).catch(() => null); if (c?.skip) d.skip = c.skip; } // traced on Run an address before saving
       if (!d.address?.street) return res.status(400).json({ error: 'Deal needs an address.' });
       if (prev && prev.status !== d.status) d.history.push({ at: Date.now(), text: `Status: ${prev.status} → ${d.status}` });
+      const moved = prev && prev.status !== d.status ? d.status : !prev ? d.status : null;
       if (!prev) d.history.push({ at: Date.now(), text: 'Deal created' });
-      return res.status(200).json({ deal: await saveDeal(d, sc) });
+      const savedDeal = await saveDeal(d, sc);
+      if (moved && !actor.owner) await runAutomations(sc, 'deal_status', { dealId: savedDeal.id, status: moved }).catch(e => console.error('automations', e.message));
+      return res.status(200).json({ deal: savedDeal });
     }
     if (b.action === 'delete') return res.status(200).json({ ok: await deleteDeal(String(b.id || ''), sc) });
     return res.status(400).json({ error: 'Unknown action.' });

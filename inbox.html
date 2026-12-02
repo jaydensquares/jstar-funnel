@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inbox | JStar Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+  .acct-only { display:none !important; } body.acct .acct-only { display:inline !important; } body.acct .owner-only { display:none !important; }
+  .ibox { display:grid; grid-template-columns:320px minmax(0,1fr); gap:0; border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--card); min-height:560px; }
+  .ths { border-right:1px solid var(--line); overflow:auto; max-height:70vh; } .th { display:block; width:100%; text-align:left; border:0; border-bottom:1px solid var(--line); background:none; padding:12px 14px; cursor:pointer; font:inherit; color:inherit; }
+  .th:hover { background:var(--bg); } .th.on { background:var(--bg); box-shadow:inset 3px 0 0 var(--ink); } .th b { display:flex; justify-content:space-between; gap:8px; font-size:14px; } .th b span { font-weight:500; color:var(--muted); font-size:12px; white-space:nowrap; }
+  .th small { display:block; color:var(--muted); font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px; } .th .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#2563eb; margin-right:6px; }
+  .conv { display:flex; flex-direction:column; min-width:0; } .ch { display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--line); flex-wrap:wrap; } .ch .m { flex:1; min-width:0; } .ch b { display:block; } .ch small { color:var(--muted); } .ch .btn { width:auto; padding:7px 12px; font-size:13px; }
+  .msgs { flex:1; overflow:auto; padding:16px; display:flex; flex-direction:column; gap:8px; max-height:58vh; min-height:300px; background:var(--bg); }
+  .bub { max-width:76%; padding:9px 13px; border-radius:16px; font-size:14.5px; line-height:1.4; white-space:pre-wrap; word-wrap:break-word; } .bub.in { align-self:flex-start; background:var(--card); border:1px solid var(--line); border-bottom-left-radius:5px; }
+  .bub.out { align-self:flex-end; background:var(--ink); color:var(--card); border-bottom-right-radius:5px; } .bub small { display:block; font-size:11px; opacity:.65; margin-top:3px; } .bub.sys { align-self:center; background:none; color:var(--muted); font-size:12.5px; padding:2px; }
+  .comp { display:flex; gap:8px; padding:12px; border-top:1px solid var(--line); } .comp textarea { flex:1; margin:0; min-height:44px; max-height:140px; resize:vertical; font:15px/1.4 var(--body); } .comp .btn { width:auto; align-self:flex-end; }
+  .setup { max-width:560px; }
+  @media (max-width:860px) { .ibox { grid-template-columns:1fr; } .ths { max-height:260px; border-right:0; border-bottom:1px solid var(--line); } }
+</style>
+<link rel="stylesheet" href="/pro.css">
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/kit.css">
+<script src="/kit.js"></script>
+<script src="/acct.js"></script>
+</head>
+<body class="shell">
+<aside class="side"><div class="brandbox"><a class="logo" href="/app">JStar <span>Pro</span></a><div class="ws" id="ws">Owner</div></div>
+<nav class="snav" aria-label="Main"><a class="acct-only" href="/app#leads" data-t="leads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h5l2 3h4l2-3h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/></svg>Leads</a><a href="/underwriting"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V4.5h7V7"/><path d="M3 12.5h18"/></svg>Deals</a><span class="sh">Sell</span><a href="/dispo" data-p="dispo" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h13"/><path d="M12 6l6 6-6 6"/><path d="M21 5v14"/></svg>Dispo desk</a><a class="acct-only" href="/app#buyers" data-t="buyers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c1.6.8 2.6 2.6 3 5.5"/></svg>Buyers</a><span class="sh">Find &amp; analyze</span><a href="/operator"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Run an address</a><a href="/batch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>Batch</a><a href="/photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo estimate</a><a class="on" href="/list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Owner lists</a><a href="/drive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14M6 17l1.5-5h9L18 17"/><path d="M7.5 12l1.5-4h6l1.5 4"/><circle cx="8" cy="18.5" r="1.5"/><circle cx="16" cy="18.5" r="1.5"/></svg>Driving for dollars</a><a href="/offers" data-p="offers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>Agent offers</a><span class="sh acct-only">Funnel</span><a class="acct-only" href="/app#funnel" data-t="funnel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>Funnel &amp; business</a><a class="acct-only" href="/app#ads" data-t="ads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Ad tracking</a><a class="acct-only" href="/app#domain" data-t="domain"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>Domain</a></nav>
+<div class="foot snav"><a class="acct-only" href="/app#account" data-t="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Plan &amp; account</a></div></aside>
+
+<main class="wrap page">
+  <div class="ph"><div><h1>Inbox</h1><p>Texts and calls with sellers and buyers from your own business number. Replies land here and in your email.</p></div></div>
+
+  <section class="card" id="gate">
+    <h1>Operator access</h1>
+    <p class="sub">Enter your PIN to open Inbox.</p>
+    <form id="pinForm" autocomplete="off">
+      <label class="f" for="pin">PIN</label>
+      <input type="password" id="pin" inputmode="numeric" autocomplete="current-password" required>
+      <div class="err" id="pinErr" role="alert"></div>
+      <button class="btn" id="pinBtn" type="submit">Unlock</button>
+    </form>
+    <p class="sub" style="margin-top:12px">Have an account? <a href="/login?next=/inbox">Log in</a></p>
+  </section>
+
+  <div id="appv" hidden>
+    <section class="card setup" id="setup" hidden>
+      <h2>Get your business number</h2>
+      <p class="note2" style="margin:0 0 12px">A local number for texting and calling sellers and buyers. Texts and calls show up here, calls ring your cell, and missed calls go to voicemail.</p>
+      <div class="g2"><div><label class="f" for="area">Area code you want</label><input type="text" id="area" inputmode="numeric" maxlength="3" placeholder="214"></div><div><label class="f" for="cell0">Your cell (calls ring here)</label><input type="tel" id="cell0"></div></div>
+      <p class="note2">Included with your plan. Texting turns on for your number after a one-time carrier registration, which we handle. Calls work right away.</p>
+      <div class="err" id="sErr" role="alert"></div>
+      <div class="acts"><button type="button" class="btn" id="getNum">Get my number</button></div>
+    </section>
+    <div id="main" hidden>
+      <div class="pstats" id="stats"></div>
+      <div class="hrow"><div class="seg" role="tablist"><button type="button" class="on" data-f="all">All</button><button type="button" data-f="unread">Unread</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="newBtn" style="width:auto">New text</button><button type="button" class="btn ghost" id="bulkBtn" style="width:auto">Bulk text</button><button type="button" class="btn ghost" id="setBtn" style="width:auto">Settings</button></div></div>
+      <div class="ibox">
+        <div class="ths" id="ths"></div>
+        <div class="conv" id="conv"><div class="empty" style="margin:auto">Pick a conversation, or start a new text.</div></div>
+      </div>
+    </div>
+    <div class="modal" id="newM" hidden><section class="card"><h2>New text</h2><label class="f" for="nTo">To</label><input type="tel" id="nTo" placeholder="(214) 555-0123"><label class="f" for="nName">Name <span class="opt">(optional)</span></label><input type="text" id="nName"><label class="f" for="nBody">Message</label><textarea id="nBody" class="big" style="min-height:100px"></textarea><div class="err" id="nErr" role="alert"></div><div class="acts"><button type="button" class="btn ghost" id="nX">Cancel</button><button type="button" class="btn" id="nGo">Send</button></div></section></div>
+    <div class="modal" id="bulkM" hidden><section class="card"><h2>Bulk text</h2>
+      <div class="seg" role="tablist" style="margin-bottom:10px"><button type="button" class="on" data-aud="buyers">Cash buyers</button><button type="button" data-aud="leads">Seller leads</button></div>
+      <p class="note2" id="bCount" style="margin:0 0 6px"></p>
+      <label class="f" for="bBody">Message</label><textarea id="bBody" class="big" placeholder="New deal: 3618 Sandhurst Dr, Mesquite. 3/2, $165k, ARV $289k. Reply for photos and the address."></textarea>
+      <p class="note2">Use {first_name} to personalize. Seller leads only get it if they agreed to texts on your funnel. Anyone who replied STOP is skipped. Up to 500 at a time.</p>
+      <div class="err" id="bErr" role="alert"></div><div class="acts"><button type="button" class="btn ghost" id="bX">Cancel</button><button type="button" class="btn" id="bGo">Send</button></div></section></div>
+    <div class="modal" id="setM" hidden><section class="card"><h2>Phone settings</h2><p class="note2" id="setNum" style="margin:0 0 8px"></p><label class="f" for="cell">Your cell (calls to your number ring here, and click-to-call rings here first)</label><input type="tel" id="cell"><div class="err" id="cErr" role="alert"></div><div class="acts"><button type="button" class="btn ghost" id="relBtn">Release number</button><button type="button" class="btn ghost" id="setX">Close</button><button type="button" class="btn" id="cellSave">Save</button></div></section></div>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const toast = m => window.JK?.toast ? window.JK.toast(m) : null;
+  let pin = ''; try { pin = sessionStorage.getItem('opPin') || sessionStorage.getItem('jsPin') || ''; } catch {}
+  const call = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin, ...body }) })
+    .then(async r => ({ ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) })).catch(() => ({ ok: false, j: { error: 'Connection problem. Try again.' } }));
+  $('pinForm').addEventListener('submit', async e => {
+    e.preventDefault(); pin = $('pin').value.trim(); $('pinErr').textContent = ''; $('pinBtn').disabled = true;
+    const r = await call('/api/analyze', { checkOnly: true }); $('pinBtn').disabled = false;
+    if (!r.ok) { $('pinErr').textContent = 'Wrong PIN.'; return; }
+    try { sessionStorage.setItem('opPin', pin); } catch {} go();
+  });
+  const go = () => { $('gate').hidden = true; $('appv').hidden = false; start(); };
+
+  let S = null, cur = null, filt = 'all', aud = 'buyers';
+  const pretty = v => { const d = String(v || '').replace(/\D/g, '').slice(-10); return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : v; };
+  const ago = t => { const s = (Date.now() - t) / 1e3; return s < 60 ? 'now' : s < 3600 ? Math.floor(s / 60) + 'm' : s < 86400 ? Math.floor(s / 3600) + 'h' : new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+  async function start() {
+    const r = await call('/api/phone', { action: 'status' });
+    if (r.status === 401) { $('appv').hidden = true; $('gate').hidden = false; return; }
+    if (!r.ok) { $('setup').hidden = false; $('sErr').textContent = r.j.error || ''; $('getNum').disabled = true; return; }
+    S = r.j;
+    if (!S.number) { $('setup').hidden = false; $('main').hidden = true; $('cell0').value = pretty(S.cell); if (!S.configured) { $('sErr').textContent = 'The phone system is being switched on. Check back soon.'; $('getNum').disabled = true; } else if (S.trial) { $('sErr').textContent = 'Pick a plan first to get a phone number.'; $('getNum').disabled = true; } return; }
+    $('setup').hidden = true; $('main').hidden = false; drawStats(); drawThreads();
+    const h = location.hash.slice(1); if (h) openThread(h);
+  }
+  function drawStats() { const u = S.usage || {}; $('stats').innerHTML = [[S.pretty, 'Your number'], [u.texts || 0, 'Texts sent this month'], [u.inbound || 0, 'Texts received'], [u.calls || 0, 'Calls']].map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join(''); }
+  function drawThreads() {
+    const L = S.threads.filter(t => filt === 'all' || t.unread);
+    $('ths').innerHTML = L.length ? L.map(t => `<button type="button" class="th ${cur?.phone === t.phone ? 'on' : ''}" data-p="${t.phone}"><b><span style="color:var(--ink);font-weight:700;font-size:14px">${t.unread ? '<i class="dot"></i>' : ''}${esc(t.name || pretty(t.phone))}</span><span>${t.lastAt ? ago(t.lastAt) : ''}</span></b><small>${esc(t.last || '')}</small></button>`).join('') : `<div class="empty">${filt === 'unread' ? 'All caught up.' : 'No texts yet. When someone texts your number, it shows up here.'}</div>`;
+    $('ths').querySelectorAll('[data-p]').forEach(b => b.onclick = () => openThread(b.dataset.p));
+  }
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filt = b.dataset.f; document.querySelectorAll('[data-f]').forEach(o => o.classList.toggle('on', o === b)); drawThreads(); });
+  async function openThread(phone, name) {
+    const r = await call('/api/phone', { action: 'thread', phone, name }); if (!r.ok) return;
+    cur = r.j.thread; history.replaceState(null, '', '#' + cur.phone);
+    const t = S.threads.find(x => x.phone === cur.phone); if (t) t.unread = 0; drawThreads();
+    $('conv').innerHTML = `<div class="ch"><div class="m"><b>${esc(cur.name || pretty(cur.phone))}</b><small>${esc(pretty(cur.phone))}${cur.leadId ? ' · <a href="/app#leads/' + cur.leadId + '">Open lead</a>' : ''}</small></div><button type="button" class="btn ghost" id="callBtn">Call</button></div>
+      <div class="msgs" id="msgs">${cur.msgs.map(m => m.kind === 'call' || m.kind === 'voicemail' ? `<div class="bub sys">${m.kind === 'voicemail' ? '🎙 ' : '📞 '}${esc(m.body)} · ${esc(new Date(m.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}${m.rec ? ` · <a href="${esc(m.rec)}" target="_blank" rel="noopener">Listen</a>` : ''}</div>`
+        : `<div class="bub ${m.dir}">${esc(m.body)}<small>${esc(new Date(m.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}${m.dir === 'out' && m.status && !['sent', 'delivered', 'queued', 'accepted'].includes(m.status) ? ' · ' + esc(m.status) : ''}${m.auto ? ' · auto' : ''}</small></div>`).join('') || '<div class="empty" style="margin:auto">No messages yet.</div>'}</div>
+      ${r.j.optedOut ? '<div class="empty" style="padding:14px">They replied STOP, so you can’t text them. Call instead.</div>' : '<div class="comp"><textarea id="msg" placeholder="Text message" rows="1"></textarea><button type="button" class="btn" id="send">Send</button></div>'}`;
+    const ms = $('msgs'); ms.scrollTop = ms.scrollHeight;
+    $('callBtn').onclick = () => callNow(cur.phone, cur.name);
+    if ($('send')) { $('send').onclick = send; $('msg').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }); }
+  }
+  async function send() {
+    const body = $('msg').value.trim(); if (!body) return; $('send').disabled = true;
+    const r = await call('/api/phone', { action: 'send', phone: cur.phone, body, name: cur.name }); $('send').disabled = false;
+    if (!r.ok) return toast(r.j.error || 'Could not send');
+    $('msg').value = ''; const t = S.threads.find(x => x.phone === cur.phone); if (t) { t.last = body; t.lastAt = Date.now(); } else S.threads.unshift({ phone: cur.phone, name: cur.name, last: body, lastAt: Date.now() });
+    openThread(cur.phone);
+  }
+  async function callNow(phone, name) { const r = await call('/api/phone', { action: 'call', phone, name }); toast(r.ok ? `Calling your cell ${r.j.ringing}. Pick up and we connect you.` : (r.j.error || 'Could not call')); }
+  $('getNum').onclick = async () => {
+    $('sErr').textContent = ''; $('getNum').disabled = true; $('getNum').textContent = 'Getting your number…';
+    if ($('cell0').value) await call('/api/phone', { action: 'cell', cell: $('cell0').value });
+    const r = await call('/api/phone', { action: 'setup', area: $('area').value });
+    $('getNum').disabled = false; $('getNum').textContent = 'Get my number';
+    if (!r.ok) { $('sErr').textContent = r.j.error || 'Could not get a number.'; return; }
+    toast(`Your number: ${r.j.pretty}`); start();
+  };
+  $('newBtn').onclick = () => { $('nErr').textContent = ''; $('newM').hidden = false; };
+  $('nX').onclick = () => { $('newM').hidden = true; };
+  $('nGo').onclick = async () => { const r = await call('/api/phone', { action: 'send', phone: $('nTo').value, name: $('nName').value, body: $('nBody').value }); if (!r.ok) { $('nErr').textContent = r.j.error || 'Could not send.'; return; } $('newM').hidden = true; const st = await call('/api/phone', { action: 'status' }); S = st.j; drawThreads(); openThread(r.j.thread.phone); };
+  const bcount = async () => { const r = await call('/api/phone', { action: 'bulk', audience: aud, preview: true, body: 'x' }); $('bCount').textContent = `${r.j.count || 0} ${aud === 'buyers' ? 'buyers have a phone number' : 'leads agreed to texts'}.`; };
+  $('bulkBtn').onclick = () => { $('bErr').textContent = ''; $('bulkM').hidden = false; bcount(); };
+  document.querySelectorAll('[data-aud]').forEach(b => b.onclick = () => { aud = b.dataset.aud; document.querySelectorAll('[data-aud]').forEach(o => o.classList.toggle('on', o === b)); bcount(); });
+  $('bX').onclick = () => { $('bulkM').hidden = true; };
+  $('bGo').onclick = async () => { if (!$('bBody').value.trim()) { $('bErr').textContent = 'Type a message.'; return; } if (!confirm('Send this text now?')) return; $('bGo').disabled = true; const r = await call('/api/phone', { action: 'bulk', audience: aud, body: $('bBody').value }); $('bGo').disabled = false; if (!r.ok) { $('bErr').textContent = r.j.error || 'Could not send.'; return; } $('bulkM').hidden = true; toast(`Sent ${r.j.sent}${r.j.skipped ? `, skipped ${r.j.skipped}` : ''}`); start(); };
+  $('setBtn').onclick = () => { $('setNum').textContent = `Your number: ${S.pretty}`; $('cell').value = pretty(S.cell); $('cErr').textContent = ''; $('setM').hidden = false; };
+  $('setX').onclick = () => { $('setM').hidden = true; };
+  $('cellSave').onclick = async () => { const r = await call('/api/phone', { action: 'cell', cell: $('cell').value }); if (!r.ok) { $('cErr').textContent = r.j.error; return; } S.cell = r.j.cell; $('setM').hidden = true; toast('Saved'); };
+  $('relBtn').onclick = async () => { if (!confirm(`Release ${S.pretty}? You lose this number for good, and texts to it stop coming in.`)) return; const r = await call('/api/phone', { action: 'release' }); if (r.ok) { $('setM').hidden = true; start(); } };
+  if (pin) go(); else acctUnlock(go);
+})();
+</script>
+</body>
+</html>

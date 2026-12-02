@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Automations | JStar Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+  .acct-only { display:none !important; } body.acct .acct-only { display:inline !important; } body.acct .owner-only { display:none !important; }
+  .rule { display:flex; gap:12px; align-items:center; padding:14px 16px; border-top:1px solid var(--line); flex-wrap:wrap; } .rule:first-child { border-top:0; } .rule .m { flex:1; min-width:220px; cursor:pointer; } .rule b { display:block; } .rule small { color:var(--muted); font-size:12.5px; display:block; margin-top:2px; }
+  .flow { display:grid; gap:0; } .node { border:1px solid var(--line); border-radius:12px; padding:12px 14px; background:var(--card); } .node.when { border-color:var(--ink); }
+  .node .nh { display:flex; align-items:center; gap:8px; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin-bottom:8px; } .node .nh .sp { flex:1; }
+  .node select, .node input, .node textarea { margin:0 0 8px; } .node textarea { min-height:100px; font:14px/1.5 var(--body); } .node .row2 { display:grid; grid-template-columns:90px 1fr; gap:8px; }
+  .arrow { width:2px; height:18px; background:var(--line); margin:0 auto; }
+  .addbar { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:10px; } .addbar button { border:1px dashed var(--line); background:var(--card); color:var(--ink); border-radius:9px; font:600 13px var(--body); padding:8px 11px; cursor:pointer; }
+  .tpl { display:grid; gap:8px; } .tpl button { text-align:left; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px; padding:12px 14px; cursor:pointer; font:inherit; } .tpl button b { display:block; } .tpl button small { color:var(--muted); }
+  .rx { border:0; background:none; cursor:pointer; color:var(--muted); font-size:15px; padding:2px 6px; }
+</style>
+<link rel="stylesheet" href="/pro.css">
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/kit.css">
+<script src="/kit.js"></script>
+<script src="/acct.js"></script>
+</head>
+<body class="shell">
+<aside class="side"><div class="brandbox"><a class="logo" href="/app">JStar <span>Pro</span></a><div class="ws" id="ws">Owner</div></div>
+<nav class="snav" aria-label="Main"><a class="acct-only" href="/app#leads" data-t="leads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h5l2 3h4l2-3h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/></svg>Leads</a><a href="/underwriting"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V4.5h7V7"/><path d="M3 12.5h18"/></svg>Deals</a><span class="sh">Sell</span><a href="/dispo" data-p="dispo" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h13"/><path d="M12 6l6 6-6 6"/><path d="M21 5v14"/></svg>Dispo desk</a><a class="acct-only" href="/app#buyers" data-t="buyers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c1.6.8 2.6 2.6 3 5.5"/></svg>Buyers</a><span class="sh">Find &amp; analyze</span><a href="/operator"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Run an address</a><a href="/batch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>Batch</a><a href="/photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo estimate</a><a class="on" href="/list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Owner lists</a><a href="/drive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14M6 17l1.5-5h9L18 17"/><path d="M7.5 12l1.5-4h6l1.5 4"/><circle cx="8" cy="18.5" r="1.5"/><circle cx="16" cy="18.5" r="1.5"/></svg>Driving for dollars</a><a href="/offers" data-p="offers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>Agent offers</a><span class="sh acct-only">Funnel</span><a class="acct-only" href="/app#funnel" data-t="funnel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>Funnel &amp; business</a><a class="acct-only" href="/app#ads" data-t="ads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Ad tracking</a><a class="acct-only" href="/app#domain" data-t="domain"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>Domain</a></nav>
+<div class="foot snav"><a class="acct-only" href="/app#account" data-t="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Plan &amp; account</a></div></aside>
+
+<main class="wrap page">
+  <div class="ph"><div><h1>Automations</h1><p>When something happens, JStar does the follow-up: text new leads in seconds, alert you on hot leads and offers, drop people into campaigns.</p></div></div>
+
+  <section class="card" id="gate">
+    <h1>Operator access</h1>
+    <p class="sub">Enter your PIN to open Automations.</p>
+    <form id="pinForm" autocomplete="off">
+      <label class="f" for="pin">PIN</label>
+      <input type="password" id="pin" inputmode="numeric" autocomplete="current-password" required>
+      <div class="err" id="pinErr" role="alert"></div>
+      <button class="btn" id="pinBtn" type="submit">Unlock</button>
+    </form>
+    <p class="sub" style="margin-top:12px">Have an account? <a href="/login?next=/automations">Log in</a></p>
+  </section>
+
+  <div id="appv" hidden>
+    <section class="card" style="padding:0;overflow:hidden"><div class="hrow" style="padding:14px 16px;margin:0;border-bottom:1px solid var(--line)"><h2>Your automations</h2><button type="button" class="btn" id="newBtn">+ New automation</button></div><div id="rules"><div class="empty">Loading…</div></div></section>
+    <div class="modal" id="edM" hidden><section class="card" style="width:min(640px,100%)">
+      <div class="hrow"><h2 id="edTitle">Automation</h2><label class="sw"><input type="checkbox" id="rOn" checked><span></span><b id="rOnL">On</b></label></div>
+      <label class="f" for="rName">Name</label><input type="text" id="rName">
+      <div class="flow" id="flow" style="margin-top:14px"></div>
+      <div class="addbar"><button type="button" data-add="text_contact">+ Text them</button><button type="button" data-add="email_contact">+ Email them</button><button type="button" data-add="notify_me">+ Alert me</button><button type="button" data-add="wait">+ Wait</button><button type="button" data-add="add_campaign">+ Add to campaign</button><button type="button" data-add="set_lead_status">+ Set lead status</button></div>
+      <p class="note2" style="text-align:center">Fill-ins: {first_name}, {address}, {my_name}, {my_phone}, {company}, {booking_time}, {offer_price}</p>
+      <div class="err" id="rErr" role="alert"></div>
+      <div class="acts"><button type="button" class="btn ghost" id="rDel">Delete</button><button type="button" class="btn ghost" id="rX">Cancel</button><button type="button" class="btn" id="rSave">Save</button></div>
+    </section></div>
+    <div class="modal" id="newM" hidden><section class="card"><h2>New automation</h2><p class="note2" style="margin:-4px 0 12px">Start from one of these or build your own.</p><div class="tpl" id="tpl"></div><div class="acts"><button type="button" class="btn ghost" id="newX">Cancel</button></div></section></div>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const toast = m => window.JK?.toast ? window.JK.toast(m) : null;
+  let pin = ''; try { pin = sessionStorage.getItem('opPin') || sessionStorage.getItem('jsPin') || ''; } catch {}
+  const call = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin, ...body }) })
+    .then(async r => ({ ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) })).catch(() => ({ ok: false, j: { error: 'Connection problem. Try again.' } }));
+  $('pinForm').addEventListener('submit', async e => {
+    e.preventDefault(); pin = $('pin').value.trim(); $('pinErr').textContent = ''; $('pinBtn').disabled = true;
+    const r = await call('/api/analyze', { checkOnly: true }); $('pinBtn').disabled = false;
+    if (!r.ok) { $('pinErr').textContent = 'Wrong PIN.'; return; }
+    try { sessionStorage.setItem('opPin', pin); } catch {} go();
+  });
+  const go = () => { $('gate').hidden = true; $('appv').hidden = false; start(); };
+
+  const STEP = { text_contact: 'Text them', email_contact: 'Email them', notify_me: 'Alert me', wait: 'Wait', add_campaign: 'Add to campaign', set_lead_status: 'Set lead status' };
+  const LST = { new: 'New', contacted: 'Contacted', converted: 'Moved to deals', dead: 'Dead' }, DST = { lead: 'Lead', offer: 'Offer sent', contract: 'Under contract', assigned: 'Assigned', closed: 'Closed', dead: 'Dead' };
+  const RECIPES = [
+    { t: 'Text new leads right away', d: 'Speed to lead: a text goes out the moment a seller fills out your funnel.', r: { name: 'Text new leads right away', trigger: { type: 'lead_created', filter: {} }, steps: [{ type: 'text_contact', body: "Hi {first_name}, this is {my_name} with {company}. I got your info about {address}. Is now a good time for a quick call?" }] } },
+    { t: 'Hot lead alert to my phone', d: 'Get a text and email when a lead scores HOT.', r: { name: 'Hot lead alert', trigger: { type: 'lead_created', filter: { label: 'HOT' } }, steps: [{ type: 'notify_me', subject: 'HOT lead: {name}', body: '{address}. Call them now.', text: true }] } },
+    { t: 'Follow up the next day', d: 'If you haven’t called, a second text goes out 1 day after a lead comes in.', r: { name: 'Next-day follow-up', trigger: { type: 'lead_created', filter: {} }, steps: [{ type: 'wait', amount: 1, unit: 'days' }, { type: 'text_contact', body: "Hi {first_name}, {my_name} again with {company}. Still want a cash offer on {address}? Reply here or call {my_phone}." }] } },
+    { t: 'New leads into a campaign', d: 'Every new lead with an email joins your seller nurture campaign.', r: { name: 'New leads into nurture', trigger: { type: 'lead_created', filter: {} }, steps: [{ type: 'add_campaign', campaignId: '' }] } },
+    { t: 'Offer alert by text', d: 'A buyer makes an offer on your deal page and you get a text.', r: { name: 'Offer alert', trigger: { type: 'offer_received', filter: {} }, steps: [{ type: 'notify_me', subject: 'New offer: {offer_price} from {name}', body: 'On {address}.', text: true }] } },
+    { t: 'Walkthrough reminder', d: 'Texts the seller a reminder the day before a booked walkthrough.', r: { name: 'Walkthrough reminder', trigger: { type: 'booking_created', filter: {} }, steps: [{ type: 'text_contact', body: "Thanks {first_name}! You're booked with {company} for {booking_time}. Reply here if anything changes." }] } },
+    { t: 'Thank the seller when they sign', d: 'An email goes out when the purchase agreement is fully signed.', r: { name: 'Thanks for signing', trigger: { type: 'contract_signed', filter: {} }, steps: [{ type: 'email_contact', subject: 'Thank you, {first_name}', body: "Hi {first_name},\n\nThanks for signing. Here's what happens next: we open title, then we'll be in touch about the walkthrough and closing date.\n\nCall or text me anytime at {my_phone}.\n\n{my_name}" }] } },
+    { t: 'Start from scratch', d: 'Pick a trigger and add your own steps.', r: { name: '', trigger: { type: 'lead_created', filter: {} }, steps: [] } },
+  ];
+  let D = { rules: [], triggers: {}, forms: [], campaigns: [], waiting: {}, phone: false }, cur = null;
+  async function start() { const r = await call('/api/automations', { action: 'list' }); if (r.status === 401) { $('appv').hidden = true; $('gate').hidden = false; return; } D = r.j; drawRules(); }
+  const trigText = r => { const f = r.trigger.filter || {}, t = D.triggers[r.trigger.type] || r.trigger.type;
+    if (r.trigger.type === 'lead_created' && f.label) return `A new ${f.label.toLowerCase()} lead comes in`; if (r.trigger.type === 'lead_status') return `A lead is marked ${LST[f.status]}`;
+    if (r.trigger.type === 'deal_status') return `A deal moves to ${DST[f.status]}`; if (r.trigger.type === 'form_submitted' && f.formId) return `Someone fills out “${D.forms.find(x => x.id === f.formId)?.name || 'a form'}”`; return t; };
+  const stepText = s => s.type === 'wait' ? `wait ${s.amount} ${s.unit === 'hours' ? 'hour' : 'day'}${s.amount === 1 ? '' : 's'}` : s.type === 'add_campaign' ? `add to “${D.campaigns.find(c => c.id === s.campaignId)?.name || 'campaign'}”` : s.type === 'set_lead_status' ? `mark ${LST[s.status]}` : STEP[s.type].toLowerCase();
+  function drawRules() {
+    $('rules').innerHTML = D.rules.length ? D.rules.map(r => `<div class="rule"><label class="sw"><input type="checkbox" data-tog="${r.id}" ${r.on ? 'checked' : ''}><span></span></label><div class="m" data-ed="${r.id}"><b>${esc(r.name)}</b><small>When ${esc(trigText(r).charAt(0).toLowerCase() + trigText(r).slice(1))} → ${esc(r.steps.map(stepText).join(' → '))}</small><small>Ran ${r.stats?.runs || 0} time${r.stats?.runs === 1 ? '' : 's'}${r.stats?.lastAt ? ', last ' + new Date(r.stats.lastAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}${D.waiting[r.id] ? ` · ${D.waiting[r.id]} waiting` : ''}</small></div><button type="button" class="btn ghost" data-ed="${r.id}" style="width:auto;padding:6px 10px;font-size:12.5px">Edit</button></div>`).join('')
+      : '<div class="empty">No automations yet. Start with “Text new leads right away”. Calling a seller in the first 5 minutes is the biggest thing you can do to win the deal.</div>';
+    $('rules').querySelectorAll('[data-ed]').forEach(x => x.onclick = () => edit(JSON.parse(JSON.stringify(D.rules.find(r => r.id === x.dataset.ed)))));
+    $('rules').querySelectorAll('[data-tog]').forEach(x => x.onchange = async () => { const r = await call('/api/automations', { action: 'toggle', id: x.dataset.tog, on: x.checked }); if (r.ok) { Object.assign(D.rules.find(y => y.id === x.dataset.tog), r.j.rule); toast(x.checked ? 'On' : 'Off'); } });
+  }
+  function edit(r) { cur = r; $('edTitle').textContent = r.id ? 'Edit automation' : 'New automation'; $('rName').value = r.name || ''; $('rOn').checked = r.on !== false; $('rOnL').textContent = $('rOn').checked ? 'On' : 'Off'; $('rDel').hidden = !r.id; $('rErr').textContent = ''; drawFlow(); $('edM').hidden = false; }
+  $('rOn').onchange = () => { $('rOnL').textContent = $('rOn').checked ? 'On' : 'Off'; };
+  function drawFlow() {
+    const t = cur.trigger, f = t.filter || {};
+    const trig = `<div class="node when"><div class="nh">When</div><select id="tType">${Object.entries(D.triggers).map(([k, v]) => `<option value="${k}" ${k === t.type ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
+      ${t.type === 'lead_created' ? `<div class="g2"><select id="tLabel"><option value="">Any score</option>${['HOT', 'WARM', 'COLD'].map(l => `<option ${f.label === l ? 'selected' : ''} value="${l}">Only ${l.toLowerCase()} leads</option>`).join('')}</select><input id="tSource" placeholder="Source contains (optional, e.g. Meta)" value="${esc(f.source || '')}"></div>` : ''}
+      ${t.type === 'lead_status' ? `<select id="tStatus">${Object.entries(LST).map(([k, v]) => `<option value="${k}" ${f.status === k ? 'selected' : ''}>Marked ${v}</option>`).join('')}</select>` : ''}
+      ${t.type === 'deal_status' ? `<select id="tStatus">${Object.entries(DST).map(([k, v]) => `<option value="${k}" ${f.status === k ? 'selected' : ''}>Moves to ${v}</option>`).join('')}</select>` : ''}
+      ${t.type === 'form_submitted' ? `<select id="tForm"><option value="">Any form</option>${D.forms.map(x => `<option value="${x.id}" ${f.formId === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : ''}</div>`;
+    const steps = cur.steps.map((s, i) => `<div class="arrow"></div><div class="node" data-i="${i}"><div class="nh">${STEP[s.type]}<span class="sp"></span><button type="button" class="rx" data-up="${i}" aria-label="Move up">↑</button><button type="button" class="rx" data-rm="${i}" aria-label="Remove">✕</button></div>${stepBody(s)}</div>`).join('');
+    $('flow').innerHTML = trig + steps + (cur.steps.length ? '' : '<div class="arrow"></div><div class="node"><div class="empty" style="padding:8px">Add what should happen below.</div></div>');
+    $('tType').onchange = () => { readFlow(); cur.trigger = { type: $('tType').value, filter: {} }; drawFlow(); };
+    $('flow').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { readFlow(); cur.steps.splice(+b.dataset.rm, 1); drawFlow(); });
+    $('flow').querySelectorAll('[data-up]').forEach(b => b.onclick = () => { readFlow(); const i = +b.dataset.up; if (i > 0) { [cur.steps[i - 1], cur.steps[i]] = [cur.steps[i], cur.steps[i - 1]]; drawFlow(); } });
+  }
+  function stepBody(s) {
+    const noPhone = !D.phone ? '<p class="note2" style="margin:0">Texts send once you have a JStar Pro number (Inbox → Get a number). Until then this step is skipped.</p>' : '';
+    if (s.type === 'text_contact') return `<textarea data-k="body" placeholder="Text message">${esc(s.body || '')}</textarea>${noPhone}`;
+    if (s.type === 'email_contact') return `<input data-k="subject" placeholder="Subject" value="${esc(s.subject || '')}"><textarea data-k="body" placeholder="Email">${esc(s.body || '')}</textarea>`;
+    if (s.type === 'notify_me') return `<input data-k="subject" placeholder="Alert title" value="${esc(s.subject || '')}"><input data-k="body" placeholder="Extra note (optional)" value="${esc(s.body || '')}"><label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:500;font-size:14px"><input type="checkbox" data-k="text" ${s.text ? 'checked' : ''} style="width:16px;height:16px;margin:0"> Also text my phone</label>`;
+    if (s.type === 'wait') return `<div class="row2"><input type="number" min="1" max="90" data-k="amount" value="${s.amount || 1}"><select data-k="unit"><option value="days" ${s.unit !== 'hours' ? 'selected' : ''}>days</option><option value="hours" ${s.unit === 'hours' ? 'selected' : ''}>hours</option></select></div><p class="note2" style="margin:0">Waits are checked once a day (7am Central), so the next step runs on the first check after the wait.</p>`;
+    if (s.type === 'add_campaign') return D.campaigns.length ? `<select data-k="campaignId"><option value="">Pick a campaign…</option>${D.campaigns.map(c => `<option value="${c.id}" ${s.campaignId === c.id ? 'selected' : ''}>${esc(c.name)}${c.status !== 'active' ? ' (not started)' : ''}</option>`).join('')}</select><p class="note2" style="margin:0">Only people with an email join, and only while the campaign is sending.</p>` : '<p class="note2" style="margin:0">Make a campaign first (Campaigns in the menu).</p>';
+    if (s.type === 'set_lead_status') return `<select data-k="status">${Object.entries(LST).map(([k, v]) => `<option value="${k}" ${s.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+    return '';
+  }
+  function readFlow() {
+    const f = {}; if ($('tLabel')) { f.label = $('tLabel').value; f.source = $('tSource').value; } if ($('tStatus')) f.status = $('tStatus').value; if ($('tForm')) f.formId = $('tForm').value;
+    cur.trigger = { type: $('tType').value, filter: f };
+    cur.steps = [...$('flow').querySelectorAll('.node[data-i]')].map(n => { const s = { ...cur.steps[+n.dataset.i] }; n.querySelectorAll('[data-k]').forEach(x => { s[x.dataset.k] = x.type === 'checkbox' ? x.checked : x.type === 'number' ? +x.value : x.value; }); return s; });
+  }
+  document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { readFlow(); const t = b.dataset.add; cur.steps.push(t === 'wait' ? { type: t, amount: 1, unit: 'days' } : t === 'set_lead_status' ? { type: t, status: 'contacted' } : { type: t }); drawFlow(); });
+  $('rSave').onclick = async () => {
+    readFlow(); $('rErr').textContent = ''; $('rSave').disabled = true;
+    const r = await call('/api/automations', { action: 'save', rule: { ...cur, name: $('rName').value, on: $('rOn').checked } }); $('rSave').disabled = false;
+    if (!r.ok) { $('rErr').textContent = r.j.error || 'Could not save.'; return; }
+    const i = D.rules.findIndex(x => x.id === r.j.rule.id); if (i >= 0) D.rules[i] = r.j.rule; else D.rules.unshift(r.j.rule);
+    $('edM').hidden = true; drawRules(); toast('Saved');
+  };
+  $('rX').onclick = () => { $('edM').hidden = true; };
+  $('rDel').onclick = async () => { if (!confirm('Delete this automation?')) return; await call('/api/automations', { action: 'delete', id: cur.id }); D.rules = D.rules.filter(x => x.id !== cur.id); $('edM').hidden = true; drawRules(); };
+  $('newBtn').onclick = () => { $('tpl').innerHTML = RECIPES.map((x, i) => `<button type="button" data-r="${i}"><b>${esc(x.t)}</b><small>${esc(x.d)}</small></button>`).join(''); $('newM').hidden = false;
+    $('tpl').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { $('newM').hidden = true; edit({ on: true, ...JSON.parse(JSON.stringify(RECIPES[+b.dataset.r].r)) }); }); };
+  $('newX').onclick = () => { $('newM').hidden = true; };
+  if (pin) go(); else acctUnlock(go);
+})();
+</script>
+</body>
+</html>

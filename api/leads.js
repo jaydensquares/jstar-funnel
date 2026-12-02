@@ -1,5 +1,6 @@
 // A user's funnel leads: list / get / set status / move to deals / delete
 import { getActor } from '../lib/auth.js';
+import { runAutomations } from '../lib/automations.js';
 import { getDoc, putDoc, deleteDoc, listDocs } from '../lib/db.js';
 import { saveDeal } from '../lib/store.js';
 import { getUsage } from '../lib/usage.js';
@@ -31,7 +32,9 @@ export default async function handler(req, res) {
     if (b.action === 'get') return res.status(200).json({ lead: lead && { ...lead, html: appifySheet(lead.html) } });
     if (b.action === 'status') {
       if (!STAT.includes(b.status)) return res.status(400).json({ error: 'Bad status.' });
-      return res.status(200).json({ lead: await putDoc(key(b.id), { ...lead, status: b.status, updatedAt: Date.now() }) });
+      const saved = await putDoc(key(b.id), { ...lead, status: b.status, updatedAt: Date.now() });
+      if (lead.status !== b.status) await runAutomations(actor.scope, 'lead_status', { leadId: b.id, status: b.status }).catch(e => console.error('automations', e.message));
+      return res.status(200).json({ lead: saved });
     }
     if (b.action === 'followup') {
       const d = String(b.date || '');

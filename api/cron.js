@@ -9,6 +9,8 @@ import { bizOf } from '../lib/auth.js';
 import { sendStep, advance, stopReason } from '../lib/followup.js';
 import { sendDue } from '../lib/agentoffers.js';
 import { getUserById } from '../lib/auth.js';
+import { runCampaigns } from '../lib/campaigns.js';
+import { runDueAutomations } from '../lib/automations.js';
 
 export const maxDuration = 300;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -121,5 +123,9 @@ export default async function handler(req, res) {
       const r = await sendDue(a.scope, base); ao.push({ scope: a.scope, sent: r.sent });
     } catch (e) { console.error('cron agent offers', a.scope, e); }
   }
-  return res.status(200).json({ ok: true, today, users: users.length, sent: out, followups: fu, agentOffers: ao });
+  // Email campaigns (later steps) and automation steps that were waiting
+  const scopes = ['', ...users.map(u => u.id)];
+  const camp = dry ? [] : await runCampaigns(base, scopes).catch(e => (console.error('cron campaigns', e), []));
+  const auto = dry ? [] : await runDueAutomations(scopes).catch(e => (console.error('cron automations', e), []));
+  return res.status(200).json({ ok: true, today, users: users.length, sent: out, followups: fu, agentOffers: ao, campaigns: camp, automations: auto });
 }

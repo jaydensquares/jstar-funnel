@@ -213,3 +213,6 @@ footer { padding-block:48px 64px; }
 @media (max-width:420px) { .tiles, .tiles.five { grid-template-columns:repeat(3, 1fr); } .row3 { grid-template-columns:1fr 1fr; } .opts.two { grid-template-columns:1fr 1fr; } .tiles .opt > span { min-height:88px; font-size:12.5px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } .done .seal svg { stroke-dashoffset:0; } }
 @media (max-width:420px) { header .call span { display:none; } header .call { padding:10px 12px; } }
+
+/* Booking button on the thank-you step */
+.bookbtn { display:inline-flex; margin-top:16px; text-decoration:none; background:var(--brand); color:#fff; font-weight:700; padding:14px 20px; border-radius:12px; } .bookbtn[hidden] { display:none; }

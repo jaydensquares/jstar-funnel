@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calendar | JStar Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+  .acct-only { display:none !important; } body.acct .acct-only { display:inline !important; } body.acct .owner-only { display:none !important; }
+  .hrs { display:grid; gap:6px; } .hr { display:grid; grid-template-columns:110px 1fr 1fr; gap:8px; align-items:center; } .hr label { margin:0; display:flex; gap:8px; align-items:center; font-weight:600; font-size:14px; } .hr input[type=time] { margin:0; }
+  .hr input[type=checkbox] { width:17px; height:17px; margin:0; accent-color:var(--ink); } .hr.off input[type=time] { opacity:.35; }
+  .tyrow { grid-template-columns:1fr 96px 32px; padding:10px; border:1px solid var(--line); border-radius:10px; } .tyrow input, .tyrow select { margin:0; } .tyrow .wh { grid-column:1/-1; order:5; }
+</style>
+<link rel="stylesheet" href="/pro.css">
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/kit.css">
+<script src="/kit.js"></script>
+<script src="/acct.js"></script>
+</head>
+<body class="shell">
+<aside class="side"><div class="brandbox"><a class="logo" href="/app">JStar <span>Pro</span></a><div class="ws" id="ws">Owner</div></div>
+<nav class="snav" aria-label="Main"><a class="acct-only" href="/app#leads" data-t="leads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h5l2 3h4l2-3h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/></svg>Leads</a><a href="/underwriting"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V4.5h7V7"/><path d="M3 12.5h18"/></svg>Deals</a><span class="sh">Sell</span><a href="/dispo" data-p="dispo" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h13"/><path d="M12 6l6 6-6 6"/><path d="M21 5v14"/></svg>Dispo desk</a><a class="acct-only" href="/app#buyers" data-t="buyers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c1.6.8 2.6 2.6 3 5.5"/></svg>Buyers</a><span class="sh">Find &amp; analyze</span><a href="/operator"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Run an address</a><a href="/batch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>Batch</a><a href="/photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo estimate</a><a class="on" href="/list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Owner lists</a><a href="/drive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14M6 17l1.5-5h9L18 17"/><path d="M7.5 12l1.5-4h6l1.5 4"/><circle cx="8" cy="18.5" r="1.5"/><circle cx="16" cy="18.5" r="1.5"/></svg>Driving for dollars</a><a href="/offers" data-p="offers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>Agent offers</a><span class="sh acct-only">Funnel</span><a class="acct-only" href="/app#funnel" data-t="funnel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>Funnel &amp; business</a><a class="acct-only" href="/app#ads" data-t="ads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Ad tracking</a><a class="acct-only" href="/app#domain" data-t="domain"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>Domain</a></nav>
+<div class="foot snav"><a class="acct-only" href="/app#account" data-t="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Plan &amp; account</a></div></aside>
+
+<main class="wrap page">
+  <div class="ph"><div><h1>Calendar</h1><p>Appointments with sellers and buyers, and a booking page so they can pick a time themselves.</p></div></div>
+
+  <section class="card" id="gate">
+    <h1>Operator access</h1>
+    <p class="sub">Enter your PIN to open Calendar.</p>
+    <form id="pinForm" autocomplete="off">
+      <label class="f" for="pin">PIN</label>
+      <input type="password" id="pin" inputmode="numeric" autocomplete="current-password" required>
+      <div class="err" id="pinErr" role="alert"></div>
+      <button class="btn" id="pinBtn" type="submit">Unlock</button>
+    </form>
+    <p class="sub" style="margin-top:12px">Have an account? <a href="/login?next=/calendar">Log in</a></p>
+  </section>
+
+  <div id="appv" hidden>
+    <div class="pstats" id="stats"></div>
+    <div class="pgrid">
+      <div>
+        <section class="card">
+          <div class="hrow"><h2>Appointments</h2><button type="button" class="btn" id="addBtn">+ Add appointment</button></div>
+          <div class="seg" role="tablist" style="margin-bottom:6px"><button type="button" class="on" data-v="up">Upcoming</button><button type="button" data-v="past">Past</button><button type="button" data-v="can">Canceled</button></div>
+          <div id="appts"><div class="empty">Loading…</div></div>
+        </section>
+      </div>
+      <div>
+        <section class="card">
+          <div class="hrow"><h2>Booking page</h2><label class="sw"><input type="checkbox" id="on"><span></span><b id="onLbl">Off</b></label></div>
+          <div class="linkrow"><input type="text" id="link" readonly aria-label="Booking link"><button type="button" class="btn ghost" id="copy">Copy</button><a class="btn ghost" id="open" target="_blank" rel="noopener">Open</a></div>
+          <p class="note2">Sellers pick a time for a walkthrough or call. It also shows on your funnel's thank-you page when booking is on. You get an email for every booking, and they get a confirmation.</p>
+        </section>
+        <section class="card">
+          <h2>Availability</h2>
+          <label class="f" for="tz">Time zone</label>
+          <select id="tz"><option value="America/New_York">Eastern</option><option value="America/Chicago">Central</option><option value="America/Denver">Mountain</option><option value="America/Phoenix">Arizona</option><option value="America/Los_Angeles">Pacific</option><option value="America/Anchorage">Alaska</option><option value="Pacific/Honolulu">Hawaii</option></select>
+          <label class="f">Hours</label>
+          <div class="hrs" id="hrs"></div>
+          <div class="g3" style="margin-top:6px">
+            <div><label class="f" for="notice">Min notice</label><select id="notice"><option value="0">None</option><option value="1">1 hour</option><option value="2">2 hours</option><option value="4">4 hours</option><option value="12">12 hours</option><option value="24">1 day</option></select></div>
+            <div><label class="f" for="days">Book up to</label><select id="days"><option value="7">1 week out</option><option value="14">2 weeks out</option><option value="30">30 days out</option><option value="60">60 days out</option></select></div>
+            <div><label class="f" for="buffer">Gap between</label><select id="buffer"><option value="0">None</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hour</option></select></div>
+          </div>
+          <label class="f">Meeting types</label>
+          <div id="types"></div>
+          <button type="button" class="lnk" id="addType">+ Add a meeting type</button>
+          <label class="f" for="intro">Message on the booking page <span class="opt">(optional)</span></label>
+          <textarea id="intro" placeholder="Pick a time to walk the property. It takes about 30 minutes and there's no obligation."></textarea>
+          <div class="err" id="sErr" role="alert"></div>
+          <div class="acts"><button type="button" class="btn" id="save">Save</button></div>
+        </section>
+      </div>
+    </div>
+    <div class="modal" id="addM" hidden><section class="card">
+      <h2>Add an appointment</h2>
+      <label class="f" for="aType">Type</label><select id="aType"></select>
+      <div class="g2"><div><label class="f" for="aDate">Date</label><input type="date" id="aDate"></div><div><label class="f" for="aTime">Time</label><input type="time" id="aTime" step="900"></div></div>
+      <label class="f" for="aName">Name</label><input type="text" id="aName">
+      <div class="g2"><div><label class="f" for="aPhone">Phone</label><input type="tel" id="aPhone"></div><div><label class="f" for="aEmail">Email <span class="opt">(sends them a confirmation)</span></label><input type="email" id="aEmail"></div></div>
+      <label class="f" for="aAddr">Property address <span class="opt">(optional)</span></label><input type="text" id="aAddr">
+      <label class="f" for="aNotes">Notes <span class="opt">(optional)</span></label><input type="text" id="aNotes">
+      <div class="err" id="aErr" role="alert"></div>
+      <div class="acts"><button type="button" class="btn ghost" id="aCancel">Cancel</button><button type="button" class="btn" id="aGo">Add</button></div>
+    </section></div>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const toast = m => window.JK?.toast ? window.JK.toast(m) : null;
+  let pin = ''; try { pin = sessionStorage.getItem('opPin') || sessionStorage.getItem('jsPin') || ''; } catch {}
+  const call = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin, ...body }) })
+    .then(async r => ({ ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) })).catch(() => ({ ok: false, j: { error: 'Connection problem. Try again.' } }));
+  $('pinForm').addEventListener('submit', async e => {
+    e.preventDefault(); pin = $('pin').value.trim(); $('pinErr').textContent = ''; $('pinBtn').disabled = true;
+    const r = await call('/api/analyze', { checkOnly: true }); $('pinBtn').disabled = false;
+    if (!r.ok) { $('pinErr').textContent = 'Wrong PIN.'; return; }
+    try { sessionStorage.setItem('opPin', pin); } catch {} go();
+  });
+  const go = () => { $('gate').hidden = true; $('appv').hidden = false; start(); };
+
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  let S = null, up = [], past = [], view = 'up', link = '';
+  const fmt = (t, o) => new Date(t).toLocaleString('en-US', { timeZone: S?.tz, ...o });
+  async function start() {
+    const r = await call('/api/calendar', { action: 'get' });
+    if (r.status === 401) { $('appv').hidden = true; $('gate').hidden = false; return; }
+    S = r.j.settings; up = r.j.upcoming || []; past = r.j.past || []; link = r.j.link || '';
+    drawSettings(); drawAppts(); drawStats();
+  }
+  function drawStats() {
+    const now = Date.now(), wk = now + 7 * 864e5, live = up.filter(b => b.status === 'booked' && b.end > now);
+    const todayKey = fmt(now, { dateStyle: 'short' });
+    $('stats').innerHTML = [[live.filter(b => fmt(b.start, { dateStyle: 'short' }) === todayKey).length, 'Today'], [live.filter(b => b.start < wk).length, 'Next 7 days'],
+      [[...up, ...past].filter(b => b.by === 'booker' && b.createdAt > now - 30 * 864e5).length, 'Booked online (30 days)'], [S.on ? 'On' : 'Off', 'Booking page']]
+      .map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  }
+  function drawAppts() {
+    const now = Date.now();
+    let L = view === 'up' ? up.filter(b => b.status === 'booked' && b.end > now) : view === 'past' ? [...up, ...past].filter(b => b.status !== 'canceled' && b.end <= now).sort((a, z) => z.start - a.start) : [...up, ...past].filter(b => b.status === 'canceled').sort((a, z) => z.start - a.start);
+    if (!L.length) { $('appts').innerHTML = `<div class="empty">${view === 'up' ? (S.on ? 'Nothing booked yet. Share your booking link, or add an appointment.' : 'Nothing booked yet. Turn on your booking page so sellers can pick a time, or add one yourself.') : 'Nothing here.'}</div>`; return; }
+    let day = '', h = '';
+    for (const b of L) {
+      const d = fmt(b.start, { weekday: 'long', month: 'short', day: 'numeric' });
+      if (d !== day) { if (day) h += '</div>'; h += `<div class="dayh">${esc(d)}</div><div class="list">`; day = d; }
+      const tel = (b.phone || '').replace(/[^\d+]/g, '');
+      h += `<div class="li"><div style="min-width:74px"><b>${esc(fmt(b.start, { hour: 'numeric', minute: '2-digit' }))}</b><small>${b.min} min</small></div>
+        <div class="m"><b>${esc(b.name)} <span class="chip">${esc(b.typeName)}</span>${b.by === 'booker' ? ' <span class="chip g">Booked online</span>' : ''}${b.status === 'done' ? ' <span class="chip">Done</span>' : ''}</b>
+        <small>${esc([b.phone, b.email].filter(Boolean).join(' · '))}</small>${b.where ? `<small>${esc(b.where)}</small>` : ''}${b.notes ? `<small>“${esc(b.notes)}”</small>` : ''}</div>
+        ${tel ? `<a class="btn ghost" href="tel:${esc(tel)}">Call</a><a class="btn ghost" href="sms:${esc(tel)}">Text</a>` : ''}
+        ${b.status === 'booked' && b.end <= now ? `<button type="button" class="btn ghost" data-done="${b.id}">Mark done</button>` : ''}
+        ${b.status === 'booked' && b.end > now ? `<button type="button" class="btn ghost" data-cx="${b.id}">Cancel</button>` : ''}</div>`;
+    }
+    $('appts').innerHTML = h + '</div>';
+    $('appts').querySelectorAll('[data-cx]').forEach(x => x.onclick = async () => {
+      const b = up.find(y => y.id === x.dataset.cx); if (!confirm(`Cancel ${b.name}'s ${b.typeName}?${b.email ? ' They get an email.' : ''}`)) return;
+      const r = await call('/api/calendar', { action: 'cancel', id: b.id, notify: true }); if (r.ok) { Object.assign(b, r.j.booking); drawAppts(); drawStats(); toast('Canceled'); }
+    });
+    $('appts').querySelectorAll('[data-done]').forEach(x => x.onclick = async () => { const r = await call('/api/calendar', { action: 'done', id: x.dataset.done }); if (r.ok) { const b = [...up, ...past].find(y => y.id === x.dataset.done); Object.assign(b, r.j.booking); drawAppts(); } });
+  }
+  document.querySelectorAll('.seg [data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; document.querySelectorAll('.seg [data-v]').forEach(o => o.classList.toggle('on', o === b)); drawAppts(); });
+  function drawSettings() {
+    $('on').checked = S.on; $('onLbl').textContent = S.on ? 'On' : 'Off';
+    $('link').value = link || 'Log in with your account to get a booking link'; $('open').href = link || '#';
+    $('tz').value = S.tz; $('notice').value = String(S.notice); $('days').value = String(S.days); $('buffer').value = String(S.buffer); $('intro').value = S.intro || '';
+    $('hrs').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => { const h = S.hours[d]; return `<div class="hr ${h ? '' : 'off'}" data-d="${d}"><label><input type="checkbox" ${h ? 'checked' : ''}> ${DAYS[d].slice(0, 3)}</label><input type="time" value="${h ? h[0] : '09:00'}" step="900" aria-label="${DAYS[d]} start"><input type="time" value="${h ? h[1] : '17:00'}" step="900" aria-label="${DAYS[d]} end"></div>`; }).join('');
+    $('hrs').querySelectorAll('.hr input[type=checkbox]').forEach(c => c.onchange = () => c.closest('.hr').classList.toggle('off', !c.checked));
+    drawTypes();
+  }
+  function drawTypes() {
+    $('types').innerHTML = S.types.map((t, i) => `<div class="rowx tyrow" data-i="${i}"><input type="text" value="${esc(t.name)}" data-k="name" aria-label="Meeting name"><select data-k="min" aria-label="Length">${[15, 20, 30, 45, 60, 90].map(m => `<option value="${m}" ${m === t.min ? 'selected' : ''}>${m} min</option>`).join('')}</select><input class="wh" type="text" value="${esc(t.where)}" data-k="where" placeholder="Where (phone, at the property, Zoom link)" aria-label="Where"><button type="button" class="x" data-rm="${i}" aria-label="Remove">×</button></div>`).join('');
+    $('types').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { readTypes(); if (S.types.length > 1) { S.types.splice(+b.dataset.rm, 1); drawTypes(); } });
+  }
+  const readTypes = () => { S.types = [...$('types').querySelectorAll('.tyrow')].map((r, i) => ({ id: S.types[i]?.id || '', name: r.querySelector('[data-k=name]').value, min: +r.querySelector('[data-k=min]').value, where: r.querySelector('[data-k=where]').value })); };
+  $('addType').onclick = () => { readTypes(); if (S.types.length < 6) { S.types.push({ id: '', name: 'New meeting', min: 30, where: '' }); drawTypes(); } };
+  async function save(extra = {}) {
+    readTypes();
+    const hours = {}; $('hrs').querySelectorAll('.hr').forEach(r => { const [c, a, z] = r.querySelectorAll('input'); hours[r.dataset.d] = c.checked ? [a.value, z.value] : null; });
+    const settings = { ...S, on: $('on').checked, tz: $('tz').value, notice: +$('notice').value, days: +$('days').value, buffer: +$('buffer').value, intro: $('intro').value, hours, types: S.types, ...extra };
+    const bad = Object.values(hours).find(h => h && h[0] >= h[1]); if (bad) { $('sErr').textContent = 'Each day needs an end time after the start time.'; return false; }
+    $('sErr').textContent = ''; $('save').disabled = true;
+    const r = await call('/api/calendar', { action: 'save', settings }); $('save').disabled = false;
+    if (!r.ok) { $('sErr').textContent = r.j.error || 'Could not save.'; return false; }
+    S = r.j.settings; drawSettings(); drawStats(); return true;
+  }
+  $('save').onclick = async () => { if (await save()) toast('Saved'); };
+  $('on').onchange = async () => { if (await save({ on: $('on').checked })) toast($('on').checked ? 'Booking page is on' : 'Booking page is off'); };
+  $('copy').onclick = () => { if (link) { navigator.clipboard?.writeText(link); toast('Link copied'); } };
+  // Add appointment
+  $('addBtn').onclick = () => { $('aType').innerHTML = S.types.map(t => `<option value="${t.id}">${esc(t.name)} (${t.min} min)</option>`).join(''); $('aDate').value = new Date().toISOString().slice(0, 10); $('aTime').value = '10:00'; $('aErr').textContent = ''; $('addM').hidden = false; };
+  $('aCancel').onclick = () => { $('addM').hidden = true; };
+  $('aGo').onclick = async () => {
+    // date + time in the calendar's time zone → epoch ms
+    const [y, m, d] = $('aDate').value.split('-').map(Number), [hh, mm] = ($('aTime').value || '').split(':').map(Number);
+    if (!y || !Number.isFinite(hh)) { $('aErr').textContent = 'Pick a date and time.'; return; }
+    const guess = Date.UTC(y, m - 1, d, hh, mm), off = t => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: S.tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(t)).map(x => [x.type, x.value])); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute) - t; };
+    let t = guess - off(guess); t = guess - off(t);
+    $('aGo').disabled = true;
+    const r = await call('/api/calendar', { action: 'add', type: $('aType').value, start: t, name: $('aName').value, phone: $('aPhone').value, email: $('aEmail').value, address: $('aAddr').value, notes: $('aNotes').value });
+    $('aGo').disabled = false;
+    if (!r.ok) { $('aErr').textContent = r.j.error || 'Could not add.'; return; }
+    $('addM').hidden = true; up.push(r.j.booking); up.sort((a, z) => a.start - z.start); view = 'up'; drawAppts(); drawStats(); toast('Added');
+  };
+  if (pin) go(); else acctUnlock(go);
+})();
+</script>
+</body>
+</html>

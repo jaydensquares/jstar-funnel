@@ -1,5 +1,6 @@
 // Serves a user's seller funnel (and its privacy/terms pages), branded from their account.
 // Reached via /f/<username>[/privacy|/terms] or, on a connected custom domain, via middleware.
+import { getSettings } from '../lib/cal.js';
 import { isActive } from '../lib/plan.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -19,11 +20,11 @@ function brandSpan(brand) {
   return parts.length > 1 ? `${parts[0]} <span>${parts.slice(1).join(' ')}</span>` : parts[0];
 }
 
-function renderFunnel(u, base) {
+function renderFunnel(u, base, book) {
   const brand = u.company || u.name, s = u.settings || {};
   let h = file('offer.html');
   const d = String(u.phone || '').replace(/\D/g, '').slice(-10), phone = d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : u.phone;
-  const SITE = { brand, phone, metaPixelId: s.metaPixelId || '', googleAdsId: s.googleAdsId || '', googleAdsLeadLabel: s.googleAdsLeadLabel || '', demo: false, tenant: u.slug, base, address: s.address || '' };
+  const SITE = { brand, phone, metaPixelId: s.metaPixelId || '', googleAdsId: s.googleAdsId || '', googleAdsLeadLabel: s.googleAdsLeadLabel || '', demo: false, tenant: u.slug, base, address: s.address || '', book: book || '' };
   h = h.replace(/window\.SITE = \{[\s\S]*?\n  \};/, `window.SITE = ${js(SITE)};`);
   h = h.replace(/<title>[^<]*<\/title>/, `<title>Get a Cash Offer | ${esc(brand)}</title>`);
   h = h.replace('aria-label="JStar Acquisitions home"', `aria-label="${esc(brand)} home"`);
@@ -72,6 +73,7 @@ export default async function handler(req, res) {
     return res.status(404).send('<!doctype html><meta name="viewport" content="width=device-width"><title>Not found</title><p style="font:16px system-ui;padding:40px;text-align:center">This page isn\'t set up.</p>');
   }
   res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
-  const html = page === 'funnel' ? renderFunnel(u, base) : renderPolicy(page === 'privacy' ? 'privacy.html' : 'terms.html', u, base);
+  const book = page === 'funnel' && (await getSettings(u.id).catch(() => ({}))).on ? `/book/${u.slug}` : '';
+  const html = page === 'funnel' ? renderFunnel(u, base, book) : renderPolicy(page === 'privacy' ? 'privacy.html' : 'terms.html', u, base);
   return res.status(200).send(html);
 }

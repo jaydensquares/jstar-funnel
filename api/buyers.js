@@ -20,7 +20,7 @@ const col = scope => (scope ? `t/${scope}/buyers` : 'buyers');
 const sig = s => crypto.createHmac('sha256', process.env.SESSION_SECRET || 'x').update('unsub:' + s).digest('base64url').slice(0, 22);
 const unsubToken = (scope, id) => Buffer.from(`${scope}|${id}`).toString('base64url') + '.' + sig(`${scope}|${id}`);
 
-function cleanBuyer(b, prev = {}) {
+export function cleanBuyer(b, prev = {}) {
   return {
     id: prev.id || newId(), createdAt: prev.createdAt || Date.now(), updatedAt: Date.now(),
     name: str(b.name, 80), company: str(b.company, 80), email: EMAIL.test(str(b.email, 120)) ? str(b.email, 120).toLowerCase() : '',

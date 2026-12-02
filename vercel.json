@@ -2,6 +2,14 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/form/:id",
+      "destination": "/form.html"
+    },
+    {
+      "source": "/book/:slug",
+      "destination": "/book.html"
+    },
+    {
       "source": "/f/:slug",
       "destination": "/api/funnel?slug=:slug"
     },

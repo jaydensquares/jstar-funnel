@@ -35,7 +35,7 @@ http.createServer(async (req, res) => {
   if (handler) {
     let raw = '';
     for await (const chunk of req) raw += chunk;
-    try { req.body = raw ? JSON.parse(raw) : {}; } catch { req.body = {}; }
+    try { req.body = !raw ? {} : String(req.headers['content-type'] || '').includes('urlencoded') ? Object.fromEntries(new URLSearchParams(raw)) : JSON.parse(raw); } catch { req.body = {}; }
     // Minimal Vercel-style response helpers
     res.status = code => { res.statusCode = code; return res; };
     res.json = obj => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(obj)); };

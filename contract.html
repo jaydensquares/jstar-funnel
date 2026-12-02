@@ -38,11 +38,23 @@
   .jvf label { display:flex; flex-direction:column; gap:4px; font-size:12.5px; font-weight:600; color:#333; }
   .jvf input, .jvf select { font:15px -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; padding:8px 10px; border:1px solid #d2d2d2; border-radius:6px; }
   .jvf .wide { grid-column:1/-1; }
+  .esp { max-width:820px; margin:14px auto 0; background:#fff; border-radius:10px; padding:18px 20px; font:14.5px/1.45 -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; box-shadow:0 1px 4px rgba(0,0,0,.12); }
+  .esp h2 { font:700 17px -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; margin:0 0 4px; } .esp .lead { color:#555; margin:0 0 12px; font-size:13.5px; }
+  .esp .row { display:grid; grid-template-columns:1.2fr 1.4fr 1fr; gap:8px; margin-bottom:8px; } .esp .row b { grid-column:1/-1; font-size:13px; color:#333; margin-top:4px; }
+  .esp input { font:15px -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; padding:9px 10px; border:1px solid #ccc; border-radius:7px; width:100%; min-width:0; }
+  .esp .acts { display:flex; gap:8px; justify-content:flex-end; margin-top:14px; flex-wrap:wrap; }
+  .esp button, .esl button, .esl a.b { font:600 14px -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; border:1px solid #ccc; background:#fff; color:#111; border-radius:8px; padding:9px 14px; cursor:pointer; text-decoration:none; }
+  .esp button.p { background:#111; color:#fff; border-color:#111; } .esp .err { color:#b42318; font-size:14px; margin-top:8px; }
+  .esl { max-width:820px; margin:14px auto 0; display:grid; gap:8px; font:14px/1.4 -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
+  .esl .it { background:#fff; border-radius:10px; padding:12px 14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .esl .it .w { flex:1; min-width:200px; } .esl .it small { display:block; color:#666; margin-top:2px; } .esl button, .esl a.b { padding:6px 10px; font-size:13px; }
+  .esl .st { font:700 11.5px -apple-system, sans-serif; padding:3px 8px; border-radius:6px; background:#fff6e0; color:#8a5a00; } .esl .st.completed { background:#ecfdf3; color:#067647; } .esl .st.voided { background:#f2f2f2; color:#666; }
+  @media (max-width:640px) { .esp .row { grid-template-columns:1fr; } }
   .err { max-width:820px; margin:30px auto; font:16px -apple-system, sans-serif; color:#b42318; text-align:center; }
   @media (max-width:640px) { .page { padding:28px 20px; margin:10px 8px 30px; } .sig { grid-template-columns:1fr; } }
   @media print {
     body { background:#fff; font-size:11.5pt; }
-    .bar, .note, .jvf { display:none !important; }
+    .bar, .note, .jvf, .esp, .esl { display:none !important; }
     .page { box-shadow:none; margin:0; padding:0; max-width:none; }
     @page { margin:0.75in; }
     h2 { break-after:avoid; }
@@ -55,7 +67,8 @@
   <a href="/underwriting" id="back">Back to deal</a>
   <span class="sp"></span>
   <nav class="tabs" id="tabs"><a data-d="psa" href="#">Purchase agreement</a><a data-d="assign" href="#">Assignment</a><a data-d="jv" href="#">JV agreement</a></nav>
-  <button id="print" type="button">Print / Save PDF</button>
+  <button id="esBtn" type="button" hidden>Send for signature</button>
+  <button id="print" type="button" class="alt">Print / Save PDF</button>
 </div>
 <div class="note" id="note">Template only. Have a Texas real estate attorney review this contract before you use it with a real seller or buyer. Fill in anything blank (legal description, names) before signing.</div>
 <form class="jvf" id="jvf" hidden autocomplete="off">
@@ -70,9 +83,21 @@
   <label>Earnest money paid by<select id="jEm"><option value="holder">The contract holder</option><option value="partner">The other party</option><option value="split">Split by the profit share</option></select></label>
   <label class="wide">Extra terms (optional)<input id="jExtra" placeholder="Example: Partner covers up to $500 in buyer marketing, reimbursed off the top"></label>
 </form>
+<div class="esl" id="esList" hidden></div>
+<section class="esp" id="es" hidden>
+  <h2>Send for signature</h2>
+  <p class="lead">You sign first, then they get a link by email (and you can text it) to sign on their phone. Everyone gets the signed copy when it's done.</p>
+  <div id="esRows"></div>
+  <b style="display:block;font-size:13px;margin:12px 0 6px" id="esMeLbl">Your signature</b>
+  <div id="esPad"></div>
+  <div class="err" id="esErr" role="alert"></div>
+  <div class="acts"><button type="button" id="esCancel">Cancel</button><button type="button" class="p" id="esGo">Sign and send</button></div>
+</section>
+<section class="esp" id="esDone" hidden></section>
 <div class="err" id="err" hidden></div>
 <div class="page" id="doc" hidden></div>
 
+<script src="/sigpad.js"></script>
 <script>
 (() => {
   // Your business info on the contracts
@@ -109,7 +134,66 @@
     .then(({ ok, j }) => { if (!ok) return fail(esc(j.error || 'Could not load the deal.') + ' <a href="/underwriting">Back to deals</a>'); if (j.biz) Object.assign(BIZ, j.biz); render(j.deal); })
     .catch(() => fail('Network error. Refresh to try again.'));
 
+  var DEAL = null;
+  // ── E-signatures ──
+  const ROLE_ME = { psa: 'Buyer', assign: 'Assignor', jv: 'Party' };
+  const api = body => fetch('/api/esign', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin, ...body }) }).then(async r => ({ ok: r.ok, j: await r.json().catch(() => ({})) }));
+  const when = t => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  let pad = null;
+  function signersFor() {
+    const s = DEAL?.seller || {}, b = DEAL?.buyer || {}, g = n => (document.getElementById(n)?.value || '').trim();
+    if (docType === 'assign') return [{ role: 'Assignee', name: b.entity && b.name ? b.name : (b.name || b.entity || ''), email: b.email || '', phone: b.phone || '' }];
+    if (docType === 'jv') return [{ role: 'JV Partner', name: g('jName'), email: g('jEmail'), phone: g('jPhone') }];
+    return [{ role: 'Seller', name: s.name || '', email: s.email || '', phone: s.phone || '' }, ...(s.name2 ? [{ role: 'Seller', name: s.name2, email: '', phone: '' }] : [])];
+  }
+  $('esBtn').onclick = () => {
+    $('es').hidden = false; $('esDone').hidden = true; $('esErr').textContent = '';
+    $('esRows').innerHTML = signersFor().map((x, i) => `<div class="row" data-i="${i}"><b>${esc(x.role)} signs</b>
+      <input data-k="name" placeholder="Full name" value="${esc(x.name)}" data-role="${esc(x.role)}"><input data-k="email" type="email" placeholder="Email" value="${esc(x.email)}"><input data-k="phone" type="tel" placeholder="Phone (to text the link)" value="${esc(x.phone)}"></div>`).join('');
+    $('esMeLbl').textContent = `Your signature (${ROLE_ME[docType]}: ${BIZ.signer} for ${BIZ.company})`;
+    if (!pad) pad = SigPad($('esPad'), { name: BIZ.signer }); else pad.clear();
+    $('es').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  $('esCancel').onclick = () => { $('es').hidden = true; };
+  $('esGo').onclick = async () => {
+    const signers = [...$('esRows').querySelectorAll('.row')].map(r => ({ role: r.querySelector('[data-k=name]').dataset.role, name: r.querySelector('[data-k=name]').value.trim(), email: r.querySelector('[data-k=email]').value.trim(), phone: r.querySelector('[data-k=phone]').value.trim() })).filter(x => x.name);
+    const sig = pad.get(); $('esErr').textContent = '';
+    if (!signers.length) return $('esErr').textContent = 'Add the name of who needs to sign.';
+    if (signers.some(x => !x.email && !x.phone)) return $('esErr').textContent = 'Add an email or phone for each signer so they can get the link.';
+    if (!sig) return $('esErr').textContent = 'Sign in the box first (or tap Type).';
+    $('esGo').disabled = true; $('esGo').textContent = 'Sending…';
+    const r = await api({ action: 'send', dealId: id, doc: docType, html: $('doc').innerHTML, signers, me: { name: BIZ.signer, role: ROLE_ME[docType], sig } });
+    $('esGo').disabled = false; $('esGo').textContent = 'Sign and send';
+    if (!r.ok) return $('esErr').textContent = r.j.error || 'Could not send. Try again.';
+    $('es').hidden = true;
+    const d = $('esDone'); d.hidden = false;
+    d.innerHTML = `<h2>Sent</h2><p class="lead">${r.j.links.some(l => signers.find(s => s.name === l.name)?.email) ? 'They got an email with the link. ' : ''}You can also text or copy each link.</p>` +
+      r.j.links.map(l => `<div class="it" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><b style="flex:1;min-width:140px">${esc(l.name)}</b>
+        ${l.phone ? `<a class="b" style="font:600 13px -apple-system,sans-serif;border:1px solid #ccc;border-radius:8px;padding:7px 11px;color:#111;text-decoration:none" href="sms:${esc(l.phone.replace(/[^\d+]/g, ''))}?&body=${encodeURIComponent(`Here's the ${document.title.split(' –')[0]} to sign: ${l.url}`)}">Text link</a>` : ''}
+        <button type="button" data-copy="${esc(l.url)}">Copy link</button></div>`).join('') +
+      `<div class="acts"><button type="button" id="esClose">Done</button></div>`;
+    d.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { navigator.clipboard?.writeText(b.dataset.copy); b.textContent = 'Copied'; });
+    $('esClose').onclick = () => { d.hidden = true; };
+    loadEs();
+  };
+  async function loadEs() {
+    const r = await api({ action: 'list', dealId: id }); if (!r.ok) return;
+    const items = (r.j.items || []).filter(x => x.doc === docType), L = $('esList');
+    L.hidden = !items.length;
+    L.innerHTML = items.map(x => {
+      const waiting = x.parties.filter(p => !p.signedAt), st = x.status === 'completed' ? 'Signed' : x.status === 'voided' ? 'Canceled' : `Waiting on ${waiting.map(p => p.name).join(', ')}`;
+      const seen = x.status === 'sent' ? waiting.map(p => p.viewedAt ? `${p.name} opened it ${when(p.viewedAt)}` : `${p.name} hasn't opened it`).join(' · ') : x.completedAt ? `Completed ${when(x.completedAt)}` : '';
+      const me = x.parties[0];
+      return `<div class="it"><span class="st ${x.status}">${x.status === 'completed' ? 'Signed' : x.status === 'voided' ? 'Canceled' : 'Out for signature'}</span><div class="w"><b>${esc(st)}</b><small>Sent ${when(x.createdAt)}${seen ? ' · ' + esc(seen) : ''}</small></div>
+        <a class="b" href="/sign?k=${esc(me.key)}" target="_blank" rel="noopener">${x.status === 'completed' ? 'Signed copy' : 'View'}</a>
+        ${x.status === 'sent' ? `<button type="button" data-rem="${esc(x.id)}">Remind</button><button type="button" data-void="${esc(x.id)}">Cancel</button>` : ''}</div>`;
+    }).join('');
+    L.querySelectorAll('[data-rem]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await api({ action: 'remind', id: b.dataset.rem }); b.textContent = r.ok ? (r.j.sent ? 'Reminded' : 'No email on file') : 'Failed'; });
+    L.querySelectorAll('[data-void]').forEach(b => b.onclick = async () => { if (!confirm('Cancel this signature request? The links will stop working.')) return; await api({ action: 'void', id: b.dataset.void }); loadEs(); });
+  }
+
   function render(d) {
+    DEAL = d; if (!blank && id) { $('esBtn').hidden = false; loadEs(); }
     const a = d.address || {}, s = d.seller || {}, b = d.buyer || {}, n = d.numbers || {}, t = d.terms || {}, tc = d.title || {};
     const addr = [a.street, a.city, a.state && (a.state + ' ' + (a.zip || ''))].filter(Boolean).join(', ');
     const sellers = [s.name, s.name2].filter(Boolean).join(' and ');

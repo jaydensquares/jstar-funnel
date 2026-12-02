@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Campaigns | JStar Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+  .acct-only { display:none !important; } body.acct .acct-only { display:inline !important; } body.acct .owner-only { display:none !important; }
+  .fgrid { display:grid; grid-template-columns:320px minmax(0,1fr); gap:16px; align-items:start; } .card.fl { padding:0; overflow:hidden; } .fl .hrow { padding:14px 16px; margin:0; border-bottom:1px solid var(--line); }
+  .stp { border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; } .stp .sh { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-weight:700; font-size:14px; } .stp .sh .sp { flex:1; }
+  .stp .sh input { width:70px; margin:0; padding:6px 8px; } .stp input, .stp textarea { margin:0 0 8px; } .stp textarea { min-height:150px; font:14px/1.55 var(--body); }
+  .tags { display:flex; gap:6px; flex-wrap:wrap; } .tags button { border:1px solid var(--line); background:var(--card); border-radius:6px; font:600 11.5px var(--body); padding:4px 7px; cursor:pointer; color:var(--ink2); }
+  .cks { display:flex; gap:14px; flex-wrap:wrap; } .cks label { display:flex; gap:6px; align-items:center; margin:0; font-weight:500; font-size:14px; } .cks input { width:16px; height:16px; margin:0; accent-color:var(--ink); }
+  .tpl { display:grid; gap:8px; } .tpl button { text-align:left; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px; padding:12px 14px; cursor:pointer; font:inherit; } .tpl button b { display:block; } .tpl button small { color:var(--muted); }
+  .cstat { display:flex; gap:18px; flex-wrap:wrap; font-size:13.5px; color:var(--muted); } .cstat b { color:var(--ink); font-size:18px; display:block; }
+  @media (max-width:980px) { .fgrid { grid-template-columns:1fr; } }
+</style>
+<link rel="stylesheet" href="/pro.css">
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/kit.css">
+<script src="/kit.js"></script>
+<script src="/acct.js"></script>
+</head>
+<body class="shell">
+<aside class="side"><div class="brandbox"><a class="logo" href="/app">JStar <span>Pro</span></a><div class="ws" id="ws">Owner</div></div>
+<nav class="snav" aria-label="Main"><a class="acct-only" href="/app#leads" data-t="leads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h5l2 3h4l2-3h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/></svg>Leads</a><a href="/underwriting"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V4.5h7V7"/><path d="M3 12.5h18"/></svg>Deals</a><span class="sh">Sell</span><a href="/dispo" data-p="dispo" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h13"/><path d="M12 6l6 6-6 6"/><path d="M21 5v14"/></svg>Dispo desk</a><a class="acct-only" href="/app#buyers" data-t="buyers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c1.6.8 2.6 2.6 3 5.5"/></svg>Buyers</a><span class="sh">Find &amp; analyze</span><a href="/operator"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Run an address</a><a href="/batch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>Batch</a><a href="/photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo estimate</a><a class="on" href="/list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Owner lists</a><a href="/drive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14M6 17l1.5-5h9L18 17"/><path d="M7.5 12l1.5-4h6l1.5 4"/><circle cx="8" cy="18.5" r="1.5"/><circle cx="16" cy="18.5" r="1.5"/></svg>Driving for dollars</a><a href="/offers" data-p="offers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>Agent offers</a><span class="sh acct-only">Funnel</span><a class="acct-only" href="/app#funnel" data-t="funnel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>Funnel &amp; business</a><a class="acct-only" href="/app#ads" data-t="ads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Ad tracking</a><a class="acct-only" href="/app#domain" data-t="domain"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>Domain</a></nav>
+<div class="foot snav"><a class="acct-only" href="/app#account" data-t="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Plan &amp; account</a></div></aside>
+
+<main class="wrap page">
+  <div class="ph"><div><h1>Email campaigns</h1><p>Drips to your seller leads or cash buyers. They go out on schedule, with an unsubscribe link and your address on every email.</p></div></div>
+
+  <section class="card" id="gate">
+    <h1>Operator access</h1>
+    <p class="sub">Enter your PIN to open Campaigns.</p>
+    <form id="pinForm" autocomplete="off">
+      <label class="f" for="pin">PIN</label>
+      <input type="password" id="pin" inputmode="numeric" autocomplete="current-password" required>
+      <div class="err" id="pinErr" role="alert"></div>
+      <button class="btn" id="pinBtn" type="submit">Unlock</button>
+    </form>
+    <p class="sub" style="margin-top:12px">Have an account? <a href="/login?next=/campaigns">Log in</a></p>
+  </section>
+
+  <div id="appv" hidden>
+    <div class="fgrid">
+      <section class="card fl"><div class="hrow"><h2>Campaigns</h2><button type="button" class="btn" id="newBtn">+ New campaign</button></div><div id="cl"><div class="empty">Loading…</div></div></section>
+      <div>
+        <section class="card" id="edEmpty"><div class="empty">Email drips to your seller leads or cash buyers. Write a few emails, pick who gets them, and they go out on schedule. Every email has an unsubscribe link and your business address.</div></section>
+        <div id="edBody" hidden>
+          <section class="card">
+            <div class="hrow"><h2 id="cTitle">Campaign</h2><span class="chip" id="cStatus"></span></div>
+            <div class="cstat" id="cStats"></div>
+            <div class="acts" id="cActs" style="justify-content:flex-start"></div>
+          </section>
+          <section class="card">
+            <label class="f" for="cName">Campaign name</label><input type="text" id="cName">
+            <label class="f">Who gets it</label>
+            <div class="seg" role="tablist"><button type="button" data-aud="leads">Seller leads</button><button type="button" data-aud="buyers">Cash buyers</button></div>
+            <div id="fLeads" style="margin-top:10px"><div class="cks" id="fStatus"></div><div class="cks" id="fLabel" style="margin-top:8px"></div></div>
+            <div id="fBuyers" hidden style="margin-top:10px"><select id="fType" style="width:auto"><option value="">All buyers</option><option value="flipper">Flippers</option><option value="landlord">Landlords</option><option value="builder">Builders</option></select></div>
+            <p class="note2" id="cCount"></p>
+          </section>
+          <section class="card">
+            <div class="hrow"><h2>Emails</h2></div>
+            <div id="steps"></div>
+            <button type="button" class="btn ghost" id="addStep" style="width:auto">+ Add an email</button>
+            <p class="note2">Use these and they fill in for each person: {first_name}, {address}, {company}, {my_name}, {my_phone}.</p>
+            <div class="err" id="cErr" role="alert"></div>
+            <div class="acts"><button type="button" class="btn ghost" id="cDel">Delete</button><button type="button" class="btn ghost" id="cTest">Send me a test</button><button type="button" class="btn" id="cSave">Save</button></div>
+          </section>
+          <section class="card" id="peopleCard" hidden><div class="hrow"><h2>People</h2></div><div id="people"></div></section>
+        </div>
+      </div>
+    </div>
+    <div class="modal" id="newM" hidden><section class="card"><h2>New campaign</h2><div class="tpl" id="tpl"></div><div class="acts"><button type="button" class="btn ghost" id="newX">Cancel</button></div></section></div>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const toast = m => window.JK?.toast ? window.JK.toast(m) : null;
+  let pin = ''; try { pin = sessionStorage.getItem('opPin') || sessionStorage.getItem('jsPin') || ''; } catch {}
+  const call = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin, ...body }) })
+    .then(async r => ({ ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) })).catch(() => ({ ok: false, j: { error: 'Connection problem. Try again.' } }));
+  $('pinForm').addEventListener('submit', async e => {
+    e.preventDefault(); pin = $('pin').value.trim(); $('pinErr').textContent = ''; $('pinBtn').disabled = true;
+    const r = await call('/api/analyze', { checkOnly: true }); $('pinBtn').disabled = false;
+    if (!r.ok) { $('pinErr').textContent = 'Wrong PIN.'; return; }
+    try { sessionStorage.setItem('opPin', pin); } catch {} go();
+  });
+  const go = () => { $('gate').hidden = true; $('appv').hidden = false; start(); };
+
+  const TPL = {
+    seller: { name: 'Seller nurture', audience: 'leads', filter: { status: ['new', 'contacted'], label: [] }, steps: [
+      { day: 0, subject: 'Still thinking about selling {address}?', body: "Hi {first_name},\n\nThis is {my_name} with {company}. You reached out about selling {address}, and I wanted to make sure you got everything you needed.\n\nIf now isn't the right time, no problem. If you'd like a cash offer with no repairs, no agent fees, and a closing date you pick, just reply here or call me at {my_phone}.\n\n{my_name}" },
+      { day: 4, subject: 'A quick question about {address}', body: "Hi {first_name},\n\nWhat would make selling easier for you right now: a fast close, more time to move, or not dealing with repairs?\n\nWhatever it is, we can usually work around it. Reply and let me know.\n\n{my_name}\n{my_phone}" },
+      { day: 10, subject: 'How our cash offers work', body: "Hi {first_name},\n\nIn case it helps, here's how it works with us:\n\n1. We look at the house and recent sales nearby.\n2. We give you a written cash offer. No obligation.\n3. You pick the closing date. We pay the closing costs.\n\nNo showings, no repairs, no commissions. Want an offer on {address}? Just reply.\n\n{my_name}" },
+      { day: 21, subject: 'Still here if you need us', body: "Hi {first_name},\n\nJust checking in one more time. If your plans for {address} change, I'm a text or call away at {my_phone}.\n\n{my_name}\n{company}" },
+      { day: 45, subject: 'Checking back in', body: "Hi {first_name},\n\nIt's been a little while, so I wanted to check back in. Are you still thinking about selling {address}? If so, I'd be glad to put together a fresh offer.\n\n{my_name}" },
+    ] },
+    buyer: { name: 'Buyer list warm-up', audience: 'buyers', filter: { type: '' }, steps: [
+      { day: 0, subject: 'Off-market deals from {company}', body: "Hi {first_name},\n\nThis is {my_name} with {company}. We send off-market deals to our buyers list before anyone else sees them.\n\nReply with your buy box (areas, price range, and what you buy) so we only send you deals that fit.\n\n{my_name}\n{my_phone}" },
+      { day: 7, subject: 'What are you buying right now?', body: "Hi {first_name},\n\nQuick one: are you still buying in your usual areas? Any changes to your price range or the kind of rehab you'll take on?\n\nA one-line reply helps us send you the right deals first.\n\n{my_name}" },
+    ] },
+    blank: { name: 'New campaign', audience: 'leads', filter: { status: ['new', 'contacted'], label: [] }, steps: [{ day: 0, subject: '', body: '' }] },
+  };
+  let list = [], cur = null;
+  async function start() { const r = await call('/api/campaigns', { action: 'list' }); if (r.status === 401) { $('appv').hidden = true; $('gate').hidden = false; return; } list = r.j.campaigns || []; drawList(); }
+  const ST = { draft: ['Draft', ''], active: ['Sending', 'g'], paused: ['Paused', 'y'] };
+  function drawList() {
+    $('cl').innerHTML = list.length ? list.map(c => `<div class="li click ${cur?.id === c.id ? 'on' : ''}" data-id="${c.id}"><div class="m"><b>${esc(c.name)}</b><small>${c.audience === 'buyers' ? 'Cash buyers' : 'Seller leads'} · ${c.steps.length} email${c.steps.length === 1 ? '' : 's'} · ${c.stats?.sent || 0} sent</small></div><span class="chip ${ST[c.status][1]}">${ST[c.status][0]}</span></div>`).join('') : '<div class="empty">No campaigns yet.</div>';
+    $('cl').querySelectorAll('[data-id]').forEach(x => x.onclick = () => open(list.find(c => c.id === x.dataset.id)));
+  }
+  function open(c) {
+    cur = JSON.parse(JSON.stringify(c)); $('edEmpty').hidden = true; $('edBody').hidden = false; drawList();
+    $('cTitle').textContent = c.id ? c.name : 'New campaign'; $('cName').value = c.name; $('cErr').textContent = '';
+    setAud(c.audience, true); drawSteps(); drawHead(); $('cDel').hidden = !c.id; $('cTest').hidden = !c.id; $('peopleCard').hidden = true;
+    if (c.id && c.status !== 'draft') loadPeople();
+  }
+  function drawHead() {
+    const c = cur, st = ST[c.status || 'draft'];
+    $('cStatus').textContent = st[0]; $('cStatus').className = 'chip ' + st[1];
+    $('cStats').innerHTML = c.id ? [[c.stats?.enrolled || 0, 'On the list'], [c.stats?.sent || 0, 'Emails sent'], [c.stats?.done || 0, 'Finished'], [c.stats?.unsub || 0, 'Unsubscribed']].map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join('') : '';
+    $('cActs').innerHTML = !c.id ? '<span class="note2">Save it, send yourself a test, then start it.</span>' : c.status === 'active' ? '<button type="button" class="btn ghost" id="cPause">Pause</button><button type="button" class="btn ghost" id="cAdd">Add new matches now</button>' : c.status === 'paused' ? '<button type="button" class="btn" id="cResume">Resume</button>' : '<button type="button" class="btn" id="cStart">Start campaign</button>';
+    $('cStart') && ($('cStart').onclick = () => act('start')); $('cAdd') && ($('cAdd').onclick = () => act('start')); $('cPause') && ($('cPause').onclick = () => act('pause')); $('cResume') && ($('cResume').onclick = () => act('resume'));
+  }
+  async function act(action) {
+    if (action === 'start') { const n = await count(); if (!confirm(cur.status === 'active' ? `Add anyone new who matches? Their first email goes out now.` : `Start “${cur.name}”? The first email goes to ${n} ${n === 1 ? 'person' : 'people'} now, and the rest go out on schedule.`)) return; }
+    const r = await call('/api/campaigns', { action, id: cur.id }); if (!r.ok) return toast(r.j.error || 'Something went wrong');
+    const i = list.findIndex(c => c.id === cur.id); list[i] = r.j.campaign; open(r.j.campaign);
+    toast(action === 'start' ? `Started. ${r.j.added} added, ${r.j.sent} emails sent.` : action === 'pause' ? 'Paused' : `Resumed${r.j.sent ? `, ${r.j.sent} sent` : ''}`);
+  }
+  function setAud(a, quiet) {
+    cur.audience = a; document.querySelectorAll('[data-aud]').forEach(b => b.classList.toggle('on', b.dataset.aud === a));
+    $('fLeads').hidden = a !== 'leads'; $('fBuyers').hidden = a !== 'buyers';
+    const f = cur.filter || {};
+    $('fStatus').innerHTML = [['new', 'New'], ['contacted', 'Contacted'], ['converted', 'Moved to deals'], ['dead', 'Dead']].map(([k, l]) => `<label><input type="checkbox" value="${k}" ${(f.status || ['new', 'contacted']).includes(k) ? 'checked' : ''}> ${l}</label>`).join('');
+    $('fLabel').innerHTML = '<span class="note2" style="margin:0">Only:</span>' + [['HOT', 'Hot'], ['WARM', 'Warm'], ['COLD', 'Cold']].map(([k, l]) => `<label><input type="checkbox" value="${k}" ${(f.label || []).includes(k) ? 'checked' : ''}> ${l}</label>`).join('') + '<span class="note2" style="margin:0">(none checked = all)</span>';
+    $('fType').value = f.type || '';
+    document.querySelectorAll('#fStatus input, #fLabel input, #fType').forEach(x => x.onchange = () => count());
+    count();
+  }
+  document.querySelectorAll('[data-aud]').forEach(b => b.onclick = () => { readFilter(); setAud(b.dataset.aud); });
+  function readFilter() { cur.filter = cur.audience === 'buyers' ? { type: $('fType').value } : { status: [...$('fStatus').querySelectorAll('input:checked')].map(x => x.value), label: [...$('fLabel').querySelectorAll('input:checked')].map(x => x.value) }; }
+  async function count() { readFilter(); const r = await call('/api/campaigns', { action: 'count', campaign: cur }); const n = r.j.count || 0; $('cCount').textContent = `${n} ${n === 1 ? 'person has' : 'people have'} an email and match right now. People without an email, or who unsubscribed, are skipped.`; return n; }
+  function drawSteps() {
+    $('steps').innerHTML = cur.steps.map((s, i) => `<div class="stp" data-i="${i}"><div class="sh">Email ${i + 1} <span style="font-weight:500;color:var(--muted)">${i === 0 ? '· right away' : `· day <input type="number" min="1" max="365" data-k="day" value="${s.day}">`}</span><span class="sp"></span>${cur.steps.length > 1 ? `<button type="button" class="lnk" data-rm="${i}">Remove</button>` : ''}</div>
+      <input type="text" data-k="subject" placeholder="Subject" value="${esc(s.subject)}"><textarea data-k="body" placeholder="Write it like a normal email from you.">${esc(s.body)}</textarea>
+      <div class="tags">${['{first_name}', '{address}', '{my_name}', '{my_phone}', '{company}'].map(t => `<button type="button" data-tag="${t}">${t}</button>`).join('')}</div></div>`).join('');
+    $('steps').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { readSteps(); cur.steps.splice(+b.dataset.rm, 1); drawSteps(); });
+    $('steps').querySelectorAll('[data-tag]').forEach(b => b.onclick = () => { const ta = b.closest('.stp').querySelector('textarea'), p = ta.selectionStart ?? ta.value.length; ta.value = ta.value.slice(0, p) + b.dataset.tag + ta.value.slice(ta.selectionEnd ?? p); ta.focus(); });
+  }
+  const readSteps = () => { cur.steps = [...$('steps').querySelectorAll('.stp')].map((el, i) => ({ day: i === 0 ? 0 : +(el.querySelector('[data-k=day]')?.value || 1), subject: el.querySelector('[data-k=subject]').value, body: el.querySelector('[data-k=body]').value })); };
+  $('addStep').onclick = () => { readSteps(); const last = cur.steps[cur.steps.length - 1]?.day || 0; cur.steps.push({ day: last + 3, subject: '', body: '' }); drawSteps(); };
+  $('cSave').onclick = async () => {
+    readSteps(); readFilter(); $('cErr').textContent = ''; $('cSave').disabled = true;
+    const r = await call('/api/campaigns', { action: 'save', campaign: { ...cur, name: $('cName').value } }); $('cSave').disabled = false;
+    if (!r.ok) { $('cErr').textContent = r.j.error || 'Could not save.'; return; }
+    const i = list.findIndex(c => c.id === r.j.campaign.id); if (i >= 0) list[i] = r.j.campaign; else list.unshift(r.j.campaign); open(r.j.campaign); toast('Saved');
+  };
+  $('cTest').onclick = async () => { const r = await call('/api/campaigns', { action: 'test', id: cur.id, step: 0 }); toast(r.ok ? `Test sent to ${r.j.to}` : (r.j.error || 'Could not send')); };
+  $('cDel').onclick = async () => { if (!confirm(`Delete “${cur.name}”? Nobody gets the rest of the emails.`)) return; await call('/api/campaigns', { action: 'delete', id: cur.id }); list = list.filter(c => c.id !== cur.id); cur = null; $('edBody').hidden = true; $('edEmpty').hidden = false; drawList(); };
+  async function loadPeople() {
+    const r = await call('/api/campaigns', { action: 'people', id: cur.id }), P = r.j.people || []; $('peopleCard').hidden = false;
+    $('people').innerHTML = P.length ? `<div class="list">${P.slice(0, 200).map(p => `<div class="li"><div class="m"><b>${esc(p.name || p.email)}</b><small>${esc(p.email)}</small></div><span class="chip ${p.stopped ? 'r' : p.done ? '' : 'g'}">${p.stopped ? 'Unsubscribed' : p.done ? 'Finished' : `Sent ${p.step} of ${cur.steps.length}`}</span></div>`).join('')}</div>` : '<div class="empty">Nobody on it yet.</div>';
+  }
+  $('newBtn').onclick = () => { $('tpl').innerHTML = [['seller', 'Seller nurture', '5 emails over 45 days to leads that haven’t sold yet.'], ['buyer', 'Buyer list warm-up', '2 emails asking buyers for their buy box.'], ['blank', 'Blank', 'Write your own.']].map(([k, t, d]) => `<button type="button" data-t="${k}"><b>${t}</b><small>${d}</small></button>`).join(''); $('newM').hidden = false;
+    $('tpl').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { $('newM').hidden = true; open({ ...JSON.parse(JSON.stringify(TPL[b.dataset.t])), status: 'draft', stats: {} }); }); };
+  $('newX').onclick = () => { $('newM').hidden = true; };
+  if (pin) go(); else acctUnlock(go);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Form</title>
+<style>
+  :root { --ink:#111; --muted:#666; --line:#e4e4e4; --bg:#f6f6f4; --card:#fff; --acc:#111; --ok:#067647; --okbg:#ecfdf3; --sans:-apple-system,'Segoe UI',Inter,Helvetica,Arial,sans-serif; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#f2f2f2; --muted:#a3a3a3; --line:#2c2c2c; --bg:#0d0d0d; --card:#171717; --acc:#ffc93c; --okbg:#0d2a1c; --ok:#5bd69a; } }
+  * { box-sizing:border-box; } [hidden] { display:none !important; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 var(--sans); }
+  .wrap { max-width:640px; margin:0 auto; padding:28px 16px 60px; }
+  .co { font-weight:800; font-size:22px; letter-spacing:-.02em; margin:0 0 2px; } .intro { color:var(--muted); margin:0 0 18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-top:14px; }
+  h2 { font-size:16px; margin:0 0 10px; }
+  .types { display:grid; gap:8px; } .ty { text-align:left; border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px; padding:12px 14px; cursor:pointer; font:inherit; }
+  .ty b { display:block; } .ty small { color:var(--muted); } .ty.on { border-color:var(--acc); box-shadow:0 0 0 1px var(--acc); }
+  .days { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; scrollbar-width:thin; }
+  .day { flex:none; width:68px; border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px; padding:8px 4px; cursor:pointer; text-align:center; font:inherit; }
+  .day small { display:block; font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; } .day b { font-size:20px; } .day.on { border-color:var(--acc); background:var(--acc); color:var(--card); } .day.on small { color:inherit; opacity:.8; }
+  .times { display:grid; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:8px; margin-top:12px; }
+  .tm { border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:10px; padding:10px 4px; cursor:pointer; font:600 14.5px var(--sans); } .tm.on { border-color:var(--acc); background:var(--acc); color:var(--card); }
+  label { display:block; font-weight:600; font-size:13.5px; margin:12px 0 5px; } .opt { font-weight:400; color:var(--muted); }
+  input, textarea { width:100%; font:16px var(--sans); padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); } textarea { min-height:70px; }
+  .go { width:100%; margin-top:16px; border:0; border-radius:12px; background:var(--acc); color:var(--card); font:700 16px var(--sans); padding:15px; cursor:pointer; } .go:disabled { opacity:.5; }
+  .err { color:#d92d20; margin-top:10px; font-size:14px; min-height:1px; } .muted { color:var(--muted); font-size:13px; }
+  .done { text-align:center; padding:28px 18px; } .done .ic { width:56px; height:56px; border-radius:50%; background:var(--okbg); color:var(--ok); display:grid; place-items:center; margin:0 auto 12px; font-size:28px; }
+  .sum { background:var(--bg); border-radius:12px; padding:12px 14px; margin-top:12px; font-size:14px; }
+  .foot { text-align:center; color:var(--muted); font-size:12px; margin-top:28px; }
+</style>
+<style>
+  .q { margin-top:16px; } .q > b { display:block; font-size:14.5px; margin-bottom:6px; } .q .req { color:#d92d20; } .q small.help { display:block; color:var(--muted); margin:-2px 0 6px; font-size:13px; }
+  .opts { display:grid; gap:8px; } .opt2 { display:flex; gap:10px; align-items:center; border:1.5px solid var(--line); border-radius:10px; padding:11px 12px; cursor:pointer; font-weight:500; margin:0; font-size:15px; }
+  .opt2 input { width:18px; height:18px; margin:0; accent-color:var(--acc); flex:none; } select { width:100%; font:16px var(--sans); padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); }
+  .yn { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .hp { position:absolute; left:-9999px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="co" id="co">Loading…</p>
+  <div id="err0" class="card" hidden></div>
+  <section class="card" id="fc" hidden>
+    <h2 id="ttl" style="font-size:20px;margin:0 0 4px"></h2><p class="muted" id="intro" style="margin:0 0 4px;font-size:14.5px"></p>
+    <div id="qs"></div>
+    <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="go" id="go" type="button">Submit</button>
+    <div class="err" id="err" role="alert"></div>
+  </section>
+  <section class="card done" id="ok" hidden></section>
+  <p class="foot">Form by JStar Pro</p>
+</div>
+<script src="/form.js"></script>
+</body>
+</html>

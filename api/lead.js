@@ -4,6 +4,7 @@ import { lookupLinks } from '../lib/rentcast.js';
 import { sendWebhook, sendEmail, sendSms, sendPush, sendMetaCAPI, dealSheetHtml, smsText } from '../lib/notify.js';
 import { getUserBySlug, bizOf } from '../lib/auth.js';
 import { putDoc, getDoc, newId } from '../lib/db.js';
+import { runAutomations } from '../lib/automations.js';
 import { useQuota } from '../lib/usage.js';
 import { brief, leadSource } from '../lib/brief.js';
 
@@ -88,6 +89,7 @@ export default async function handler(req, res) {
         summary: payload.error ? `Analysis failed: ${payload.error}` : smsText(payload), html,
       });
     } catch (e) { console.error('save tenant lead', e); return res.status(500).json({ error: 'Could not save. Please call us.' }); }
+    await runAutomations(tenant.id, 'lead_created', { leadId: id, source }).catch(e => console.error('automations', e.message));
     const s = tenant.settings || {};
     const r = await Promise.allSettled([
       sendEmail(payload, { to: s.notifyEmail || tenant.email }),

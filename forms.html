@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forms | JStar Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+  .acct-only { display:none !important; } body.acct .acct-only { display:inline !important; } body.acct .owner-only { display:none !important; }
+  .fgrid { display:grid; grid-template-columns:320px minmax(0,1fr); gap:16px; align-items:start; }
+  .card.fl { padding:0; overflow:hidden; } .fl .hrow { padding:14px 16px; margin:0; border-bottom:1px solid var(--line); }
+  .q { border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; background:var(--card); }
+  .q .top { display:grid; grid-template-columns:1fr 150px; gap:8px; } .q input, .q select, .q textarea { margin:0; }
+  .q .bot { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:8px; font-size:13px; } .q .bot label { margin:0; display:flex; gap:6px; align-items:center; font-weight:500; }
+  .q .bot input[type=checkbox] { width:16px; height:16px; accent-color:var(--ink); } .q .bot select { width:auto; padding:5px 8px; font-size:13px; } .q .sp { flex:1; }
+  .q .mv { border:0; background:none; cursor:pointer; color:var(--muted); font-size:16px; padding:2px 6px; }
+  .tpl { display:grid; gap:8px; } .tpl button { text-align:left; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px; padding:12px 14px; cursor:pointer; font:inherit; } .tpl button b { display:block; } .tpl button small { color:var(--muted); }
+  .rtab { width:100%; border-collapse:collapse; font-size:13.5px; } .rtab th, .rtab td { text-align:left; padding:8px 10px; border-top:1px solid var(--line); vertical-align:top; } .rtab th { font-size:12px; color:var(--muted); font-weight:600; white-space:nowrap; } .rscroll { overflow:auto; border:1px solid var(--line); border-radius:12px; }
+  @media (max-width:980px) { .fgrid { grid-template-columns:1fr; } } @media (max-width:560px) { .q .top { grid-template-columns:1fr; } }
+</style>
+<link rel="stylesheet" href="/pro.css">
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/kit.css">
+<script src="/kit.js"></script>
+<script src="/acct.js"></script>
+</head>
+<body class="shell">
+<aside class="side"><div class="brandbox"><a class="logo" href="/app">JStar <span>Pro</span></a><div class="ws" id="ws">Owner</div></div>
+<nav class="snav" aria-label="Main"><a class="acct-only" href="/app#leads" data-t="leads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h5l2 3h4l2-3h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/></svg>Leads</a><a href="/underwriting"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V4.5h7V7"/><path d="M3 12.5h18"/></svg>Deals</a><span class="sh">Sell</span><a href="/dispo" data-p="dispo" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h13"/><path d="M12 6l6 6-6 6"/><path d="M21 5v14"/></svg>Dispo desk</a><a class="acct-only" href="/app#buyers" data-t="buyers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c1.6.8 2.6 2.6 3 5.5"/></svg>Buyers</a><span class="sh">Find &amp; analyze</span><a href="/operator"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Run an address</a><a href="/batch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>Batch</a><a href="/photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo estimate</a><a class="on" href="/list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Owner lists</a><a href="/drive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14M6 17l1.5-5h9L18 17"/><path d="M7.5 12l1.5-4h6l1.5 4"/><circle cx="8" cy="18.5" r="1.5"/><circle cx="16" cy="18.5" r="1.5"/></svg>Driving for dollars</a><a href="/offers" data-p="offers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>Agent offers</a><span class="sh acct-only">Funnel</span><a class="acct-only" href="/app#funnel" data-t="funnel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>Funnel &amp; business</a><a class="acct-only" href="/app#ads" data-t="ads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Ad tracking</a><a class="acct-only" href="/app#domain" data-t="domain"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>Domain</a></nav>
+<div class="foot snav"><a class="acct-only" href="/app#account" data-t="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Plan &amp; account</a></div></aside>
+
+<main class="wrap page">
+  <div class="ph"><div><h1>Forms</h1><p>Seller lead forms, cash buyer sign-ups and surveys. Share the link anywhere; answers become leads, buyers or responses.</p></div></div>
+
+  <section class="card" id="gate">
+    <h1>Operator access</h1>
+    <p class="sub">Enter your PIN to open Forms.</p>
+    <form id="pinForm" autocomplete="off">
+      <label class="f" for="pin">PIN</label>
+      <input type="password" id="pin" inputmode="numeric" autocomplete="current-password" required>
+      <div class="err" id="pinErr" role="alert"></div>
+      <button class="btn" id="pinBtn" type="submit">Unlock</button>
+    </form>
+    <p class="sub" style="margin-top:12px">Have an account? <a href="/login?next=/forms">Log in</a></p>
+  </section>
+
+  <div id="appv" hidden>
+    <div class="fgrid">
+      <section class="card fl"><div class="hrow"><h2>Your forms</h2><button type="button" class="btn" id="newBtn">+ New form</button></div><div id="fl"><div class="empty">Loading…</div></div></section>
+      <div id="ed">
+        <section class="card" id="edEmpty"><div class="empty">Pick a form, or make a new one: a seller lead form for ads and your website, a cash buyer sign-up, or any survey.</div></section>
+        <div id="edBody" hidden>
+          <section class="card">
+            <div class="hrow"><h2 id="edTitle">Form</h2><div class="seg" role="tablist"><button type="button" class="on" data-tab="build">Build</button><button type="button" data-tab="resp">Responses <span id="nResp"></span></button></div></div>
+            <div class="linkrow" id="shareRow" hidden><label class="sw" style="margin-right:4px"><input type="checkbox" id="fOn"><span></span></label><input type="text" id="fLink" readonly aria-label="Form link"><button type="button" class="btn ghost" id="fCopy">Copy</button><a class="btn ghost" id="fOpen" target="_blank" rel="noopener">Open</a></div>
+          </section>
+          <div data-p="build">
+            <section class="card">
+              <div class="g2"><div><label class="f" for="fName">Form name (only you see this)</label><input type="text" id="fName"></div>
+                <div><label class="f" for="fPurpose">What it does with answers</label><select id="fPurpose"><option value="seller">Creates a seller lead</option><option value="buyer">Adds to my cash buyers</option><option value="none">Just collects responses</option></select></div></div>
+              <label class="f" for="fTitle">Title on the form</label><input type="text" id="fTitle">
+              <label class="f" for="fIntro">Intro <span class="opt">(optional)</span></label><textarea id="fIntro"></textarea>
+              <p class="note2" id="purposeNote"></p>
+            </section>
+            <section class="card"><div class="hrow"><h2>Questions</h2></div><div id="qs"></div><button type="button" class="btn ghost" id="addQ" style="width:auto">+ Add a question</button></section>
+            <section class="card">
+              <h2>After they submit</h2>
+              <label class="f" for="fThanks">Thank-you message</label><input type="text" id="fThanks">
+              <label class="f" for="fRedirect">Or send them to a page <span class="opt">(optional, https://…)</span></label><input type="text" inputmode="url" id="fRedirect" placeholder="https://">
+              <label style="display:flex;gap:8px;align-items:center;margin:12px 0 0;font-weight:500"><input type="checkbox" id="fNotify" style="width:16px;height:16px;margin:0"> Email me every response</label>
+              <div class="err" id="fErr" role="alert"></div>
+              <div class="acts"><button type="button" class="btn ghost" id="fDel">Delete</button><button type="button" class="btn" id="fSave">Save form</button></div>
+            </section>
+          </div>
+          <div data-p="resp" hidden><section class="card"><div id="resp"><div class="empty">Loading…</div></div></section></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal" id="newM" hidden><section class="card"><h2>New form</h2><div class="tpl" id="tpl"></div><div class="acts"><button type="button" class="btn ghost" id="newX">Cancel</button></div></section></div>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const toast = m => window.JK?.toast ? window.JK.toast(m) : null;
+  let pin = ''; try { pin = sessionStorage.getItem('opPin') || sessionStorage.getItem('jsPin') || ''; } catch {}
+  const call = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin, ...body }) })
+    .then(async r => ({ ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) })).catch(() => ({ ok: false, j: { error: 'Connection problem. Try again.' } }));
+  $('pinForm').addEventListener('submit', async e => {
+    e.preventDefault(); pin = $('pin').value.trim(); $('pinErr').textContent = ''; $('pinBtn').disabled = true;
+    const r = await call('/api/analyze', { checkOnly: true }); $('pinBtn').disabled = false;
+    if (!r.ok) { $('pinErr').textContent = 'Wrong PIN.'; return; }
+    try { sessionStorage.setItem('opPin', pin); } catch {} go();
+  });
+  const go = () => { $('gate').hidden = true; $('appv').hidden = false; start(); };
+
+  const TYPES = { text: 'Short answer', long: 'Paragraph', email: 'Email', phone: 'Phone', number: 'Number', select: 'Dropdown', multi: 'Checkboxes', yesno: 'Yes / No', date: 'Date' };
+  const MAPS = { seller: { firstName: 'First name', lastName: 'Last name', fullName: 'Full name', phone: 'Phone', email: 'Email', street: 'Street address', city: 'City', state: 'State', zip: 'ZIP', timeline: 'Timeline', condition: 'Condition', asking: 'Asking price', notes: 'Notes' },
+    buyer: { name: 'Name', company: 'Company', email: 'Email', phone: 'Phone', areas: 'Areas they buy', minPrice: 'Min price', maxPrice: 'Max price', notes: 'Notes' }, none: {} };
+  const NOTE = { seller: 'Each response becomes a lead. With a full address and phone, it gets the same comps, offer range and score as your funnel leads.', buyer: 'Each response is added to your Buyers list, so it can get your deal blasts.', none: 'Responses are saved here and emailed to you.' };
+  const q = (label, type, map, required = true, options = []) => ({ id: '', label, type, map, required, options, help: '' });
+  const TPL = {
+    seller: { name: 'Seller lead form', purpose: 'seller', title: 'Get a cash offer for your house', intro: 'Tell us about the property. We usually reply with an offer within a few hours.', fields: [q('First name', 'text', 'firstName'), q('Last name', 'text', 'lastName', false), q('Phone', 'phone', 'phone'), q('Email', 'email', 'email', false), q('Property street address', 'text', 'street'), q('City', 'text', 'city'), q('State', 'text', 'state'), q('ZIP', 'text', 'zip'), q('When do you want to sell?', 'select', 'timeline', false, ['ASAP', '1-3 months', '3-6 months', 'Just curious']), q('What repairs does it need?', 'long', 'notes', false)], thanks: "Thanks! We're reviewing your property and will reach out shortly." },
+    buyer: { name: 'Cash buyer sign-up', purpose: 'buyer', title: 'Get our off-market deals first', intro: 'Tell us what you buy and we will send you deals that fit.', fields: [q('Name', 'text', 'name'), q('Company', 'text', 'company', false), q('Email', 'email', 'email'), q('Phone', 'phone', 'phone'), q('Areas you buy in', 'text', 'areas'), q('Max price', 'number', 'maxPrice', false), q('What do you buy?', 'multi', '', false, ['Flips', 'Rentals', 'New builds', 'Land', 'Multifamily']), q('Do you have proof of funds ready?', 'yesno', '', false)], thanks: "You're on the list. We'll send deals that match." },
+    none: { name: 'New survey', purpose: 'none', title: 'Quick survey', intro: '', fields: [q('Your name', 'text', ''), q('Your question here', 'long', '', false)], thanks: 'Thanks! We got your answers.' },
+  };
+  let forms = [], cur = null, tab = 'build';
+  async function start() { const r = await call('/api/forms', { action: 'list' }); if (r.status === 401) { $('appv').hidden = true; $('gate').hidden = false; return; } forms = r.j.forms || []; drawList(); }
+  function drawList() {
+    $('fl').innerHTML = forms.length ? `<div>${forms.map(f => `<div class="li click ${cur?.id === f.id ? 'on' : ''}" data-id="${f.id}" style="border-radius:0"><div class="m"><b>${esc(f.name)}</b><small>${{ seller: 'Seller leads', buyer: 'Cash buyers', none: 'Survey' }[f.purpose]} · ${f.responses || 0} response${f.responses === 1 ? '' : 's'}${f.on ? '' : ' · Closed'}</small></div></div>`).join('')}</div>` : '<div class="empty">No forms yet.</div>';
+    $('fl').querySelectorAll('[data-id]').forEach(x => x.onclick = () => open(forms.find(f => f.id === x.dataset.id)));
+  }
+  function open(f) {
+    cur = JSON.parse(JSON.stringify(f)); $('edEmpty').hidden = true; $('edBody').hidden = false; drawList();
+    $('edTitle').textContent = f.id ? f.name : 'New form';
+    $('fName').value = f.name; $('fPurpose').value = f.purpose; $('fTitle').value = f.title || ''; $('fIntro').value = f.intro || ''; $('fThanks').value = f.thanks || ''; $('fRedirect').value = f.redirect || ''; $('fNotify').checked = f.notify !== false;
+    $('shareRow').hidden = !f.id; $('fDel').hidden = !f.id;
+    if (f.id) { const link = `${location.origin}/form/${f.id}`; $('fLink').value = link; $('fOpen').href = link; $('fOn').checked = f.on !== false; }
+    $('nResp').textContent = f.responses ? `(${f.responses})` : ''; $('fErr').textContent = '';
+    setTab('build'); drawQs(); purposeNote();
+  }
+  const purposeNote = () => { $('purposeNote').textContent = NOTE[$('fPurpose').value]; };
+  $('fPurpose').onchange = () => { readQs(); cur.purpose = $('fPurpose').value; drawQs(); purposeNote(); };
+  function drawQs() {
+    const maps = MAPS[$('fPurpose').value];
+    $('qs').innerHTML = cur.fields.map((f, i) => `<div class="q" data-i="${i}"><div class="top"><input type="text" data-k="label" value="${esc(f.label)}" aria-label="Question"><select data-k="type" aria-label="Answer type">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${k === f.type ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      ${['select', 'multi'].includes(f.type) ? `<textarea data-k="options" rows="3" placeholder="One option per line" style="margin-top:8px">${esc((f.options || []).join('\n'))}</textarea>` : ''}
+      <div class="bot"><label><input type="checkbox" data-k="required" ${f.required ? 'checked' : ''}> Required</label>
+      ${Object.keys(maps).length ? `<label>Saves to <select data-k="map"><option value="">Just the answer</option>${Object.entries(maps).map(([k, v]) => `<option value="${k}" ${k === f.map ? 'selected' : ''}>${v}</option>`).join('')}</select></label>` : ''}
+      <span class="sp"></span><button type="button" class="mv" data-up="${i}" aria-label="Move up">↑</button><button type="button" class="mv" data-dn="${i}" aria-label="Move down">↓</button><button type="button" class="mv" data-rm="${i}" aria-label="Remove">✕</button></div></div>`).join('');
+    $('qs').querySelectorAll('[data-k=type]').forEach(s => s.onchange = () => { readQs(); drawQs(); });
+    const mv = (i, d) => { readQs(); const j = i + d; if (j < 0 || j >= cur.fields.length) return; [cur.fields[i], cur.fields[j]] = [cur.fields[j], cur.fields[i]]; drawQs(); };
+    $('qs').querySelectorAll('[data-up]').forEach(b => b.onclick = () => mv(+b.dataset.up, -1));
+    $('qs').querySelectorAll('[data-dn]').forEach(b => b.onclick = () => mv(+b.dataset.dn, 1));
+    $('qs').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { readQs(); cur.fields.splice(+b.dataset.rm, 1); drawQs(); });
+  }
+  function readQs() {
+    cur.fields = [...$('qs').querySelectorAll('.q')].map((el, i) => { const g = k => el.querySelector(`[data-k=${k}]`); return { ...cur.fields[i], label: g('label').value, type: g('type').value, required: g('required').checked, options: g('options') ? g('options').value.split('\n').map(s => s.trim()).filter(Boolean) : (cur.fields[i].options || []), map: g('map') ? g('map').value : '' }; });
+  }
+  $('addQ').onclick = () => { readQs(); cur.fields.push(q('New question', 'text', '', false)); drawQs(); $('qs').lastElementChild?.querySelector('input')?.select(); };
+  $('fSave').onclick = async () => {
+    readQs(); $('fErr').textContent = ''; $('fSave').disabled = true;
+    const form = { ...cur, name: $('fName').value, purpose: $('fPurpose').value, title: $('fTitle').value, intro: $('fIntro').value, thanks: $('fThanks').value, redirect: $('fRedirect').value.trim(), notify: $('fNotify').checked, on: cur.id ? $('fOn').checked : true };
+    if (form.purpose === 'seller' && !form.fields.some(f => f.map === 'phone' || f.map === 'email')) { $('fSave').disabled = false; $('fErr').textContent = 'A seller form needs a question that saves to Phone or Email, so you can reach them.'; return; }
+    const r = await call('/api/forms', { action: 'save', form }); $('fSave').disabled = false;
+    if (!r.ok) { $('fErr').textContent = r.j.error || 'Could not save.'; return; }
+    const i = forms.findIndex(f => f.id === r.j.form.id); if (i >= 0) forms[i] = r.j.form; else forms.unshift(r.j.form);
+    open(r.j.form); toast('Saved');
+  };
+  $('fOn').onchange = async () => { cur.on = $('fOn').checked; const r = await call('/api/forms', { action: 'save', form: cur }); if (r.ok) { const i = forms.findIndex(f => f.id === cur.id); forms[i] = r.j.form; drawList(); toast(cur.on ? 'Form is open' : 'Form is closed'); } };
+  $('fCopy').onclick = () => { navigator.clipboard?.writeText($('fLink').value); toast('Link copied'); };
+  $('fDel').onclick = async () => { if (!confirm(`Delete “${cur.name}” and its responses?`)) return; await call('/api/forms', { action: 'delete', id: cur.id }); forms = forms.filter(f => f.id !== cur.id); cur = null; $('edBody').hidden = true; $('edEmpty').hidden = false; drawList(); };
+  function setTab(t) { tab = t; document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); document.querySelectorAll('#edBody [data-p]').forEach(p => p.hidden = p.dataset.p !== t); if (t === 'resp') loadResp(); }
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { if (b.dataset.tab === 'resp' && !cur.id) return toast('Save the form first'); setTab(b.dataset.tab); });
+  async function loadResp() {
+    const r = await call('/api/forms', { action: 'responses', id: cur.id }); const items = r.j.items || [], F = r.j.form?.fields || cur.fields;
+    if (!items.length) { $('resp').innerHTML = '<div class="empty">No responses yet. Share the link to start collecting.</div>'; return; }
+    const cell = v => esc(Array.isArray(v) ? v.join(', ') : v ?? '');
+    $('resp').innerHTML = `<div class="hrow"><h2>${items.length} response${items.length === 1 ? '' : 's'}</h2><button type="button" class="btn ghost" id="csv">Download CSV</button></div><div class="rscroll"><table class="rtab"><tr><th>When</th>${F.map(f => `<th>${esc(f.label)}</th>`).join('')}</tr>${items.map(x => `<tr><td style="white-space:nowrap">${esc(new Date(x.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</td>${F.map(f => `<td>${cell(x.answers[f.id])}</td>`).join('')}</tr>`).join('')}</table></div>`;
+    $('csv').onclick = () => {
+      const q2 = v => `"${String(Array.isArray(v) ? v.join(', ') : v ?? '').replace(/"/g, '""')}"`;
+      const rows = [['Submitted', ...F.map(f => f.label)], ...items.map(x => [new Date(x.at).toISOString(), ...F.map(f => x.answers[f.id])])];
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(q2).join(',')).join('\n')], { type: 'text/csv' })); a.download = `${cur.name.replace(/[^\w]+/g, '-')}.csv`; a.click();
+    };
+  }
+  $('newBtn').onclick = () => { $('tpl').innerHTML = [['seller', 'Seller lead form', 'Name, phone and property. Each response becomes a scored lead.'], ['buyer', 'Cash buyer sign-up', 'Buy box questions. Each response is added to your buyers.'], ['none', 'Blank survey', 'Ask anything. Responses are saved and emailed to you.']].map(([k, t, d]) => `<button type="button" data-t="${k}"><b>${t}</b><small>${d}</small></button>`).join(''); $('newM').hidden = false;
+    $('tpl').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { $('newM').hidden = true; open(JSON.parse(JSON.stringify(TPL[b.dataset.t]))); }); };
+  $('newX').onclick = () => { $('newM').hidden = true; };
+  if (pin) go(); else acctUnlock(go);
+})();
+</script>
+</body>
+</html>
