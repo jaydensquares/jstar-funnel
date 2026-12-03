@@ -85,7 +85,7 @@ function footer() {
   // fold "Automate" into the company column to keep 4 columns
   return `<footer class="foot"><div class="w">
   <div class="cols">
-    <div class="about"><a class="brand" href="/"><i>${ICON.star}</i>JStar <span style="color:var(--ink)">Pro</span></a><p>Wholesaling software that takes you from the first seller lead to the assignment fee, in one login.</p></div>
+    <div class="about"><a class="brand" href="/"><i>${ICON.star}</i>JStar <span style="color:var(--ink)">Pro</span></a><p>All-in-one software for real estate professionals: wholesalers, acquisition agents, dispo agents and realtors.</p></div>
     ${cols[0]}${cols[1]}
     <div>${cols[2].slice(5, -6)}<h4 style="margin-top:22px">${esc(GROUPS[3].name)}</h4>${GROUPS[3].items.map(s => `<a href="${url(s)}">${esc(FEATURES[s].name)}</a>`).join('')}</div>
     <div><h4>Company</h4><a href="/#pricing">Pricing</a><a href="/features">All features</a><a href="/support?topic=call">Talk to the founder</a><a href="/support">Support</a><a href="/affiliates">Affiliates: earn 30%</a><a href="/login">Log in</a></div>
