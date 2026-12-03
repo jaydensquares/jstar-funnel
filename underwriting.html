@@ -154,6 +154,7 @@
   .bpo.top { border-color:var(--ok); }
   @media (max-width:560px) { .grid4 { grid-template-columns:1fr 1fr; } }
   #ed.dspmode .nodispo { display:none !important; }
+  body[data-role=realtor] .norealtor { display:none !important; } body:not([data-role=realtor]) .onlyrealtor { display:none !important; }
   .dmbar { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-left:0; border-radius:12px; padding:14px 16px; margin:0 0 14px; }
   .dmbar b { display:block; font-size:15px; } .dmbar span { color:var(--muted); font-size:13.5px; } .dmbar .btn { width:auto; padding:9px 14px; font-size:13.5px; }
 </style>
@@ -182,14 +183,14 @@
 
   <!-- Pipeline -->
   <section id="pipe" hidden>
-    <div class="ph"><div><h1>Deals</h1><p>Your pipeline from offer to closing, with underwriting, the due-diligence checklist and contracts on each deal.</p></div>
+    <div class="ph"><div><h1><span class="norealtor" style="display:inline">Deals</span><span class="onlyrealtor" style="display:inline">Transactions</span></h1><p><span class="norealtor" style="display:inline">Your pipeline from offer to closing, with underwriting, the due-diligence checklist and contracts on each deal.</span><span class="onlyrealtor" style="display:inline">Every listing and buyer deal from first meeting to closing, with the transaction checklist and documents for e-signature.</span></p></div>
       <div style="display:flex;gap:10px;align-items:center"><div class="viewtog" id="viewTog"><button type="button" data-v="board">Board</button><button type="button" data-v="table">Table</button></div><button class="btn" id="newBtn" type="button">New deal</button></div>
     </div>
     <div class="stat4 rise" id="dealStats">
       <div class="c0g"><span class="ki c0" data-ic="deal"></span><b id="sActive">0</b><span>Active deals</span></div>
       <div class="c3g"><span class="ki c3" data-ic="check"></span><b id="sContract">0</b><span>Under contract</span></div>
-      <div class="c2g"><span class="ki c2" data-ic="money"></span><b id="sPending">$0</b><span>Fees pending</span></div>
-      <div class="c1g"><span class="ki c1" data-ic="trend"></span><b id="sClosed">$0</b><span>Fees closed</span></div>
+      <div class="c2g"><span class="ki c2" data-ic="money"></span><b id="sPending">$0</b><span><span class="norealtor" style="display:inline">Fees</span><span class="onlyrealtor" style="display:inline">Commission</span> pending</span></div>
+      <div class="c1g"><span class="ki c1" data-ic="trend"></span><b id="sClosed">$0</b><span><span class="norealtor" style="display:inline">Fees</span><span class="onlyrealtor" style="display:inline">Commission</span> closed</span></div>
     </div>
     <div class="filters" id="filters"></div>
     <div id="list"><p class="note">Loading…</p></div>
@@ -232,22 +233,22 @@
     <section class="card nodispo" id="skipCard" hidden></section>
 
     <section class="card">
-      <h2>Underwriting: numbers</h2>
-      <div class="grid2">
+      <h2><span class="norealtor" style="display:inline">Underwriting: numbers</span><span class="onlyrealtor" style="display:inline">Price &amp; commission</span></h2>
+      <div class="grid2 norealtor">
         <div><label class="f">ARV</label><input type="text" data-n="arv" inputmode="numeric" placeholder="$"></div>
         <div><label class="f">Repairs</label><input type="text" data-n="repairs" inputmode="numeric" placeholder="$"></div>
       </div>
       <div class="grid2">
-        <div><label class="f">Contract price <span class="opt">(to seller)</span></label><input type="text" data-n="contractPrice" inputmode="numeric" placeholder="$"></div>
-        <div><label class="f">Assignment fee</label><input type="text" data-n="assignmentFee" inputmode="numeric" placeholder="$"></div>
+        <div><label class="f"><span class="norealtor" style="display:inline">Contract price <span class="opt">(to seller)</span></span><span class="onlyrealtor" style="display:inline">Sale price</span></label><input type="text" data-n="contractPrice" inputmode="numeric" placeholder="$"></div>
+        <div><label class="f"><span class="norealtor" style="display:inline">Assignment fee</span><span class="onlyrealtor" style="display:inline">Your commission</span></label><input type="text" data-n="assignmentFee" inputmode="numeric" placeholder="$"></div>
       </div>
       <div class="grid2">
         <div><label class="f">Your earnest money</label><input type="text" data-n="earnest" inputmode="numeric" placeholder="$"></div>
-        <div><label class="f">Buyer costs <span class="opt">(% of ARV)</span></label><input type="text" data-n="buyerCostPct" inputmode="decimal" placeholder="10"></div>
+        <div class="norealtor"><label class="f">Buyer costs <span class="opt">(% of ARV)</span></label><input type="text" data-n="buyerCostPct" inputmode="decimal" placeholder="10"></div>
       </div>
-      <table class="calc" id="calc"></table>
+      <div class="norealtor"><table class="calc" id="calc"></table>
       <div id="signedBox"></div>
-      <button type="button" class="btn ghost" id="signBtn" style="margin-top:10px">Sign off on these numbers</button>
+      <button type="button" class="btn ghost" id="signBtn" style="margin-top:10px">Sign off on these numbers</button></div>
     </section>
 
     <section class="card nodispo">
@@ -272,7 +273,7 @@
       <label class="f">Additional terms</label><textarea data-f="terms.extra" placeholder="Anything extra you agreed to"></textarea>
     </section>
 
-    <section class="card nodispo">
+    <section class="card nodispo norealtor">
       <h2>Buyer (assignee)</h2>
       <div class="grid2">
         <div><label class="f">Buyer name</label><input type="text" data-f="buyer.name"></div>
@@ -289,7 +290,12 @@
       </div>
     </section>
 
-    <section class="card nodispo">
+    <section class="card nodispo onlyrealtor">
+      <h2>Documents</h2>
+      <p class="note" style="margin-top:0">Upload your TREC forms or any PDF (listing agreement, contract, addenda) and send it for e-signature. Signed copies are saved to this transaction.</p>
+      <a class="btn linkbtn" id="docBtn" href="/documents">Send a document for signature</a>
+    </section>
+    <section class="card nodispo norealtor">
       <h2>Contracts</h2>
       <p class="note" style="margin-top:0">Pre-filled from this deal with the Texas wholesaling disclosures. Save first, then open, print or save as PDF. Templates only: have a Texas real estate attorney review them before you use them.</p>
       <div class="grid2">
@@ -342,7 +348,7 @@
       </div>
     </section>
 
-    <section class="card nodispo checks" id="checks"><h2>Underwriting checklist <span id="ckCount" style="text-transform:none;letter-spacing:0;font-weight:400"></span></h2></section>
+    <section class="card nodispo checks" id="checks"><h2><span class="norealtor" style="display:inline;text-transform:inherit;letter-spacing:inherit">Underwriting checklist</span><span class="onlyrealtor" style="display:inline;text-transform:inherit;letter-spacing:inherit">Transaction checklist</span> <span id="ckCount" style="text-transform:none;letter-spacing:0;font-weight:400"></span></h2></section>
 
     <section class="card nodispo">
       <h2>Notes</h2>
@@ -359,9 +365,36 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const STATUS = [['lead', 'Lead'], ['offer', 'Offer sent'], ['contract', 'Under contract'], ['assigned', 'Assigned'], ['closed', 'Closed'], ['dead', 'Dead']];
+  let ROLE = ''; try { ROLE = localStorage.getItem('jkRole') || ''; } catch {}
+  const REALTOR = ROLE === 'realtor'; if (ROLE) document.body.dataset.role = ROLE;
+  // Realtors see the same pipeline as transactions: same stages, their words
+  const STATUS = REALTOR ? [['lead', 'Prospect'], ['offer', 'Active / showing'], ['contract', 'Under contract'], ['assigned', 'Clear to close'], ['closed', 'Closed'], ['dead', 'Lost']]
+    : [['lead', 'Lead'], ['offer', 'Offer sent'], ['contract', 'Under contract'], ['assigned', 'Assigned'], ['closed', 'Closed'], ['dead', 'Dead']];
   const SL = Object.fromEntries(STATUS);
-  const CHECK = [
+  const CHECK = REALTOR ? [
+    ['Listing or buyer rep', [
+      ['rep', 'Listing agreement or buyer representation signed', 'TXR forms, signed by every owner or buyer.'],
+      ['iabs', 'Information About Brokerage Services delivered', 'TREC IABS form, given at first substantive contact.'],
+      ['sd', 'Seller\'s Disclosure Notice', 'Completed and signed by the seller.'],
+      ['cma', 'Price set with a CMA', 'Sold comps from the last 6 months.'],
+    ]],
+    ['Under contract', [
+      ['title_open', 'Executed contract sent to title', ''],
+      ['em_sent', 'Earnest money and option fee delivered', 'Usually due within 3 days of the effective date.'],
+      ['option_cal', 'Option period end date on your calendar', ''],
+      ['inspection', 'Inspection done and repair amendment signed', ''],
+      ['appraisal', 'Appraisal in at or above contract price', ''],
+      ['financing', 'Financing approval received', 'Third Party Financing Addendum deadline.'],
+      ['title_commit', 'Title commitment and survey reviewed', ''],
+      ['hoa', 'HOA documents delivered', 'If the property is in an HOA.'],
+    ]],
+    ['Closing', [
+      ['cd', 'Closing disclosure reviewed', ''],
+      ['walk', 'Final walkthrough done', ''],
+      ['closing_set', 'Closing date and time confirmed with title', ''],
+      ['commission', 'Commission on the settlement statement', 'Check the split before closing day.'],
+    ]],
+  ] : [
     ['Before you sign the seller', [
       ['owner', 'Seller is the owner on record', 'Check the county appraisal district (CAD). All owners must sign.'],
       ['comps', 'ARV verified with sold comps', 'Zillow/Redfin sold in the last 6 months, same size and condition.'],
@@ -635,6 +668,7 @@
     $('delBtn').hidden = !d.id;
     const ready = !!d.id;
     ['psaBtn', 'asgBtn', 'jvBtn'].forEach(b => { $(b).style.opacity = ready ? 1 : .5; $(b).style.pointerEvents = ready ? '' : 'none'; });
+    $('docBtn').href = `/documents?deal=${d.id}`;
     if (ready) { $('psaBtn').href = `/contract?id=${d.id}&doc=psa`; $('asgBtn').href = `/contract?id=${d.id}&doc=assign`; $('jvBtn').href = `/contract?id=${d.id}&doc=jv`; }
     $('skipCard').hidden = !d.id || !window.JK;
     if (d.id && window.JK) JK.skipCard($('skipCard'), { target: { dealId: d.id }, skip: d.skip || null, pin, onDone: sk => {

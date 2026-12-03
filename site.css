@@ -341,3 +341,6 @@ section.s.dark { background:var(--sfd); color:var(--sft); }
 .bill em { white-space:nowrap; }
 @media (max-width:420px) { .bill { display:grid; width:100%; } .bill button { padding:9px 10px; } }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .plan.pick { background:#1f1f1f; box-shadow:0 0 0 1px rgba(255,201,60,.35); } }
+
+/* Who-it-s-for cards: 4 across */
+.related.aud4 { grid-template-columns:repeat(4, 1fr); } @media (max-width:900px) { .related.aud4 { grid-template-columns:1fr 1fr; } } @media (max-width:560px) { .related.aud4 { grid-template-columns:1fr; } }

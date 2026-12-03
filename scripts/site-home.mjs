@@ -67,7 +67,8 @@ export function home({ ICON, TRIAL, url, visual, finalCta, FEATURES, GROUPS, esc
   const body = `
 <section class="hero"><div class="w">
   <div>
-    <h1>Find, run and assign more <em>wholesale deals</em> from one login.</h1>
+    <p class="eyebrow">Built for real estate professionals</p>
+    <h1>Find, run and close more <em>real estate deals</em> from one login.</h1>
     <p class="lead">Seller funnel, owner lists, bulk offers to listing agents, skip tracing, comps and max offers, photo repair estimates, contracts with e-signatures, buyer blasts, a Dispo desk, email campaigns, automations, a booking calendar and forms, plus an AI assistant that writes your offers and follows up for you.</p>
     <div class="ctas"><a class="btn go lg" href="${TRIAL}">Start my 3-day free trial</a><a class="btn ghost lg" href="#vsl-vsl" data-watch="vsl-vsl">Watch the 2½-min demo</a></div>
     <ul class="checks"><li>${ICON.check}3 days free</li><li>${ICON.check}From $89/mo after</li><li>${ICON.check}Cancel anytime</li><li>${ICON.check}Every tool on every plan</li></ul>
@@ -80,6 +81,18 @@ export function home({ ICON, TRIAL, url, visual, finalCta, FEATURES, GROUPS, esc
   <div><b>~10 sec</b><span>from address to max offer</span></div>
   <div><b>$${STACK_TOTAL}/mo</b><span>of separate tools replaced</span></div>
   <div><b>AI included</b><span>offers, replies and follow-up</span></div>
+</div></section>
+
+<section class="s"><div class="w">
+  <p class="lbl">Who it's for</p>
+  <h2>One app, set up for how you work.</h2>
+  <p class="intro">Pick your role when you sign up. Same plans and pricing for everyone.</p>
+  <div class="related aud4">
+    <a href="/for/wholesalers"><small>For</small><b>Wholesalers</b><span>Find, lock up and assign deals from one login.</span></a>
+    <a href="/for/acquisitions"><small>For</small><b>Acquisition agents</b><span>Know your max offer before you dial and get it signed on the call.</span></a>
+    <a href="/for/dispo"><small>For</small><b>Disposition agents</b><span>Buyer deal pages, deal blasts and every offer in one place.</span></a>
+    <a href="/for/realtors"><small>For</small><b>Realtors</b><span>Home value leads, listing prospecting, CMAs, transactions and e-signatures.</span></a>
+  </div>
 </div></section>
 
 <section class="s"><div class="w">
@@ -206,7 +219,7 @@ ${finalCta('Get your funnel live today.', 'Sign up, add your business name and p
   </div>
 </div>`;
   return {
-    title: 'JStar Pro | Wholesaling software: leads, comps, contracts and AI in one login',
+    title: 'JStar Pro | All-in-one software for real estate professionals',
     desc: 'Seller funnel, owner lists, bulk offers to listing agents, skip tracing, comps and max offers, photo repair estimates with AI after-repair renders, contracts with e-signatures, buyer blasts, a Dispo desk, email campaigns, automations, a booking calendar and forms, plus an AI assistant. 3 days free, from $89/mo.',
     image: '/media/vsl.jpg',
     extraHead: faqLd + `<style>

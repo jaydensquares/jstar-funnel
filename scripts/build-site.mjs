@@ -1,5 +1,6 @@
 // Builds the marketing site: software.html (homepage, served at getjstarpro.com/), features.html and features/<slug>.html.
 // Run: node scripts/build-site.mjs   Content lives in scripts/site-features.mjs and scripts/site-home.mjs.
+import { AUDIENCES, AUD_ORDER } from './site-audiences.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,6 +64,7 @@ function nav() {
   <a class="brand" href="/"><i>${ICON.star}</i>JStar <span>Pro</span></a>
   <nav class="mainnav" aria-label="Main">
     <button type="button" id="prodBtn" aria-expanded="false" aria-controls="mega">Product ${ICON.chev}</button>
+    <a href="/for">Who it's for</a>
     <a href="/#pricing">Pricing</a>
     <a href="/#compare">Compare</a>
     <a href="/support?topic=call">Talk to the founder</a>
@@ -73,7 +75,7 @@ function nav() {
   ${cols}
   <div class="promo"><small>New</small><b>Photo to ARV</b><p>Upload a photo of a rough house and see it fixed up. Send the before and after to your buyers.</p><a class="btn go" href="${url('photo-to-arv')}">See how it works</a></div>
   <div class="all"><span>Every tool is on every plan. 3 days free.</span><a class="arrow" href="/features">All features</a></div>
-  <div class="mob"><a href="/#pricing">Pricing</a><a href="/#compare">Compare</a><a href="/support?topic=call">Talk to the founder</a><a href="/login">Log in</a></div>
+  <div class="mob"><a href="/for">Who it's for</a><a href="/#pricing">Pricing</a><a href="/#compare">Compare</a><a href="/support?topic=call">Talk to the founder</a><a href="/login">Log in</a></div>
 </div></div>
 </header>`;
 }
@@ -197,11 +199,64 @@ ${finalCta()}`;
   return page({ title: 'Features | JStar Pro wholesaling software', desc: 'Seller funnel, owner lists, driving for dollars, skip tracing, deal analysis, photo repair estimates, AI after-repair renders, contracts, cash buyer blasts, JStar AI and GoHighLevel.', canonical: '/features', body });
 }
 
+
+// ── Who it's for: one sign-up page per role ──
+const signupFor = role => `/signup?plan=pro&role=${role}`;
+function audiencePage(slug) {
+  const a = AUDIENCES[slug], go = signupFor(a.role);
+  const body = `
+<section class="hero"><div class="w">
+  <div>
+    <p class="crumbs"><a href="/for">Who it's for</a> / ${esc(a.name)}</p>
+    <p class="eyebrow">JStar Pro for ${esc(a.name.toLowerCase())}</p>
+    <h1>${a.h1}</h1>
+    <p class="lead">${esc(a.lead)}</p>
+    <div class="ctas"><a class="btn go lg" href="${go}">Sign up as ${esc(a.name.replace(/s$/, '').toLowerCase().replace(/^(a|e|i|o|u)/, 'an $1').replace(/^(?!an )/, 'a '))}</a><a class="btn ghost lg" href="/#pricing">See pricing</a></div>
+    <ul class="checks"><li>${ICON.check}3 days free</li><li>${ICON.check}Same plans for everyone, from $89/mo</li><li>${ICON.check}Cancel anytime</li></ul>
+  </div>
+  <div>${visual(a.visual, true)}</div>
+</div></section>
+<section class="s"><div class="w">
+  <h2>How it works</h2>
+  <ol class="how">${a.how.map(([b, s]) => `<li><b>${esc(b)}</b><span>${esc(s)}</span></li>`).join('')}</ol>
+</div></section>
+<section class="s alt"><div class="w">
+  <h2>What you get</h2>
+  <div class="related">${a.points.map(([t, d, f]) => `<a href="${url(f)}"><small>${esc(FEATURES[f]?.name || '')}</small><b>${esc(t)}</b><span>${esc(d)}</span></a>`).join('')}</div>
+  ${a.note ? `<p class="note">${esc(a.note)}</p>` : ''}
+  <div class="swap"><p>Every tool is on every plan, and the plans are the same for wholesalers, acquisition agents, dispo agents and realtors. Pick your role when you sign up and the app sets itself up for you.</p><a class="btn go" href="${go}">Start free trial</a></div>
+</div></section>
+<section class="s"><div class="w">
+  <p class="lbl">Also built for</p>
+  <div class="related">${AUD_ORDER.filter(k => k !== slug).map(k => `<a href="/for/${k}"><small>For</small><b>${esc(AUDIENCES[k].name)}</b><span>${esc(AUDIENCES[k].short)}.</span></a>`).join('')}</div>
+</div></section>
+${finalCta(`Built for ${esc(a.name.toLowerCase())}. Free for 3 days.`, `Sign up, pick ${esc(a.name.toLowerCase().replace(/s$/, ''))} as your role, and the app sets itself up for how you work. Plans from $89/mo after that.`)}`.replace(/href="\/signup\?plan=pro"/g, `href="${go}"`);
+  return page({ title: `${a.title} | JStar Pro`, desc: a.desc, canonical: `/for/${slug}`, image: a.visual.src, body });
+}
+function audienceIndex() {
+  const body = `
+<section class="hero"><div class="w" style="grid-template-columns:1fr">
+  <div>
+    <p class="eyebrow">Who it's for</p>
+    <h1>Built for <em>real estate professionals.</em></h1>
+    <p class="lead">Wholesalers, acquisition agents, dispo agents and realtors all work in the same app, set up for how each of you works. Same plans and pricing for everyone.</p>
+  </div>
+</div></section>
+<section class="s"><div class="w">
+  <div class="related aud4">${AUD_ORDER.map(k => `<a href="/for/${k}"><small>For</small><b>${esc(AUDIENCES[k].name)}</b><span>${esc(AUDIENCES[k].desc.split('. ')[0])}.</span><span class="arrow" style="margin-top:10px">See how it works</span></a>`).join('')}</div>
+</div></section>
+${finalCta()}`;
+  return page({ title: 'Who JStar Pro is for: wholesalers, acquisitions, dispo and realtors', desc: 'All-in-one software for real estate professionals: wholesalers, acquisition agents, disposition agents and realtors. Same plans and pricing for everyone.', canonical: '/for', body });
+}
+
 // ── Write everything ──
 fs.mkdirSync(path.join(ROOT, 'features'), { recursive: true });
 for (const slug of Object.keys(FEATURES)) fs.writeFileSync(path.join(ROOT, 'features', slug + '.html'), featurePage(slug));
 fs.writeFileSync(path.join(ROOT, 'features', 'index.html'), indexPage());
+fs.mkdirSync(path.join(ROOT, 'for'), { recursive: true });
+for (const k of AUD_ORDER) fs.writeFileSync(path.join(ROOT, 'for', k + '.html'), audiencePage(k));
+fs.writeFileSync(path.join(ROOT, 'for', 'index.html'), audienceIndex());
 fs.writeFileSync(path.join(ROOT, 'software.html'), page({ ...home({ ICON, TRIAL, url, visual, finalCta, FEATURES, GROUPS, esc }), canonical: '/' }));
-const urls = ['/', '/features', ...Object.keys(FEATURES).map(url)];
+const urls = ['/', '/features', ...Object.keys(FEATURES).map(url), '/for', ...AUD_ORDER.map(k => '/for/' + k)];
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${ORIGIN}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log('built', urls.length, 'pages');

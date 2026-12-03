@@ -189,7 +189,7 @@ export default async function handler(req, res) {
           ...u.settings,
           notifyEmail: EMAIL.test(str(s.notifyEmail, 120)) ? str(s.notifyEmail, 120).toLowerCase() : u.settings.notifyEmail,
           address: str(s.address ?? u.settings.address, 160),
-          role: ['wholesaler', 'dispo', 'both'].includes(s.role) ? s.role : (u.settings.role || 'wholesaler'),
+          role: ['wholesaler', 'acq', 'dispo', 'realtor', 'both'].includes(s.role) ? s.role : (u.settings.role || 'wholesaler'),
           metaPixelId: fix(s.metaPixelId ?? '', /^\d{6,20}$/, 20),
           metaCapiToken: str(s.metaCapiToken ?? u.settings.metaCapiToken, 400),
           googleAdsId: fix(s.googleAdsId ?? '', /^(AW|G)-[A-Z0-9]{4,20}$/i, 24),

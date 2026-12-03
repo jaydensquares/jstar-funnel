@@ -24,7 +24,7 @@ function renderFunnel(u, base, book) {
   const brand = u.company || u.name, s = u.settings || {};
   let h = file('offer.html');
   const d = String(u.phone || '').replace(/\D/g, '').slice(-10), phone = d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : u.phone;
-  const SITE = { brand, phone, metaPixelId: s.metaPixelId || '', googleAdsId: s.googleAdsId || '', googleAdsLeadLabel: s.googleAdsLeadLabel || '', demo: false, tenant: u.slug, base, address: s.address || '', book: book || '' };
+  const SITE = { brand, phone, metaPixelId: s.metaPixelId || '', googleAdsId: s.googleAdsId || '', googleAdsLeadLabel: s.googleAdsLeadLabel || '', demo: false, tenant: u.slug, base, address: s.address || '', book: book || '', mode: s.role === 'realtor' ? 'value' : 'offer' };
   h = h.replace(/window\.SITE = \{[\s\S]*?\n  \};/, `window.SITE = ${js(SITE)};`);
   h = h.replace(/<title>[^<]*<\/title>/, `<title>Get a Cash Offer | ${esc(brand)}</title>`);
   h = h.replace('aria-label="JStar Acquisitions home"', `aria-label="${esc(brand)} home"`);

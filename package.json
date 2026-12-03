@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@vercel/blob": "latest",
-    "@vercel/functions": "latest"
+    "@vercel/functions": "latest",
+    "pdf-lib": "1.17.1"
   }
 }

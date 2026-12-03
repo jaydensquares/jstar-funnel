@@ -327,6 +327,27 @@
     <p><b>${S.brand}</b> · 45704 Corte Mislanca, Temecula, CA 92592 · <a href="tel:+18328330125">(832) 833-0125</a></p>
     <p>&copy; ${new Date().getFullYear()} ${S.brand} &nbsp;·&nbsp; <a href="/privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="/terms.html">Terms &amp; Conditions</a> &nbsp;·&nbsp; <a href="/contact.html">Contact</a></p>`;
 
+  // Realtor accounts: the same funnel as a free home value page
+  if (S.mode === 'value') {
+    const set = (sel, html) => { const el = document.querySelector(sel); if (el) el.innerHTML = html; };
+    document.title = `What's My Home Worth? | ${S.brand}`;
+    set('.hero h1', 'What\'s your home worth? <em>Get a free value report.</em>');
+    set('.hero .lede', 'See what homes like yours are selling for right now. Tell us about the property and a local agent will send you a free home value report. No obligation.');
+    document.querySelectorAll('.k.free').forEach(k => k.innerHTML = '<i></i>Free home value');
+    document.querySelectorAll('.step .sub').forEach(p => { p.textContent = p.textContent.replace('We buy in any condition. An honest answer gets you a more accurate offer.', 'Condition helps us compare your home to the right sales.').replace('This helps us shape an offer that works for you.', 'This helps us tailor your report.'); });
+    document.querySelectorAll('h2').forEach(h => { if (/send your offer/.test(h.textContent)) h.textContent = 'Where should we send your report?'; });
+    set('.done .sub', "We got your request and we're pulling recent sales near you now.");
+    set('.done .nextup', '<li class="now"><i>✓</i><div><b>We review your home</b>Recent sales nearby, size, condition and updates.</div></li><li><i>2</i><div><b>We send your home value report</b>Usually within a day, by email or text.</div></li><li><i>3</i><div><b>Talk it through if you want</b>Selling, buying, or just curious. No pressure.</div></li>');
+    const bk = document.getElementById('doneBook'); if (bk) bk.textContent = 'Pick a time to talk';
+    document.querySelectorAll('#nextLabel, #finalCta span, #stickyCta span').forEach(x => x.textContent = 'Get my home value');
+    window.__ctaFirst = 'Get my home value'; window.__ctaLast = 'Send my request';
+    document.querySelectorAll('.blk').forEach(b => { if (!b.classList.contains('how')) b.hidden = true; });
+    set('.blk.how h3', 'Your home value in three steps');
+    const li = document.querySelectorAll('.blk.how ol li'), steps = [['Tell us about your home', 'About 60 seconds.'], ['We pull recent sales', 'Homes like yours that sold nearby.'], ['Get your report', 'Free, with no obligation.']];
+    li.forEach((l, i) => { const ic = l.querySelector('.ic')?.outerHTML || ''; if (steps[i]) l.innerHTML = `${ic}<div><b>${steps[i][0]}</b>${steps[i][1]}</div>`; });
+    set('.final h3', 'Find out what your home is worth');
+    $('disclosure').innerHTML = `<p><b>${S.brand}</b>${S.address ? ' · ' + S.address : ''}</p><p>Home value estimates are based on recent sales and are not an appraisal. Requesting a report does not obligate you to list or sell.</p><p>&copy; ${new Date().getFullYear()} ${S.brand} &nbsp;·&nbsp; <a href="/privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="/terms.html">Terms</a></p>`;
+  }
   // Tracking: UTMs, click IDs, Meta cookies — persisted across the session
   const qs = new URLSearchParams(location.search);
   const trackKeys = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','gbraid','wbraid','fbclid'];
@@ -358,7 +379,7 @@
     $('pbar').style.width = Math.min(100, (n > TOTAL ? 100 : (n - 1) / TOTAL * 100 + 8)) + '%';
     $('stepcount').innerHTML = n <= TOTAL ? `Step <b>${n}</b> of ${TOTAL}` : 'Complete';
     $('back').hidden = n === 1 || n > TOTAL;
-    $('nextLabel').textContent = n === 1 ? 'Get my cash offer' : n === TOTAL ? 'Send my offer request' : 'Continue';
+    $('nextLabel').textContent = n === 1 ? (window.__ctaFirst || 'Get my cash offer') : n === TOTAL ? (window.__ctaLast || 'Send my offer request') : 'Continue';
     $('nav').hidden = n > TOTAL;
     $('secure').hidden = n > TOTAL;
     $('err').textContent = '';

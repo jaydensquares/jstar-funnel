@@ -11,6 +11,11 @@
     $('load').hidden = true;
     document.title = v.title; $('co').textContent = v.company; $('ttl').textContent = v.title;
     $('doc').innerHTML = v.html; $('doc').hidden = false;
+    if (v.pdf) {
+      const src = `/api/esign?pdf=${k}`, done = v.status === 'completed' && v.signedPdf;
+      $('doc').insertAdjacentHTML('beforeend', `<p style="font:14px/1.5 var(--sans);margin:14px 0"><a href="${src}" target="_blank" rel="noopener" style="font-weight:700">Open the PDF</a> to read every page${done ? ` · <a href="${src}&signed=1&dl=1" style="font-weight:700">Download the signed PDF</a>` : ''}</p>
+        <iframe src="${src}" title="${esc(v.title)}" style="width:100%;height:70vh;border:1px solid #ddd;border-radius:8px;background:#f6f6f6"></iframe>`);
+    }
     // Signature page: every party, signed or waiting
     $('sigpage').innerHTML = `<h1>Signatures</h1><p class="sub">${esc(v.title)}</p>
       <p>By signing below, each party agrees to the document above, including any disclosures and initial lines in it, and agrees that electronic signatures are binding.</p>

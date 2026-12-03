@@ -15,7 +15,8 @@ const clip = (v, n = 200) => String(v ?? '').trim().slice(0, n);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const originOf = req => `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
 const ipOf = req => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || '';
-const DOCS = { psa: 'Purchase Agreement', assign: 'Assignment of Contract', jv: 'JV Agreement' };
+const DOCS = { psa: 'Purchase Agreement', assign: 'Assignment of Contract', jv: 'JV Agreement', pdf: 'Document' };
+const MAX_PDF = 3 * 1024 * 1024;
 
 // The contract body comes from our own contract page, but strip anything active anyway:
 // it is shown to people outside the account.
@@ -38,7 +39,7 @@ async function bizFor(sc) {
 function view(env, idx) {
   const me = env.parties[idx];
   return {
-    title: env.title, html: env.html, status: env.status, hash: env.hash, createdAt: env.createdAt, completedAt: env.completedAt || null,
+    title: env.title, html: env.html, pdf: env.doc === 'pdf', signedPdf: !!env.signedPdf, status: env.status, hash: env.hash, createdAt: env.createdAt, completedAt: env.completedAt || null,
     company: env.company, you: { role: me.role, name: me.name, signed: !!me.signedAt },
     parties: env.parties.map(p => ({ role: p.role, name: p.name, signedAt: p.signedAt || null, sig: p.signedAt ? p.sig : null, typed: p.typed || '', email: p.email ? p.email.replace(/^(.).*(@.*)$/, '$1•••$2') : '' })),
     audit: env.status === 'completed' ? env.events.map(e => ({ at: e.at, text: e.text })) : [],
@@ -52,6 +53,7 @@ async function finishIfDone(env, sc, origin) {
   if (env.status === 'completed' || !env.parties.every(p => p.signedAt)) return false;
   env.status = 'completed'; env.completedAt = Date.now();
   env.events.push({ at: env.completedAt, text: 'All parties signed. Document completed.' });
+  if (env.doc === 'pdf') await signedPdf(env).catch(e => console.error('signed pdf', e.message));
   const deal = env.dealId && await getDeal(env.dealId, sc).catch(() => null);
   if (deal) { deal.history = [...(deal.history || []), { at: env.completedAt, text: `${env.title} signed by everyone` }].slice(-50); if (env.doc === 'psa' && deal.status !== 'closed' && ['lead', 'offer'].includes(deal.status)) deal.status = 'contract'; await saveDeal(deal, sc).catch(() => {}); }
   // Everyone gets the link to the signed copy
@@ -68,6 +70,30 @@ async function finishIfDone(env, sc, origin) {
   return true;
 }
 
+
+// Uploaded PDFs: the signed copy is the original PDF with a signature + audit page added at the end
+async function signedPdf(env) {
+  const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
+  const src = await getDoc(`esf/${env.id}`); if (!src?.data) return;
+  const doc = await PDFDocument.load(Buffer.from(src.data, 'base64'), { ignoreEncryption: true });
+  const font = await doc.embedFont(StandardFonts.Helvetica), bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  let page = doc.addPage([612, 792]), y = 740;
+  const line = (t, o = {}) => { const f = o.bold ? bold : font, sz = o.size || 10; for (const part of wrap(String(t), f, sz, 512)) { if (y < 60) { page = doc.addPage([612, 792]); y = 740; } page.drawText(part, { x: 50, y, size: sz, font: f, color: o.color || rgb(0.1, 0.1, 0.1) }); y -= sz + 5; } };
+  const wrap = (t, f, sz, w) => { const out = []; let cur = ''; for (const word of t.replace(/[^\x20-\x7E]/g, ' ').split(' ')) { const next = cur ? cur + ' ' + word : word; if (f.widthOfTextAtSize(next, sz) > w && cur) { out.push(cur); cur = word; } else cur = next; } if (cur) out.push(cur); return out; };
+  line('Signatures', { bold: true, size: 18 }); y -= 4; line(env.title, { size: 11, color: rgb(0.35, 0.35, 0.35) }); y -= 10;
+  line('By signing, each party agrees to the document above and agrees that electronic signatures are binding.'); y -= 16;
+  for (const p of env.parties) {
+    if (y < 170) { page = doc.addPage([612, 792]); y = 740; }
+    if (p.sig) { const img = await doc.embedPng(Buffer.from(p.sig.split(',')[1], 'base64')); const s = Math.min(220 / img.width, 60 / img.height); page.drawImage(img, { x: 50, y: y - 60, width: img.width * s, height: img.height * s }); }
+    y -= 66; page.drawLine({ start: { x: 50, y }, end: { x: 330, y }, thickness: 0.8, color: rgb(0.2, 0.2, 0.2) }); y -= 14;
+    line(`${p.role}: ${p.typed || p.name}`, { bold: true }); line(`Signed ${new Date(p.signedAt).toUTCString()}${p.ip ? ' from IP ' + p.ip : ''}`, { size: 9, color: rgb(0.4, 0.4, 0.4) }); y -= 14;
+  }
+  y -= 6; line('Certificate of completion', { bold: true, size: 12 }); line(`Original document SHA-256: ${env.hash}`, { size: 8 }); y -= 4;
+  for (const e of env.events) line(`${new Date(e.at).toUTCString()}  ${e.text}`, { size: 8, color: rgb(0.3, 0.3, 0.3) });
+  const out = Buffer.from(await doc.save()).toString('base64');
+  await putDoc(`esf/${env.id}-signed`, { data: out, at: Date.now() }, { keep: 1 }); env.signedPdf = true;
+}
+
 async function invite(env, p, origin, biz) {
   const link = `${origin}/sign?k=${p.key}`;
   if (!p.email) return;
@@ -77,6 +103,15 @@ async function invite(env, p, origin, biz) {
 }
 
 export default async function handler(req, res) {
+  if (req.method === 'GET' && req.query?.pdf) {
+    const k = String(req.query.pdf); if (!KEY.test(k)) return res.status(404).send('Not found');
+    const ix = await getDoc(`es/${k}`).catch(() => null), env = ix && await getDoc(`${base(ix.scope)}/esign/${ix.id}`).catch(() => null);
+    if (!env || env.doc !== 'pdf' || env.parties[ix.idx]?.key !== k) return res.status(404).send('Not found');
+    const f = await getDoc(`esf/${env.id}${req.query.signed && env.signedPdf ? '-signed' : ''}`).catch(() => null); if (!f?.data) return res.status(404).send('Not found');
+    const name = (env.title.replace(/[^\w .-]+/g, '').trim() || 'document') + (req.query.signed ? ' (signed)' : '') + '.pdf';
+    res.setHeader('Content-Type', 'application/pdf'); res.setHeader('Content-Disposition', `${req.query.dl ? 'attachment' : 'inline'}; filename="${name}"`); res.setHeader('Cache-Control', 'private, no-store'); res.setHeader('X-Content-Type-Options', 'nosniff');
+    return res.status(200).send(Buffer.from(f.data, 'base64'));
+  }
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const b = req.body || {}, origin = originOf(req);
 
@@ -117,10 +152,19 @@ export default async function handler(req, res) {
   }
 
   if (b.action === 'send') {
-    const dealId = String(b.dealId || ''); if (!ID.test(dealId)) return res.status(400).json({ error: 'Save the deal first.' });
-    const deal = await getDeal(dealId, sc).catch(() => null); if (!deal) return res.status(404).json({ error: 'Deal not found.' });
-    const doc = DOCS[b.doc] ? b.doc : 'psa';
-    const html = cleanHtml(b.html); if (html.length < 200) return res.status(400).json({ error: 'The contract is empty.' });
+    const doc = DOCS[b.doc] ? b.doc : 'psa', isPdf = doc === 'pdf';
+    const dealId = ID.test(String(b.dealId || '')) ? String(b.dealId) : '';
+    if (!isPdf && !dealId) return res.status(400).json({ error: 'Save the deal first.' });
+    const deal = dealId ? await getDeal(dealId, sc).catch(() => null) : null; if (!isPdf && !deal) return res.status(404).json({ error: 'Deal not found.' });
+    let html, pdfBuf = null, pdfTitle = '';
+    if (isPdf) {
+      const m = /^data:application\/pdf;base64,([A-Za-z0-9+/=]+)$/.exec(String(b.pdf || '')); if (!m) return res.status(400).json({ error: 'Upload a PDF.' });
+      pdfBuf = Buffer.from(m[1], 'base64'); if (pdfBuf.length > MAX_PDF) return res.status(400).json({ error: 'That PDF is over 3 MB. Try a smaller file.' });
+      if (pdfBuf.subarray(0, 5).toString() !== '%PDF-') return res.status(400).json({ error: 'That file isn\u2019t a PDF.' });
+      try { const { PDFDocument } = await import('pdf-lib'); await PDFDocument.load(pdfBuf, { ignoreEncryption: true }); } catch { return res.status(400).json({ error: 'That PDF can\u2019t be opened. If it\u2019s password protected, save an unlocked copy.' }); }
+      pdfTitle = clip(b.title, 120) || 'Document';
+      html = `<h1>${esc(pdfTitle)}</h1><p class="sub">PDF document${deal?.address?.street ? ' · ' + esc(deal.address.street) : ''}</p>`;
+    } else { html = cleanHtml(b.html); if (html.length < 200) return res.status(400).json({ error: 'The contract is empty.' }); }
     const biz = actor.biz || {};
     const meName = clip(b.me?.name || biz.signer, 120), meRole = clip(b.me?.role || 'Buyer', 40);
     if (!okSig(b.me?.sig) || meName.length < 2) return res.status(400).json({ error: 'Sign first, then send.' });
@@ -131,15 +175,15 @@ export default async function handler(req, res) {
     const id = hex(8), now = Date.now(), ip = ipOf(req);
     const parties = [{ role: meRole, name: meName, sender: true, key: hex(16), signedAt: now, sig: b.me.sig, typed: meName, ip, ua: clip(req.headers['user-agent'], 300) },
       ...others.map(s => ({ ...s, key: hex(16) }))];
-    const env = { id, dealId, doc, title: `${DOCS[doc]}: ${clip(deal.address?.street, 120) || 'Property'}`, company: biz.company || 'JStar Pro',
-      html, hash: crypto.createHash('sha256').update(html).digest('hex'), status: 'sent', createdAt: now, parties,
+    const env = { id, dealId, doc, title: isPdf ? pdfTitle : `${DOCS[doc]}: ${clip(deal.address?.street, 120) || 'Property'}`, company: biz.company || 'JStar Pro',
+      html, hash: crypto.createHash('sha256').update(isPdf ? pdfBuf : html).digest('hex'), status: 'sent', createdAt: now, parties,
       events: [{ at: now, text: `Created and signed by ${meName} (${meRole}) from IP ${ip || 'unknown'}. Document SHA-256 ${''}` }] };
     env.events[0].text += env.hash;
     env.events.push({ at: now, text: `Sent to ${others.map(s => `${s.name} (${s.role}${s.email ? `, ${s.email}` : ''})`).join(', ')}` });
     await Promise.all(parties.map((p, idx) => putDoc(`es/${p.key}`, { scope: sc, id, idx }, { keep: 1 })));
+    if (isPdf) await putDoc(`esf/${id}`, { data: pdfBuf.toString('base64'), at: now }, { keep: 1 });
     await putDoc(`${col}/${id}`, env, { keep: 3 });
-    deal.history = [...(deal.history || []), { at: now, text: `${DOCS[doc]} sent for signature to ${others.map(s => s.name).join(', ')}` }].slice(-50);
-    await saveDeal(deal, sc).catch(() => {});
+    if (deal) { deal.history = [...(deal.history || []), { at: now, text: `${isPdf ? pdfTitle : DOCS[doc]} sent for signature to ${others.map(s => s.name).join(', ')}` }].slice(-50); await saveDeal(deal, sc).catch(() => {}); }
     for (const p of parties.slice(1)) await invite(env, p, origin, biz);
     return res.status(200).json({ item: summary(env), links: parties.slice(1).map(p => ({ name: p.name, phone: p.phone, url: `${origin}/sign?k=${p.key}` })) });
   }

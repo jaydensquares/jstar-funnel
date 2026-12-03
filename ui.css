@@ -198,3 +198,6 @@ header .wrap { display:flex; justify-content:space-between; align-items:center; 
 .packs .btn { flex-direction:column; align-items:flex-start; gap:2px; padding:12px 14px; text-align:left; }
 .packs .btn span { font-size:14px; font-weight:600; } .packs .btn b { font-size:18px; color:var(--brand); }
 @media (max-width:600px) { .packs { grid-template-columns:1fr; } .packs .btn { flex-direction:row; justify-content:space-between; align-items:center; } }
+
+/* Role-specific bits (body[data-role] is set by kit.js) */
+body[data-role=realtor] .norealtor { display:none !important; } body:not([data-role=realtor]) .onlyrealtor { display:none !important; }

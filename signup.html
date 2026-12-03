@@ -72,7 +72,7 @@
       <input type="text" id="sCompany" placeholder="e.g. Lone Star Home Buyers" autocomplete="organization" required>
       <div class="hint">Shows on your seller funnel and contracts.</div>
       <label class="f" for="sRole">What do you do?</label>
-      <select id="sRole"><option value="wholesaler">Wholesaler: I find and sell my own deals</option><option value="dispo">Dispo agent: I sell other people's deals</option><option value="both">Both</option></select>
+      <select id="sRole"><option value="wholesaler">Wholesaler: I find and sell my own deals</option><option value="acq">Acquisitions agent: I find and lock up deals</option><option value="dispo">Dispo agent: I sell other people's deals</option><option value="realtor">Realtor: I list and sell homes</option><option value="both">Both wholesaling and dispo</option></select>
       <div class="hint">Sets up your home screen. You can change it anytime in Funnel &amp; business.</div>
       <label class="f" for="sUser">Username</label>
       <div class="pfx"><span id="pfx"></span><input type="text" id="sUser" autocapitalize="none" autocomplete="username" spellcheck="false" maxlength="30" required></div>
@@ -193,6 +193,7 @@
     $('sErr').textContent = (c.error || 'Payment page couldn\'t open.') + ' Your account is saved; log in any time to finish paying.';
   });
 })();
+  try { const rq = new URLSearchParams(location.search).get('role'); if (rq && document.querySelector(`#sRole option[value="${rq}"]`)) document.getElementById('sRole').value = rq; } catch {}
 </script>
 </body>
 </html>

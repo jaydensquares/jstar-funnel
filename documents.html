@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Documents | JStar Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+  .acct-only { display:none !important; } body.acct .acct-only { display:inline !important; } body.acct .owner-only { display:none !important; }
+  .pgrid { grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); } @media (max-width:980px) { .pgrid { grid-template-columns:1fr; } }
+  .drop { border:2px dashed var(--line); border-radius:14px; padding:26px 16px; text-align:center; cursor:pointer; display:block; margin:0; font-weight:500; color:var(--muted); }
+  .drop b { display:block; color:var(--ink); font-size:15px; margin-bottom:4px; } .drop.has { border-style:solid; border-color:var(--ok); color:var(--ink); } .drop input { display:none; }
+  .srow { display:grid; grid-template-columns:1fr 1fr 28px; gap:8px; margin-bottom:12px; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--line); } .srow input, .srow select { margin:0; } .srow .x { border:0; background:none; color:var(--muted); font-size:20px; cursor:pointer; }
+
+</style>
+<link rel="stylesheet" href="/pro.css">
+<script src="/sigpad.js"></script>
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/kit.css">
+<script src="/kit.js"></script>
+<script src="/acct.js"></script>
+</head>
+<body class="shell">
+<aside class="side"><div class="brandbox"><a class="logo" href="/app">JStar <span>Pro</span></a><div class="ws" id="ws">Owner</div></div>
+<nav class="snav" aria-label="Main"><a class="acct-only" href="/app#leads" data-t="leads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h5l2 3h4l2-3h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/></svg>Leads</a><a href="/underwriting"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V4.5h7V7"/><path d="M3 12.5h18"/></svg>Deals</a><span class="sh">Sell</span><a href="/dispo" data-p="dispo" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h13"/><path d="M12 6l6 6-6 6"/><path d="M21 5v14"/></svg>Dispo desk</a><a class="acct-only" href="/app#buyers" data-t="buyers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c1.6.8 2.6 2.6 3 5.5"/></svg>Buyers</a><span class="sh">Find &amp; analyze</span><a href="/operator"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Run an address</a><a href="/batch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>Batch</a><a href="/photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo estimate</a><a class="on" href="/list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Owner lists</a><a href="/drive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14M6 17l1.5-5h9L18 17"/><path d="M7.5 12l1.5-4h6l1.5 4"/><circle cx="8" cy="18.5" r="1.5"/><circle cx="16" cy="18.5" r="1.5"/></svg>Driving for dollars</a><a href="/offers" data-p="offers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>Agent offers</a><span class="sh acct-only">Funnel</span><a class="acct-only" href="/app#funnel" data-t="funnel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>Funnel &amp; business</a><a class="acct-only" href="/app#ads" data-t="ads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Ad tracking</a><a class="acct-only" href="/app#domain" data-t="domain"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>Domain</a></nav>
+<div class="foot snav"><a class="acct-only" href="/app#account" data-t="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Plan &amp; account</a></div></aside>
+
+<main class="wrap page">
+  <div class="ph"><div><h1>Documents</h1><p>Send any PDF for e-signature: TREC forms, listing agreements, addenda. Signed copies come back with a signature page and audit trail.</p></div></div>
+
+  <section class="card" id="gate">
+    <h1>Operator access</h1>
+    <p class="sub">Enter your PIN to open Documents.</p>
+    <form id="pinForm" autocomplete="off">
+      <label class="f" for="pin">PIN</label>
+      <input type="password" id="pin" inputmode="numeric" autocomplete="current-password" required>
+      <div class="err" id="pinErr" role="alert"></div>
+      <button class="btn" id="pinBtn" type="submit">Unlock</button>
+    </form>
+    <p class="sub" style="margin-top:12px">Have an account? <a href="/login?next=/documents">Log in</a></p>
+  </section>
+
+  <div id="appv" hidden>
+    <div class="pgrid">
+      <section class="card">
+        <div class="hrow"><h2>Sent for signature</h2></div>
+        <div id="list"><div class="empty">Loading…</div></div>
+      </section>
+      <section class="card">
+        <h2>Send a document</h2>
+        <p class="note2" style="margin:-4px 0 12px">Upload any PDF: TREC and TXR forms, listing agreements, addenda, LOIs. Everyone signs on their phone, and the signed PDF comes back with a signature page and audit trail.</p>
+        <label class="drop" id="drop"><input type="file" id="file" accept="application/pdf,.pdf"><b id="dropT">Choose a PDF</b><span id="dropS">Up to 3 MB</span></label>
+        <label class="f" for="title">Document name</label><input type="text" id="title" placeholder="One to Four Family Residential Contract">
+        <label class="f" for="deal">Attach to <span class="opt">(optional)</span></label><select id="deal"><option value="">Nothing</option></select>
+        <label class="f">Who signs</label>
+        <div id="signers"></div>
+        <button type="button" class="lnk" id="addS">+ Add a signer</button>
+        <div class="g2" style="margin-top:6px"><div><label class="f" for="myRole">You sign as</label><input type="text" id="myRole" value="Agent"></div><div><label class="f" for="myName">Your name</label><input type="text" id="myName"></div></div>
+        <label class="f">Your signature</label><div id="pad"></div>
+        <div class="err" id="err" role="alert"></div>
+        <div class="acts"><button type="button" class="btn" id="go">Sign and send</button></div>
+        <div id="sent"></div>
+      </section>
+    </div>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const toast = m => window.JK?.toast ? window.JK.toast(m) : null;
+  let pin = ''; try { pin = sessionStorage.getItem('opPin') || sessionStorage.getItem('jsPin') || ''; } catch {}
+  const call = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin, ...body }) })
+    .then(async r => ({ ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) })).catch(() => ({ ok: false, j: { error: 'Connection problem. Try again.' } }));
+  $('pinForm').addEventListener('submit', async e => {
+    e.preventDefault(); pin = $('pin').value.trim(); $('pinErr').textContent = ''; $('pinBtn').disabled = true;
+    const r = await call('/api/analyze', { checkOnly: true }); $('pinBtn').disabled = false;
+    if (!r.ok) { $('pinErr').textContent = 'Wrong PIN.'; return; }
+    try { sessionStorage.setItem('opPin', pin); } catch {} go();
+  });
+  const go = () => { $('gate').hidden = true; $('appv').hidden = false; start(); };
+
+  const ROLES = ['Seller', 'Buyer', 'Seller 2', 'Buyer 2', 'Landlord', 'Tenant', 'Broker', 'Other'];
+  let file = null, pad = null, signers = [{ role: 'Seller', name: '', email: '', phone: '' }], deals = [];
+  const when = t => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const q = new URLSearchParams(location.search);
+  async function start() {
+    const [r, d] = await Promise.all([call('/api/esign', { action: 'list' }), call('/api/deals', { action: 'list' })]);
+    if (r.status === 401) { $('appv').hidden = true; $('gate').hidden = false; return; }
+    deals = d.j.deals || [];
+    $('deal').innerHTML = '<option value="">Nothing</option>' + deals.filter(x => x.status !== 'dead').map(x => `<option value="${x.id}">${esc(x.address?.street || 'Untitled')}${x.seller?.name ? ' · ' + esc(x.seller.name) : ''}</option>`).join('');
+    drawList(r.j.items || []); drawSigners();
+    if (q.get('deal')) { $('deal').value = q.get('deal'); $('deal').onchange(); }
+    try { const me = await fetch('/api/auth?action=me').then(x => x.json()); $('myName').value = me.user?.name || ''; if (me.user?.settings?.role === 'realtor') $('myRole').value = 'Agent'; else $('myRole').value = 'Buyer'; } catch {}
+    if (!pad) pad = SigPad($('pad'), { name: $('myName').value });
+    $('myName').oninput = () => pad.setName($('myName').value);
+  }
+  function drawList(items) {
+    if (!items.length) { $('list').innerHTML = '<div class="empty">Nothing sent yet. Upload a PDF to get it signed.</div>'; return; }
+    $('list').innerHTML = `<div class="list">${items.map(x => {
+      const waiting = x.parties.filter(p => !p.signedAt), me = x.parties[0];
+      const st = x.status === 'completed' ? ['Signed', 'g'] : x.status === 'voided' ? ['Canceled', ''] : ['Out for signature', 'y'];
+      const deal = deals.find(d => d.id === x.dealId);
+      return `<div class="li"><div class="m"><b>${esc(x.title)} <span class="chip ${st[1]}">${st[0]}</span></b><small>${x.status === 'sent' ? 'Waiting on ' + esc(waiting.map(p => p.name).join(', ')) : x.completedAt ? 'Completed ' + when(x.completedAt) : 'Sent ' + when(x.createdAt)}${deal ? ' · ' + esc(deal.address?.street || '') : ''}</small>
+        ${x.status === 'sent' ? `<small>${esc(waiting.map(p => p.viewedAt ? `${p.name} opened it ${when(p.viewedAt)}` : `${p.name} hasn't opened it`).join(' · '))}</small>` : ''}</div>
+        <a class="btn ghost" href="/sign?k=${esc(me.key)}" target="_blank" rel="noopener">${x.status === 'completed' ? 'Signed copy' : 'View'}</a>
+        ${x.status === 'sent' ? `<button type="button" class="btn ghost" data-rem="${x.id}">Remind</button><button type="button" class="btn ghost" data-void="${x.id}">Cancel</button>` : ''}</div>`;
+    }).join('')}</div>`;
+    $('list').querySelectorAll('[data-rem]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await call('/api/esign', { action: 'remind', id: b.dataset.rem }); b.textContent = r.ok ? (r.j.sent ? 'Reminded' : 'No email on file') : 'Failed'; });
+    $('list').querySelectorAll('[data-void]').forEach(b => b.onclick = async () => { if (!confirm('Cancel this signature request? The links stop working.')) return; await call('/api/esign', { action: 'void', id: b.dataset.void }); const r = await call('/api/esign', { action: 'list' }); drawList(r.j.items || []); });
+  }
+  function drawSigners() {
+    $('signers').innerHTML = signers.map((x, i) => `<div class="srow" data-i="${i}"><select data-k="role">${ROLES.map(r => `<option ${r === x.role ? 'selected' : ''}>${r}</option>`).join('')}</select><input data-k="name" placeholder="Full name" value="${esc(x.name)}"><button type="button" class="x" data-rm="${i}" aria-label="Remove">×</button><input data-k="email" type="email" placeholder="Email" value="${esc(x.email)}"><input data-k="phone" type="tel" placeholder="Phone (to text the link)" value="${esc(x.phone)}"></div>`).join('');
+    $('signers').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { read(); if (signers.length > 1) { signers.splice(+b.dataset.rm, 1); drawSigners(); } });
+  }
+  const read = () => { signers = [...$('signers').querySelectorAll('.srow')].map(r => ({ role: r.querySelector('[data-k=role]').value, name: r.querySelector('[data-k=name]').value.trim(), email: r.querySelector('[data-k=email]').value.trim(), phone: r.querySelector('[data-k=phone]').value.trim() })); };
+  $('addS').onclick = () => { read(); if (signers.length < 4) { signers.push({ role: signers.length === 1 ? 'Buyer' : 'Other', name: '', email: '', phone: '' }); drawSigners(); } };
+  $('deal').onchange = () => { const d = deals.find(x => x.id === $('deal').value); if (d?.seller?.name && !signers[0].name) { read(); signers[0] = { ...signers[0], name: d.seller.name, email: d.seller.email || '', phone: d.seller.phone || '' }; drawSigners(); } };
+  $('file').onchange = () => {
+    const f = $('file').files[0]; if (!f) return;
+    if (f.size > 3 * 1024 * 1024) { $('err').textContent = 'That PDF is over 3 MB. Try a smaller file.'; return; }
+    const rd = new FileReader(); rd.onload = () => { file = rd.result; $('drop').classList.add('has'); $('dropT').textContent = f.name; $('dropS').textContent = `${Math.round(f.size / 1024)} KB · tap to change`; if (!$('title').value) $('title').value = f.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' '); $('err').textContent = ''; };
+    rd.readAsDataURL(f);
+  };
+  $('go').onclick = async () => {
+    read(); $('err').textContent = '';
+    const list = signers.filter(x => x.name);
+    if (!file) return $('err').textContent = 'Choose a PDF first.';
+    if (!list.length) return $('err').textContent = 'Add who needs to sign.';
+    if (list.some(x => !x.email && !x.phone)) return $('err').textContent = 'Add an email or phone for each signer so they get the link.';
+    const sig = pad.get(); if (!sig) return $('err').textContent = 'Sign in the box first (or tap Type).';
+    $('go').disabled = true; $('go').textContent = 'Sending…';
+    const r = await call('/api/esign', { action: 'send', doc: 'pdf', pdf: file.replace(/^data:[^;]*;/, 'data:application/pdf;'), title: $('title').value.trim(), dealId: $('deal').value, signers: list, me: { name: $('myName').value.trim(), role: $('myRole').value.trim() || 'Agent', sig } });
+    $('go').disabled = false; $('go').textContent = 'Sign and send';
+    if (!r.ok) return $('err').textContent = r.j.error || 'Could not send. Try again.';
+    $('sent').innerHTML = `<div class="dayh">Sent. They got an email; you can also text or copy each link.</div><div class="list">${r.j.links.map(l => `<div class="li"><div class="m"><b>${esc(l.name)}</b></div>${l.phone ? `<a class="btn ghost" href="sms:${esc(l.phone.replace(/[^\d+]/g, ''))}?&body=${encodeURIComponent('Here is the document to sign: ' + l.url)}">Text link</a>` : ''}<button type="button" class="btn ghost" data-copy="${esc(l.url)}">Copy link</button></div>`).join('')}</div>`;
+    $('sent').querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { navigator.clipboard?.writeText(b.dataset.copy); b.textContent = 'Copied'; });
+    file = null; $('file').value = ''; $('drop').classList.remove('has'); $('dropT').textContent = 'Choose a PDF'; $('dropS').textContent = 'Up to 3 MB'; $('title').value = ''; signers = [{ role: 'Seller', name: '', email: '', phone: '' }]; drawSigners(); pad.clear();
+    const l = await call('/api/esign', { action: 'list' }); drawList(l.j.items || []);
+  };
+  if (pin) go(); else acctUnlock(go);
+})();
+</script>
+</body>
+</html>
