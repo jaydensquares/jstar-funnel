@@ -9,7 +9,7 @@ import { pinMatches } from '../lib/pin.js';
 
 export const maxDuration = 300;
 const PARSER = 4, SITES = 5; // bump when the parser improves: schools that found nothing get checked again
-const STEP_MS = 40000, PAR = 10, FRESH = 14 * 864e5, LIST_FRESH = 30 * 864e5;
+const STEP_MS = 250000, PAR = 10, FRESH = 14 * 864e5, LIST_FRESH = 30 * 864e5;
 const tok = b => crypto.createHmac('sha256', process.env.SESSION_SECRET || 'x').update('sbstep:' + b).digest('hex').slice(0, 32);
 const bucket = () => Math.floor(Date.now() / 3e5);
 const okTok = t => t && [bucket(), bucket() - 1].some(b => tok(b) === t);
@@ -82,9 +82,12 @@ async function runStep(origin, chained) {
   resetWikiErr();
   const t0 = Date.now(), until = t0 + STEP_MS, log = [];
   const lk = await getDoc('sb/scrape-lock').catch(() => null);
-  if (!chained && lk?.at && t0 - lk.at < 90000) return false; // another run is active
+  if (!chained && lk?.at && t0 - lk.at < 75000) return false; // another run is active
   await putDoc('sb/scrape-lock', { at: t0 }, { keep: 1 });
   let db = await loadDb();
+  // save progress every 40s, so a run cut short by the platform still keeps its work
+  const saver = setInterval(() => { db.updatedAt = Date.now(); putDoc('sb/db', db, { keep: 2 }).catch(() => {}); putDoc('sb/scrape-lock', { at: Date.now() }, { keep: 1 }).catch(() => {}); }, 40000);
+  try {
 
   if ((db.siteV || 1) < SITES) { db.built = 0; db.siteV = SITES; log.push('rebuilding list and sites'); }
   if (!db.schools.length || Date.now() - (db.built || 0) > LIST_FRESH) { db = await discover(db, log); if (db.fresh) { db.schools.forEach(s => { delete s.site; delete s.triedTeam; delete s.searched; }); delete db.fresh; } }
@@ -117,6 +120,7 @@ async function runStep(origin, chained) {
   if (left > 0) { await putDoc('sb/scrape-lock', { at: 0 }, { keep: 1 }); return false; } // nothing could move (e.g. Wikipedia pause): stop; a page visit or the admin page restarts it
   await putDoc('sb/scrape-lock', { at: 0 }, { keep: 1 });
   return false;
+  } finally { clearInterval(saver); }
 }
 
 export default async function handler(req, res) {
@@ -133,7 +137,7 @@ export default async function handler(req, res) {
     const lock = await getDoc('sb/scrape-lock').catch(() => null);
     const force = req.method === 'POST' && req.body?.force;
     if (force) { const db = await loadDb(); db.built = 0; db.schools.forEach(s => { s.at = 0; }); await putDoc('sb/db', db, { keep: 2 }); }
-    if (lock?.at && Date.now() - lock.at < 90000) return res.status(200).json({ ok: true, running: true });
+    if (lock?.at && Date.now() - lock.at < 75000) return res.status(200).json({ ok: true, running: true });
     waitUntil(step(origin).catch(e => console.error('sb step', e)));
     return res.status(202).json({ ok: true, started: true });
   }
@@ -144,7 +148,7 @@ export default async function handler(req, res) {
   }
   // public progress (counts only)
   const [db, lg, lock] = await Promise.all([loadDb(), getDoc('sb/scrape-log').catch(() => null), getDoc('sb/scrape-lock').catch(() => null)]);
-  if (lg?.left > 0 && Date.now() - (lock?.at || 0) > 120000 && !(db.wikiPause > Date.now() && !db.schools.some(s => s.site && !s.at))) waitUntil(step(origin).catch(e => console.error('sb step', e))); // chain stalled: restart it
+  if (lg?.left > 0 && Date.now() - (lock?.at || 0) > 75000 && !(db.wikiPause > Date.now() && !db.schools.some(s => s.site && !s.at))) waitUntil(step(origin).catch(e => console.error('sb step', e))); // chain stalled: restart it
   const by = {};
   for (const s of db.schools) {
     const d = by[s.div] ||= { schools: 0, sites: 0, checked: 0, withCoaches: 0, fb: 0, mbb: 0, wbb: 0, bb: 0 };
