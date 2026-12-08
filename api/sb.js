@@ -11,7 +11,7 @@ const str = (v, n = 200) => String(v ?? '').trim().slice(0, n);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
-const STATUSES = ['sent', 'opened', 'viewed', 'replied', 'interested', 'visit', 'offer', 'committed', 'no'];
+const STATUSES = ['sent', 'opened', 'viewed', 'film', 'replied', 'interested', 'visit', 'offer', 'committed', 'no'];
 const origin = req => `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
 const outKey = uid => `sb/out/${uid}`;
 const getOut = async uid => (await getDoc(outKey(uid)).catch(() => null)) || { items: [] };
@@ -45,6 +45,19 @@ async function ai(system, user, max = 900) {
   if (!r.ok) { console.error('sb ai', r.status, (await r.text()).slice(0, 200)); throw new Error('AI is busy. Try again.'); }
   return ((await r.json()).content || []).filter(c => c.type === 'text').map(c => c.text).join('').trim();
 }
+const FILM_MONTH = 15;
+const filmLeft = u => isPaid(u) ? FILM_MONTH - (u.film?.month === new Date().toISOString().slice(0, 7) ? u.film.n : 0) : 1 - (u.film?.ever || 0);
+const FILM_PROMPT = `You are an experienced college scout and position coach reviewing a high school recruit's film. You get still frames pulled evenly from a short clip, plus the athlete's sport and position.
+Rules:
+- Only describe what the frames actually show: body position, stance, footwork, hand placement, spacing, effort, size relative to others, the play result if visible. Frames are snapshots, so don't claim to see speed or timing you can't see; say so where it matters.
+- Talk to the athlete directly, like a good coach: specific, honest, encouraging, no hype.
+- Strengths and fixes must be concrete and tied to frame times (e.g. "At 3.2s your pad level is high coming out of the stance").
+- Drills: practical drills that fix the issues you found.
+- moments: the best 1 to 4 frame times a coach should see first (use them to order a highlight reel).
+- coachLine: one sentence the athlete could put in an email to a coach about this clip, factual, no exaggeration.
+- confidence: one short sentence on how much the frames allowed you to judge (blurry, far away, wrong angle, etc).
+- Never invent stats, speed numbers, offers or rankings. Never guess which college level they'll play at.
+Return JSON only: {"title": "...", "summary": "...", "strengths": ["..."], "improve": ["..."], "drills": ["..."], "moments": [{"t": 3.2, "note": "..."}], "coachLine": "...", "confidence": "..."}`;
 const SPORT_NAME = { fb: 'football', mbb: "men's basketball", wbb: "women's basketball" };
 function facts(u) {
   const a = u.athlete || {};
@@ -98,6 +111,15 @@ export default async function handler(req, res) {
           if (it) { it.views = (it.views || 0) + 1; it.lastView = Date.now(); if (['sent', 'opened'].includes(it.status)) it.status = 'viewed'; await putDoc(outKey(u.id), d, { keep: 2 }); }
         }
         return res.status(200).json({ profile: publicProfile(u) });
+      }
+      if (q.a === 'filmview') { // a coach pressed play on the profile film
+        res.status(204).end();
+        const u = await bySlug(str(q.slug, 40));
+        if (u && q.r && /^[a-z0-9]{6,32}$/.test(q.r)) {
+          const d = await getOut(u.id); const it = d.items.find(i => i.id === q.r);
+          if (it) { it.films = (it.films || 0) + 1; it.lastFilm = Date.now(); if (['sent', 'opened', 'viewed'].includes(it.status)) it.status = 'film'; await putDoc(outKey(u.id), d, { keep: 2 }); }
+        }
+        return;
       }
       if (q.a === 'unsub') {
         let email = ''; try { email = Buffer.from(String(q.e || ''), 'base64url').toString(); } catch {}
@@ -238,6 +260,40 @@ Return JSON only: {"subject": "...", "body": "..."}. Subject format like: "2027 
       const fresh = await getUser(u.id);
       await saveUser({ ...fresh, sends: { day: today(), n: sentToday(fresh) + sent } });
       return res.status(200).json({ sent, failed: errors.length, skipped: ids.length - targets.length });
+    }
+    if (b.a === 'filmList') return res.status(200).json({ items: (await getDoc(`sb/film/${u.id}`).catch(() => null))?.items || [], left: filmLeft(u) });
+    if (b.a === 'filmDelete') {
+      const d = (await getDoc(`sb/film/${u.id}`).catch(() => null)) || { items: [] };
+      d.items = d.items.filter(i => i.id !== b.id); await putDoc(`sb/film/${u.id}`, d, { keep: 2 });
+      return res.status(200).json({ ok: true });
+    }
+    if (b.a === 'filmAnalyze') {
+      if (filmLeft(u) <= 0) return res.status(isPaid(u) ? 429 : 402).json({ error: isPaid(u) ? `You've used your ${FILM_MONTH} film breakdowns this month. More on the 1st.` : 'Your free film breakdown is used. Start your membership for 15 a month.' });
+      const frames = [].concat(b.frames || []).filter(f => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f) && f.length < 400000).slice(0, 12);
+      if (frames.length < 4) return res.status(400).json({ error: 'Couldn\'t read that clip. Try an MP4 or MOV under 2 minutes.' });
+      const times = [].concat(b.times || []).map(Number).slice(0, frames.length);
+      const a = u.athlete || {};
+      const ctx = [`Sport: ${SPORT_NAME[a.sport] || 'unknown'}`, a.position && `Position: ${a.position}`, a.gradYear && `Class of ${a.gradYear}`, a.height && `Height: ${a.height}`, a.weight && `Weight: ${a.weight}`, b.note && `Athlete's note about this clip: ${str(b.note, 300)}`, `Clip length: ${Math.round(Number(b.duration) || 0)} seconds`].filter(Boolean).join('\n');
+      const content = [{ type: 'text', text: `${ctx}\n\nThese are ${frames.length} still frames taken evenly from the athlete's clip, in order. The time of each frame in seconds: ${times.map(t => t.toFixed(1)).join(', ')}.` }];
+      frames.forEach((f, k) => { content.push({ type: 'text', text: `Frame ${k + 1} at ${(times[k] || 0).toFixed(1)}s:` }); content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: f.split(',')[1] } }); });
+      content.push({ type: 'text', text: 'Write the breakdown now. Return JSON only.' });
+      if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: 'AI film breakdown isn\'t set up yet.' });
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST', headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+        body: JSON.stringify({ model: process.env.ASSIST_MODEL || 'claude-sonnet-5-5', max_tokens: 1800, system: FILM_PROMPT, messages: [{ role: 'user', content }] }),
+      });
+      if (!r.ok) { console.error('sb film', r.status, (await r.text()).slice(0, 300)); return res.status(502).json({ error: 'AI is busy. Try again in a minute.' }); }
+      const t = ((await r.json()).content || []).filter(c => c.type === 'text').map(c => c.text).join('');
+      let rep = null; try { rep = JSON.parse(t.match(/\{[\s\S]*\}/)?.[0] || ''); } catch {}
+      if (!rep?.summary) return res.status(502).json({ error: 'AI couldn\'t break down that clip. Try a clearer one.' });
+      const clean = { title: str(rep.title, 80), summary: str(rep.summary, 900), strengths: [].concat(rep.strengths || []).map(x => str(x, 220)).slice(0, 6), improve: [].concat(rep.improve || []).map(x => str(x, 220)).slice(0, 6), drills: [].concat(rep.drills || []).map(x => str(x, 220)).slice(0, 5), moments: [].concat(rep.moments || []).map(m => ({ t: Number(m.t) || 0, note: str(m.note, 160) })).slice(0, 6), coachLine: str(rep.coachLine, 240), confidence: str(rep.confidence, 200) };
+      const d = (await getDoc(`sb/film/${u.id}`).catch(() => null)) || { items: [] };
+      const item = { id: newId(), at: Date.now(), name: str(b.name, 100), duration: Number(b.duration) || 0, thumb: typeof b.thumb === 'string' && b.thumb.length < 40000 && b.thumb.startsWith('data:image/jpeg;base64,') ? b.thumb : null, report: clean };
+      d.items.unshift(item); d.items = d.items.slice(0, 60);
+      await putDoc(`sb/film/${u.id}`, d, { keep: 2 });
+      const fresh = await getUser(u.id); const m = new Date().toISOString().slice(0, 7);
+      await saveUser({ ...fresh, film: { month: m, n: (fresh.film?.month === m ? fresh.film.n : 0) + 1, ever: (fresh.film?.ever || 0) + 1 } });
+      return res.status(200).json({ item, left: filmLeft({ ...fresh, film: { month: m, n: (fresh.film?.month === m ? fresh.film.n : 0) + 1, ever: (fresh.film?.ever || 0) + 1 } }) });
     }
     if (b.a === 'outreach') return res.status(200).json({ items: (await getOut(u.id)).items });
     if (b.a === 'track') {

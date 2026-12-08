@@ -7,10 +7,11 @@
     { tab: 'profile', el: '#pf [name=film]', title: 'Film is everything', body: 'Paste a YouTube or Hudl link. Put your best 3 plays in the first 30 seconds. Coaches decide fast.' },
     { tab: 'profile', el: '#check', title: 'Your checklist', body: 'Turns green as you go. Profiles with film, measurables and GPA get opened way more.' },
     { tab: 'profile', el: '#saveP', title: 'Save it', body: 'Saving creates your public profile link. "View public profile" shows exactly what a coach sees.' },
+    { tab: 'film', el: '#filmBox', title: 'AI film room', body: 'Upload a clip and get a breakdown like a position coach would give: what\u2019s working, what to fix, drills, and which plays to lead your reel with.' },
     { tab: 'coaches', el: '#ff', title: '2. Find the right coaches', body: 'Every football and basketball coach at D1, D2, D3 and NAIA schools. Filter by level, state and position coach, like QB coaches in Texas at D2 and NAIA.' },
     { tab: 'coaches', el: '.tablebox', title: 'Pick your schools', body: 'Check the coaches you want, or "Select all on page". Email the position coach, not a general inbox. Coaches you already emailed are marked.' },
     { tab: 'coaches', el: '#selAll', title: '3. Email them in one click', body: 'Hit "Email selected". "Write it for me" drafts the email from your profile, and each coach gets their own name and school filled in. Replies go straight to your email.' },
-    { tab: 'outreach', el: '#ostats', title: '4. See who’s interested', body: 'Opens and profile views update on their own. Follow up with the coaches who looked at your film.' },
+    { tab: 'outreach', el: '#ostats', title: '4. See who’s interested', body: 'Opens, profile views and film plays update on their own. Follow up with the coaches who actually watched your film.' },
     { tab: 'outreach', el: '.tablebox', title: 'Track every school', body: 'When a coach replies, set the status: interested, visit or camp, offer, committed. Add notes after calls.' },
     { tab: 'account', el: '#plan', title: 'Your membership', body: 'Profile and browsing are free. Unlock every coach email and sending for $1,000 a year. That’s it, you’re ready.', last: true },
   ];

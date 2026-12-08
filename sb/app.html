@@ -34,9 +34,15 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px}
 .drawer .in{width:min(640px,100%);height:100%;background:#fff;overflow:auto;padding:26px}
 .drawer h2{font:800 28px var(--disp);text-transform:uppercase;margin-bottom:4px}
 .preview{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:16px;font-size:14px;white-space:pre-wrap}
-.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}.stat b{display:block;font:800 30px var(--disp)}.stat span{font-size:12.5px;color:var(--mute)}
 .st{font-size:12.5px;padding:4px 6px;width:auto}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:34px 18px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--soft)}
+.drop.over{border-color:var(--green2);background:#eef2fb}
+.rep h3{font:800 24px var(--disp);text-transform:uppercase;margin:0 0 6px}.rep h4{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:16px 0 6px}
+.rep ul{margin:0;padding-left:18px}.rep li{margin:5px 0}.rep .mo{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:13px;margin:0 6px 6px 0;cursor:pointer;background:#fff}
+.rep .line{background:#fde4e6;border-radius:8px;padding:10px 12px;font-size:14px}
+.fitem{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}.fitem img{width:64px;height:40px;object-fit:cover;border-radius:5px;background:#000}
 .empty{padding:48px 20px;text-align:center;color:var(--mute)}
 .formcols{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
 @media(max-width:760px){.top .wrap{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:8px;gap:8px}.tabs{order:3;flex-basis:100%;overflow-x:auto}#tourBtn{margin-left:auto;height:32px}.t{min-width:660px}.ph h1{font-size:28px}}
@@ -44,7 +50,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px}
 </style>
 </head><body>
 <div class="top"><div class="wrap"><a class="logo" href="/app" style="color:#fff"><i></i><span>Scout<b>bound</b></span></a>
-<nav class="tabs"><a href="#profile" data-t="profile">Profile</a><a href="#coaches" data-t="coaches">Coaches</a><a href="#outreach" data-t="outreach">Tracker</a><a href="#account" data-t="account">Account</a></nav><button class="btn ghost sm" id="tourBtn" style="color:#fff;border-color:#3c4a6b">Take the tour</button><span class="who" id="who"></span></div></div>
+<nav class="tabs"><a href="#profile" data-t="profile">Profile</a><a href="#film" data-t="film">Film room</a><a href="#coaches" data-t="coaches">Coaches</a><a href="#outreach" data-t="outreach">Tracker</a><a href="#account" data-t="account">Account</a></nav><button class="btn ghost sm" id="tourBtn" style="color:#fff;border-color:#3c4a6b">Take the tour</button><span class="who" id="who"></span></div></div>
 <main><div class="wrap">
 
 <!-- PROFILE -->
@@ -76,6 +82,24 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px}
   <div class="card" style="position:sticky;top:16px"><b>Checklist</b><div id="check" style="margin-top:10px;font-size:14px"></div><p class="muted" style="font-size:13px;margin:14px 0 0">Coaches open profiles with film, measurables and GPA far more than ones without.</p></div></div>
 </section>
 
+
+<!-- FILM -->
+<section id="film" hidden>
+  <div class="ph"><div><h1>Film room</h1><p>Upload a clip and get a breakdown like a position coach would give you: what's working, what to fix, drills, and the moments to put first in your highlight reel.</p></div><span class="muted" id="filmLeft"></span></div>
+  <div class="formcols">
+    <div class="card" id="filmBox">
+      <div id="drop" class="drop"><input type="file" id="clip" accept="video/*" hidden><b>Drop a clip here</b><span class="muted">or</span><button class="btn ghost sm" type="button" id="pick">Choose a video</button><span class="hint">MP4 or MOV from your phone or Hudl, up to 2 minutes. It stays on your device; only still frames are sent.</span></div>
+      <div id="clipUi" hidden>
+        <video id="vid" controls playsinline muted style="width:100%;border-radius:10px;background:#000;max-height:360px"></video>
+        <div class="field" style="margin-top:12px"><label>Anything the coach should know? <span class="muted">(optional)</span></label><input id="fnote" placeholder="I'm #7 in white, left side"></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="analyze">✦ Break down my film</button><button class="btn ghost" id="another">Different clip</button><span class="muted" id="fprog"></span></div>
+      </div>
+      <div id="report" style="margin-top:18px"></div>
+    </div>
+    <div class="card"><b>Past breakdowns</b><div id="flist" style="margin-top:10px"></div></div>
+  </div>
+</section>
+
 <!-- COACHES -->
 <section id="coaches" hidden>
   <div class="ph"><div><h1>Coaches</h1><p id="dbInfo"></p></div></div>
@@ -103,7 +127,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px}
 <section id="outreach" hidden>
   <div class="ph"><div><h1>Recruiting tracker</h1><p>Every coach you've emailed. Opens and film views update on their own. Change the status when a coach replies.</p></div></div>
   <div class="stats" id="ostats"></div>
-  <div class="tablebox" style="max-height:none"><table class="t"><thead><tr><th>School</th><th>Coach</th><th>Sent</th><th>Opens</th><th>Profile views</th><th>Status</th><th>Notes</th></tr></thead><tbody id="orows"></tbody></table></div>
+  <div class="tablebox" style="max-height:none"><table class="t"><thead><tr><th>School</th><th>Coach</th><th>Sent</th><th>Opens</th><th>Profile views</th><th>Film plays</th><th>Status</th><th>Notes</th></tr></thead><tbody id="orows"></tbody></table></div>
 </section>
 
 <!-- ACCOUNT -->
@@ -137,6 +161,7 @@ const go = () => {
   if (t === 'coaches' && !rowsCache.length) runSearch();
   if (t === 'outreach') loadOut();
   if (t === 'account') renderAccount();
+  if (t === 'film') loadFilm();
 };
 window.addEventListener('hashchange', go);
 
@@ -239,21 +264,85 @@ $('#send').onclick = async () => {
   } catch (e) { $('#sendErr').textContent = e.message; } finally { b.disabled = false; b.textContent = 'Send emails'; }
 };
 
+
+/* ── Film room ── */
+let clipFile = null, clipUrl = null;
+$('#pick').onclick = () => $('#clip').click();
+$('#clip').onchange = e => useClip(e.target.files[0]);
+const dz = $('#drop');
+['dragover', 'dragenter'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('over'); }));
+dz.addEventListener('drop', e => useClip(e.dataTransfer.files[0]));
+function useClip(f) {
+  if (!f || !/^video\//.test(f.type)) return toast('Pick a video file');
+  clipFile = f; if (clipUrl) URL.revokeObjectURL(clipUrl); clipUrl = URL.createObjectURL(f);
+  $('#vid').src = clipUrl; $('#drop').hidden = true; $('#clipUi').hidden = false; $('#report').innerHTML = '';
+}
+$('#another').onclick = () => { $('#drop').hidden = false; $('#clipUi').hidden = true; $('#clip').value = ''; };
+const seek = (v, t) => new Promise((res, rej) => { const done = () => { v.removeEventListener('seeked', done); res(); }; v.addEventListener('seeked', done); v.currentTime = t; setTimeout(() => { v.removeEventListener('seeked', done); res(); }, 4000); });
+async function grabFrames(n = 12) {
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = clipUrl;
+  await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error("Your browser can't open that video. Try an MP4.")); setTimeout(() => rej(new Error('That video took too long to open.')), 20000); });
+  const d = v.duration; if (!isFinite(d) || d < 1) throw new Error("Couldn't read the clip length.");
+  if (d > 150) throw new Error('Clips up to 2 minutes, please. Trim it to one or two plays.');
+  const w = Math.min(768, v.videoWidth || 768), h = Math.round(w * (v.videoHeight || 432) / (v.videoWidth || 768));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  const frames = [], times = []; let thumb = null;
+  for (let k = 0; k < n; k++) {
+    const t = Math.min(d - 0.05, (d * (k + 0.5)) / n);
+    $('#fprog').textContent = `Reading frame ${k + 1} of ${n}…`;
+    await seek(v, t); g.drawImage(v, 0, 0, w, h);
+    frames.push(c.toDataURL('image/jpeg', 0.72)); times.push(t);
+    if (k === 0) { const tc = document.createElement('canvas'); tc.width = 160; tc.height = Math.round(160 * h / w); tc.getContext('2d').drawImage(c, 0, 0, tc.width, tc.height); thumb = tc.toDataURL('image/jpeg', 0.6); }
+  }
+  return { frames, times, thumb, duration: d };
+}
+$('#analyze').onclick = async () => {
+  const b = $('#analyze'); b.disabled = true;
+  try {
+    const fr = await grabFrames();
+    $('#fprog').textContent = 'Coach is watching… (about 20 seconds)';
+    const j = await api('filmAnalyze', { ...fr, name: clipFile.name, note: $('#fnote').value });
+    showReport(j.item); $('#fprog').textContent = ''; loadFilm();
+  } catch (e) { $('#fprog').textContent = ''; toast(e.message); if (e.status === 402) setTimeout(pay, 900); }
+  finally { b.disabled = false; }
+};
+const fmt = t => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`;
+function showReport(it) {
+  const r = it.report, L = a => a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="muted">None noted.</p>';
+  $('#report').innerHTML = `<div class="rep"><h3>${esc(r.title || 'Film breakdown')}</h3><p style="margin:0">${esc(r.summary)}</p>
+    ${r.moments.length ? `<h4>Lead your reel with</h4>${r.moments.map(m => `<span class="mo" data-t="${m.t}">▶ ${fmt(m.t)} · ${esc(m.note)}</span>`).join('')}` : ''}
+    <h4>What's working</h4>${L(r.strengths)}<h4>Fix next</h4>${L(r.improve)}<h4>Drills</h4>${L(r.drills)}
+    ${r.coachLine ? `<h4>Line for your coach emails</h4><div class="line">${esc(r.coachLine)}</div>` : ''}
+    <p class="hint" style="margin-top:14px">${esc(r.confidence || '')} AI breakdown from still frames; use it as a second opinion next to your coaches.</p></div>`;
+}
+$('#report').addEventListener('click', e => { const m = e.target.closest('.mo'); if (m && clipUrl) { $('#vid').currentTime = +m.dataset.t; $('#vid').play().catch(() => {}); } });
+let FILMS = [];
+async function loadFilm() {
+  try {
+    const j = await api('filmList'); FILMS = j.items;
+    $('#filmLeft').textContent = ME.paid ? `${Math.max(0, j.left)} breakdowns left this month` : (j.left > 0 ? '1 free breakdown' : 'Free breakdown used');
+    $('#flist').innerHTML = FILMS.length ? FILMS.map(f => `<div class="fitem" data-id="${f.id}">${f.thumb ? `<img src="${f.thumb}" alt="">` : ''}<div><b style="font-size:14px">${esc(f.report.title || f.name)}</b><div class="sub muted" style="font-size:12.5px">${new Date(f.at).toLocaleDateString()} · ${fmt(f.duration)}</div></div></div>`).join('') : '<p class="muted" style="font-size:14px">Your breakdowns show up here.</p>';
+  } catch (e) { toast(e.message); }
+}
+$('#flist').addEventListener('click', e => { const f = FILMS.find(x => x.id === e.target.closest('.fitem')?.dataset.id); if (f) { showReport(f); $('#report').scrollIntoView({ behavior: 'smooth' }); } });
+
 /* ── Tracker ── */
-const STAT = { sent: 'Sent', opened: 'Opened', viewed: 'Viewed profile', replied: 'Replied', interested: 'Interested', visit: 'Visit / camp', offer: 'Offer', committed: 'Committed', no: 'Not a fit' };
+const STAT = { sent: 'Sent', opened: 'Opened', viewed: 'Viewed profile', film: 'Watched film', replied: 'Replied', interested: 'Interested', visit: 'Visit / camp', offer: 'Offer', committed: 'Committed', no: 'Not a fit' };
 async function loadOut() {
   const { items } = await api('outreach');
   const n = k => items.filter(k).length;
-  $('#ostats').innerHTML = [['Emailed', items.length], ['Opened', n(i => i.opens > 0)], ['Viewed profile', n(i => i.views > 0)], ['Replied or better', n(i => ['replied', 'interested', 'visit', 'offer', 'committed'].includes(i.status))], ['Offers', n(i => ['offer', 'committed'].includes(i.status))]].map(([l, v]) => `<div class="stat"><b class="num">${v}</b><span>${l}</span></div>`).join('');
+  $('#ostats').innerHTML = [['Emailed', items.length], ['Opened', n(i => i.opens > 0)], ['Viewed profile', n(i => i.views > 0)], ['Watched film', n(i => i.films > 0)], ['Replied or better', n(i => ['replied', 'interested', 'visit', 'offer', 'committed'].includes(i.status))], ['Offers', n(i => ['offer', 'committed'].includes(i.status))]].map(([l, v]) => `<div class="stat"><b class="num">${v}</b><span>${l}</span></div>`).join('');
   $('#orows').innerHTML = items.length ? items.map(i => `<tr>
     <td><b>${esc(i.school)}</b><div class="sub"><span class="tag ${i.div}">${i.div}</span> ${esc(i.state || '')}</div></td>
     <td>${esc(i.coach)}<div class="sub">${esc(i.title)} · ${esc(i.email)}</div></td>
     <td class="s">${new Date(i.sentAt).toLocaleDateString()}</td>
     <td class="num">${i.opens || 0}${i.lastOpen ? `<div class="sub">${new Date(i.lastOpen).toLocaleDateString()}</div>` : ''}</td>
     <td class="num">${i.views || 0}</td>
+    <td class="num">${i.films ? `<b style="color:var(--lime)">${i.films}</b>` : 0}</td>
     <td><select class="st" data-id="${i.id}">${Object.entries(STAT).map(([k, v]) => `<option value="${k}" ${k === i.status ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
     <td><input class="st" data-n="${i.id}" value="${esc(i.notes || '')}" placeholder="Add note" style="width:180px"></td></tr>`).join('')
-    : '<tr><td colspan="7" class="empty">No emails yet. Go to Coaches, pick schools and send your first batch.</td></tr>';
+    : '<tr><td colspan="8" class="empty">No emails yet. Go to Coaches, pick schools and send your first batch.</td></tr>';
 }
 $('#orows').addEventListener('change', async e => {
   const id = e.target.dataset.id || e.target.dataset.n; if (!id) return;
