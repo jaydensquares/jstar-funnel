@@ -4,7 +4,7 @@
 import crypto from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
 import { getDoc, putDoc } from '../lib/db.js';
-import { LISTS, wikitext, parseList, wikiPages, websiteOf, wikidataSites, searchTeam, scrapeSchool } from '../lib/sb/scrape.js';
+import { lastWikiErr, LISTS, wikitext, parseList, wikiPages, websiteOf, wikidataSites, searchTeam, scrapeSchool } from '../lib/sb/scrape.js';
 import { pinMatches } from '../lib/pin.js';
 
 export const maxDuration = 300;
@@ -38,6 +38,7 @@ async function resolveSites(db, until, log) {
   for (let i = 0; i < srch.length && Date.now() < until - 15000; i += 5) {
     await Promise.all(srch.slice(i, i + 5).map(async s => { const t = await searchTeam(s.name, s.nick).catch(() => undefined); if (t !== undefined) { s.team = t; s.searched = true; } }));
   }
+  if (srch.length) log.push(`team search: ${srch.filter(s => s.searched).length}/${srch.length} done, ${srch.filter(s => s.searched && s.team).length} found`);
   if (srch.some(s => !s.searched)) return;
   // 1) athletics team articles  2) for the rest, the school article
   for (const field of ['team', 'wiki']) {
@@ -100,7 +101,7 @@ async function runStep(origin, chained) {
   db.updatedAt = Date.now();
   await putDoc('sb/db', db, { keep: 2 });
   const left = db.schools.filter(s => s.site === undefined || isDue(s)).length;
-  log.push(`scraped ${done}, left ${left}`);
+  log.push(`scraped ${done}, left ${left}`); if (lastWikiErr) log.push('wiki: ' + lastWikiErr);
   await putDoc('sb/scrape-log', { at: Date.now(), log, left, coaches: db.schools.reduce((n, s) => n + (s.coaches?.length || 0), 0) }, { keep: 1 });
   if (left > 0) return true; // the next step answers right away and works in the background
   await putDoc('sb/scrape-lock', { at: 0 }, { keep: 1 });
