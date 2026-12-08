@@ -119,6 +119,10 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, url: '/app#leads', email: op.email });
     }
 
+    if (b.action === 'scoutbound') { // one-click sign-in to Scoutbound with full access
+      const { ownerLink } = await import('./sb.js');
+      return res.status(200).json({ ok: true, url: ownerLink() });
+    }
     if (b.action === 'demo' || b.action === 'demoReset') {
       // Demo mode: sign this browser into the demo account (sample data), or put its sample data back
       const notify = String(process.env.NOTIFY_EMAIL || '').split(/[,\s]+/).find(e => e.includes('@'))?.toLowerCase();

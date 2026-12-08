@@ -16,6 +16,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px 10p
       <div class="hint">The scraper runs in the background in ~45 second steps until every school is done, and again every week.</div></div>
     <div class="card"><b>Scraper progress</b><pre id="prog" style="margin-top:8px"></pre></div>
   </div>
+  <div class="card" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><b>Your account</b><div class="muted" style="font-size:14px">Full access, no payment.</div></div><button class="btn" id="mine">Open my Scoutbound</button></div>
   <div class="card" style="margin-bottom:16px"><b>Give someone free access</b><div style="display:flex;gap:8px;margin-top:10px"><input id="compE" placeholder="their account email"><button class="btn sm" id="comp">Comp</button><button class="btn ghost sm" id="uncomp">Remove</button></div></div>
   <div class="card"><b>Accounts</b><table style="margin-top:8px"><thead><tr><th>Name</th><th>Email</th><th>Athlete</th><th>Sport</th><th>Plan</th><th>Joined</th></tr></thead><tbody id="users"></tbody></table></div>
 </div></div>
@@ -33,6 +34,7 @@ $('#pinF').onsubmit = async e => { e.preventDefault(); PIN = $('#pin').value; tr
 const kick = async force => { const r = await fetch('/api/sb-scrape', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: PIN, force }) }); const j = await r.json(); toast(j.running ? 'Already running' : 'Started'); };
 $('#run').onclick = () => kick(false); $('#force').onclick = () => kick(true);
 $('#csv').onclick = async () => { const j = await adm('adminExport'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([j.csv], { type: 'text/csv' })); a.download = 'scoutbound-coaches.csv'; a.click(); };
+$('#mine').onclick = async () => { try { location.href = (await adm('adminOwner')).url; } catch (e) { toast(e.message); } };
 $('#comp').onclick = async () => { try { await adm('adminComp', { email: $('#compE').value, on: true }); toast('Done'); load(); } catch (e) { toast(e.message); } };
 $('#uncomp').onclick = async () => { try { await adm('adminComp', { email: $('#compE').value, on: false }); toast('Removed'); load(); } catch (e) { toast(e.message); } };
 </script></body></html>

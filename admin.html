@@ -91,6 +91,7 @@
   </section>
 
   <div id="dash" hidden>
+    <section class="card enter"><div><h2>Scoutbound</h2><p class="note">Your recruiting site. Opens your own Scoutbound account with full access (every coach email, sending, film breakdowns), no payment.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost" href="https://scoutbound.getjstarpro.com/admin" target="_blank" rel="noopener">Scoutbound admin</a><button class="btn" id="sbOpen" type="button">Open Scoutbound</button></div><p class="err" id="sbErr" role="alert" style="flex-basis:100%;margin:0"></p></section>
     <section class="card enter"><div><h2>Demo mode</h2><p class="note">A separate demo login with sample leads, deals, buyers and offers, for showing JStar Pro on a call. The tools are live, so you can run any address they name. Sample contacts are made up and never get emailed. Opening it signs this browser out of your own account.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="demoReset" type="button">Reset sample data</button><button class="btn" id="demoOpen" type="button">Open demo</button></div><p class="err" id="demoErr" role="alert" style="flex-basis:100%;margin:0"></p></section>
     <section class="card enter"><div><h2>Dispo desk</h2><p class="note">The screen for disposition agents: add deals, buyer pages, AI renders, email and text blasts, offers. In everyone's sidebar under Sell; home screen for accounts set to Dispo agent.</p></div><a class="btn" href="/dispo" target="_blank" rel="noopener">Open Dispo desk</a></section>
     <section class="card enter"><div><h2>Your own JStar Pro</h2><p class="note">Every tool a paid user gets (leads, deals, buyers, skip tracing, run an address, batch, photos, lists, funnel and ads) with no limits. Your own funnel's leads land in this inbox.</p></div><button class="btn" id="enterApp" type="button">Open the full app</button><p class="err" id="enterErr" role="alert"></p></section>
@@ -143,6 +144,14 @@
     if (!r.ok) { err.textContent = r.j.error || 'Something went wrong. Try again.'; return; }
     if (go) { location.href = r.j.url; return; }
     err.style.color = 'var(--ok)'; err.textContent = 'Sample data is back to the starting point.';
+  };
+  document.getElementById('sbOpen').onclick = async e => {
+    const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'Opening…';
+    const w = window.open('about:blank', '_blank');
+    const r = await call({ action: 'scoutbound' });
+    btn.disabled = false; btn.textContent = 'Open Scoutbound';
+    if (!r.ok) { if (w) w.close(); document.getElementById('sbErr').textContent = r.j.error || 'Something went wrong. Try again.'; return; }
+    if (w) w.location.href = r.j.url; else location.href = r.j.url;
   };
   demoBtn('demoOpen', 'demo', 'Opening… (first time takes about a minute)', 'Open demo', true);
   demoBtn('demoReset', 'demoReset', 'Resetting…', 'Reset sample data', false);

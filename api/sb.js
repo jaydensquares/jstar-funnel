@@ -82,6 +82,16 @@ function emailHtml(body, link, pixel, unsub, a) {
   return `<div style="max-width:580px">${paras}<p style="margin:18px 0"><a href="${link}" style="display:inline-block;background:#0b1f4b;color:#fff;text-decoration:none;font:600 14px -apple-system,Segoe UI,Arial,sans-serif;padding:11px 18px;border-radius:6px">View my recruiting profile${a.film ? ' &amp; film' : ''}</a></p><p style="margin:26px 0 0;font:12px/1.5 Arial,sans-serif;color:#999">Sent with Scoutbound for ${esc([a.first, a.last].filter(Boolean).join(' '))}. Replies go straight to the family. <a href="${unsub}" style="color:#999">Don't want recruiting emails from Scoutbound athletes?</a></p><img src="${pixel}" width="1" height="1" alt="" style="display:block;border:0"></div>`;
 }
 
+// The owner's own Scoutbound account (full access). Uses NOTIFY_EMAIL if set, so it's the same account as signing up with that email.
+export async function ownerAccount() {
+  const email = String(process.env.NOTIFY_EMAIL || '').split(/[,\s]+/).find(e => e.includes('@'))?.toLowerCase() || 'owner@scoutbound.app';
+  let u = await byEmail(email);
+  if (!u) u = await createUser({ email, password: newId() + newId(), name: 'Jayden Squares', role: 'athlete' });
+  if (!u.comp) u = await saveUser({ ...u, comp: true });
+  return u;
+}
+export const ownerLink = () => { const x = Date.now() + 5 * 6e4; return `https://scoutbound.getjstarpro.com/api/sb?a=owner&x=${x}&k=${hmac('own:' + x, 32)}`; };
+
 async function sendReset(u, o) {
   const exp = Date.now() + 36e5, k = hmac(`r:${u.id}:${exp}:${u.pw}`, 32);
   const link = `${o}/reset?u=${u.id}&x=${exp}&k=${k}`;
@@ -120,6 +130,13 @@ export default async function handler(req, res) {
           if (it) { it.films = (it.films || 0) + 1; it.lastFilm = Date.now(); if (['sent', 'opened', 'viewed'].includes(it.status)) it.status = 'film'; await putDoc(outKey(u.id), d, { keep: 2 }); }
         }
         return;
+      }
+      if (q.a === 'owner') { // one-click owner sign-in from the admin pages (link works for 5 minutes)
+        const x = Number(q.x);
+        if (!(x > Date.now() && x < Date.now() + 6 * 6e4) || q.k !== hmac('own:' + x, 32)) { res.setHeader('Content-Type', 'text/html; charset=utf-8'); return res.status(400).send('<p style="font-family:system-ui;padding:40px">That link expired. Open it again from the admin page.</p>'); }
+        const u = await ownerAccount();
+        res.setHeader('Set-Cookie', cookie(u.id));
+        res.setHeader('Location', '/app'); return res.status(302).end();
       }
       if (q.a === 'unsub') {
         let email = ''; try { email = Buffer.from(String(q.e || ''), 'base64url').toString(); } catch {}
@@ -179,6 +196,7 @@ export default async function handler(req, res) {
         const csv = ['School,Division,State,Conference,Sport,Name,Title,Email,Phone', ...rows.map(r => [r.school, r.div, r.state, r.conf, r.sport, r.name, r.title, r.email, r.phone].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','))].join('\n');
         return res.status(200).json({ csv, n: rows.length });
       }
+      if (b.a === 'adminOwner') { await ownerAccount(); res.setHeader('Set-Cookie', cookie((await ownerAccount()).id)); return res.status(200).json({ url: '/app' }); }
       if (b.a === 'adminComp') {
         const u = await byEmail(str(b.email, 120)); if (!u) return res.status(404).json({ error: 'No account with that email.' });
         await saveUser({ ...u, comp: !!b.on }); return res.status(200).json({ ok: true });
