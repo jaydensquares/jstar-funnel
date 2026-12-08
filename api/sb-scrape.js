@@ -4,7 +4,7 @@
 import crypto from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
 import { getDoc, putDoc } from '../lib/db.js';
-import { lastWikiErr, LISTS, wikitext, parseList, wikiPages, websiteOf, wikidataSites, searchTeam, scrapeSchool } from '../lib/sb/scrape.js';
+import { lastWikiErr, resetWikiErr, LISTS, wikitext, parseList, wikiPages, websiteOf, wikidataSites, searchTeam, scrapeSchool } from '../lib/sb/scrape.js';
 import { pinMatches } from '../lib/pin.js';
 
 export const maxDuration = 300;
@@ -35,9 +35,15 @@ async function discover(db, log) {
 async function resolveSites(db, until, log) {
   // 0) schools with only a nickname: find the athletics article by search
   const srch = db.schools.filter(s => s.site === undefined && !s.team && s.nick && !s.searched);
-  for (let i = 0; i < srch.length && Date.now() < until - 15000; i += 5) {
-    await Promise.all(srch.slice(i, i + 5).map(async s => { const t = await searchTeam(s.name, s.nick).catch(() => undefined); if (t !== undefined) { s.team = t; s.searched = true; } }));
+  const pause = ms => new Promise(r => setTimeout(r, ms));
+  const limited = () => /429|ratelimit|maxlag/i.test(lastWikiErr);
+  for (const s of srch) { // one at a time: Wikipedia asks bots to go slow
+    if (Date.now() > until - 15000 || limited()) break;
+    const t = await searchTeam(s.name, s.nick).catch(() => undefined);
+    if (t !== undefined) { s.team = t; s.searched = true; }
+    await pause(1000);
   }
+  if (limited()) { db.wikiPause = Date.now() + 10 * 60000; log.push('wikipedia asked us to slow down; pausing lookups 10 min'); return; }
   if (srch.length) log.push(`team search: ${srch.filter(s => s.searched).length}/${srch.length} done, ${srch.filter(s => s.searched && s.team).length} found`);
   if (srch.some(s => !s.searched)) return;
   // 1) athletics team articles  2) for the rest, the school article
@@ -46,7 +52,8 @@ async function resolveSites(db, until, log) {
     for (let i = 0; i < todo.length && Date.now() < until; i += 50) {
       const batch = todo.slice(i, i + 50);
       const pages = await wikiPages(batch.map(s => s[field]));
-      if (!Object.keys(pages).length) { log.push(`wikipedia lookup failed (${field})`); return; } // try again next step
+      if (!Object.keys(pages).length) { log.push(`wikipedia lookup failed (${field})`); if (/429/.test(lastWikiErr)) db.wikiPause = Date.now() + 10 * 60000; return; } // try again later
+      await new Promise(r => setTimeout(r, 1000));
       const need = batch.map(s => pages[s[field]]).filter(pg => pg && !websiteOf(pg) && pg.qid).map(pg => pg.qid);
       const wd = need.length ? await wikidataSites([...new Set(need)]) : {};
       for (const s of batch) {
@@ -72,6 +79,7 @@ async function step(origin, chained = false) {
 }
 
 async function runStep(origin, chained) {
+  resetWikiErr();
   const t0 = Date.now(), until = t0 + STEP_MS, log = [];
   const lk = await getDoc('sb/scrape-lock').catch(() => null);
   if (!chained && lk?.at && t0 - lk.at < 90000) return false; // another run is active
@@ -80,7 +88,9 @@ async function runStep(origin, chained) {
 
   if ((db.siteV || 1) < SITES) { db.built = 0; db.siteV = SITES; log.push('rebuilding list and sites'); }
   if (!db.schools.length || Date.now() - (db.built || 0) > LIST_FRESH) { db = await discover(db, log); if (db.fresh) { db.schools.forEach(s => { delete s.site; delete s.triedTeam; delete s.searched; }); delete db.fresh; } }
-  if (db.schools.some(s => s.site === undefined)) await resolveSites(db, until - 5000, log);
+  const unresolvedBefore = db.schools.filter(s => s.site === undefined).length;
+  if (unresolvedBefore && !(db.wikiPause > Date.now())) await resolveSites(db, until - 5000, log);
+  const resolved = unresolvedBefore - db.schools.filter(s => s.site === undefined).length + db.schools.filter(s => s.searched).length;
   // scrape schools that are due
   const isDue = s => s.site && (!s.at || Date.now() - s.at > FRESH || (s.st !== 'ok' && (s.v || 1) < PARSER));
   const due = db.schools.filter(isDue).sort((a, b) => (a.at || 0) - (b.at || 0));
@@ -103,7 +113,8 @@ async function runStep(origin, chained) {
   const left = db.schools.filter(s => s.site === undefined || isDue(s)).length;
   log.push(`scraped ${done}, left ${left}`); if (lastWikiErr) log.push('wiki: ' + lastWikiErr);
   await putDoc('sb/scrape-log', { at: Date.now(), log, left, coaches: db.schools.reduce((n, s) => n + (s.coaches?.length || 0), 0) }, { keep: 1 });
-  if (left > 0) return true; // the next step answers right away and works in the background
+  if (left > 0 && (done > 0 || resolved > (db.lastResolved || 0))) { db.lastResolved = resolved; await putDoc('sb/db', db, { keep: 2 }); return true; } // the next step answers right away and works in the background
+  if (left > 0) { await putDoc('sb/scrape-lock', { at: 0 }, { keep: 1 }); return false; } // nothing could move (e.g. Wikipedia pause): stop; a page visit or the admin page restarts it
   await putDoc('sb/scrape-lock', { at: 0 }, { keep: 1 });
   return false;
 }
@@ -133,7 +144,7 @@ export default async function handler(req, res) {
   }
   // public progress (counts only)
   const [db, lg, lock] = await Promise.all([loadDb(), getDoc('sb/scrape-log').catch(() => null), getDoc('sb/scrape-lock').catch(() => null)]);
-  if (lg?.left > 0 && lock?.at && Date.now() - lock.at > 120000) waitUntil(step(origin).catch(e => console.error('sb step', e))); // chain stalled: restart it
+  if (lg?.left > 0 && Date.now() - (lock?.at || 0) > 120000 && !(db.wikiPause > Date.now() && !db.schools.some(s => s.site && !s.at))) waitUntil(step(origin).catch(e => console.error('sb step', e))); // chain stalled: restart it
   const by = {};
   for (const s of db.schools) {
     const d = by[s.div] ||= { schools: 0, sites: 0, checked: 0, withCoaches: 0, fb: 0, mbb: 0, wbb: 0, bb: 0 };
