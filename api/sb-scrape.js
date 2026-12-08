@@ -9,7 +9,7 @@ import { pinMatches } from '../lib/pin.js';
 
 export const maxDuration = 300;
 const PARSER = 2, SITES = 2; // bump when the parser improves: schools that found nothing get checked again
-const STEP_MS = 45000, PAR = 8, FRESH = 14 * 864e5, LIST_FRESH = 30 * 864e5;
+const STEP_MS = 40000, PAR = 10, FRESH = 14 * 864e5, LIST_FRESH = 30 * 864e5;
 const tok = b => crypto.createHmac('sha256', process.env.SESSION_SECRET || 'x').update('sbstep:' + b).digest('hex').slice(0, 32);
 const bucket = () => Math.floor(Date.now() / 3e5);
 const okTok = t => t && [bucket(), bucket() - 1].some(b => tok(b) === t);
@@ -53,8 +53,10 @@ async function resolveSites(db, until, log) {
   log.push(`sites: ${n}/${db.schools.length}`);
 }
 
-async function step(origin) {
+async function step(origin, chained = false) {
   const t0 = Date.now(), until = t0 + STEP_MS, log = [];
+  const lk = await getDoc('sb/scrape-lock').catch(() => null);
+  if (!chained && lk?.at && t0 - lk.at < 90000) return; // another run is active
   await putDoc('sb/scrape-lock', { at: t0 }, { keep: 1 });
   let db = await loadDb();
   if (!db.schools.length || Date.now() - (db.built || 0) > LIST_FRESH) db = await discover(db, log);
@@ -65,17 +67,18 @@ async function step(origin) {
   const due = db.schools.filter(isDue).sort((a, b) => (a.at || 0) - (b.at || 0));
   let done = 0, i = 0;
   const worker = async () => {
-    while (i < due.length && Date.now() < until - 12000) {
+    while (i < due.length && Date.now() < until - 8000) {
       const s = due[i++];
       try {
-        const r = await scrapeSchool(s.site);
+        const r = await scrapeSchool(s.site, Math.min(Date.now() + 25000, until));
         s.coaches = r.coaches.length || !s.coaches?.length ? r.coaches : s.coaches; // a failed re-check keeps old data
         Object.assign(s, { dir: r.dir, st: r.st, dx: r.dx, v: PARSER, at: Date.now() });
       } catch (e) { Object.assign(s, { st: 'error', at: Date.now() }); }
       done++;
     }
   };
-  await Promise.all(Array.from({ length: PAR }, worker));
+  // never run past the step budget: save whatever is done (a school still in flight is retried next step)
+  await Promise.race([Promise.all(Array.from({ length: PAR }, worker)), new Promise(r => setTimeout(r, Math.max(0, until - Date.now())))]);
   db.updatedAt = Date.now();
   await putDoc('sb/db', db, { keep: 2 });
   const left = db.schools.filter(s => s.site === undefined || isDue(s)).length;
@@ -94,14 +97,14 @@ export default async function handler(req, res) {
   const origin = process.env.SB_SELF_ORIGIN || 'https://getjstarpro.com';
   if (q.step) {
     if (!okTok(q.step)) return res.status(403).json({ error: 'bad step' });
-    waitUntil(step(origin).catch(e => console.error('sb step', e)));
+    waitUntil(step(origin, true).catch(e => console.error('sb step', e)));
     return res.status(202).json({ ok: true });
   }
   if (q.kick || q.cron || (req.method === 'POST' && pinMatches(req.body?.pin))) {
     const lock = await getDoc('sb/scrape-lock').catch(() => null);
     const force = req.method === 'POST' && req.body?.force;
     if (force) { const db = await loadDb(); db.built = 0; db.schools.forEach(s => { s.at = 0; }); await putDoc('sb/db', db, { keep: 2 }); }
-    if (lock?.at && Date.now() - lock.at < 180000) return res.status(200).json({ ok: true, running: true });
+    if (lock?.at && Date.now() - lock.at < 90000) return res.status(200).json({ ok: true, running: true });
     waitUntil(step(origin).catch(e => console.error('sb step', e)));
     return res.status(202).json({ ok: true, started: true });
   }
@@ -111,7 +114,8 @@ export default async function handler(req, res) {
     return res.status(200).json(pick.map(s => ({ name: s.name, div: s.div, state: s.state, team: s.team, site: s.site, st: s.st, n: s.coaches?.length || 0, dx: s.dx })));
   }
   // public progress (counts only)
-  const [db, lg] = await Promise.all([loadDb(), getDoc('sb/scrape-log').catch(() => null)]);
+  const [db, lg, lock] = await Promise.all([loadDb(), getDoc('sb/scrape-log').catch(() => null), getDoc('sb/scrape-lock').catch(() => null)]);
+  if (lg?.left > 0 && lock?.at && Date.now() - lock.at > 120000) waitUntil(step(origin).catch(e => console.error('sb step', e))); // chain stalled: restart it
   const by = {};
   for (const s of db.schools) {
     const d = by[s.div] ||= { schools: 0, sites: 0, checked: 0, withCoaches: 0, fb: 0, mbb: 0, wbb: 0, bb: 0 };
