@@ -8,7 +8,7 @@ import { LISTS, wikitext, parseList, wikiPages, websiteOf, scrapeSchool } from '
 import { pinMatches } from '../lib/pin.js';
 
 export const maxDuration = 300;
-const PARSER = 2; // bump when the parser improves: schools that found nothing get checked again
+const PARSER = 2, SITES = 2; // bump when the parser improves: schools that found nothing get checked again
 const STEP_MS = 45000, PAR = 8, FRESH = 14 * 864e5, LIST_FRESH = 30 * 864e5;
 const tok = b => crypto.createHmac('sha256', process.env.SESSION_SECRET || 'x').update('sbstep:' + b).digest('hex').slice(0, 32);
 const bucket = () => Math.floor(Date.now() / 3e5);
@@ -47,6 +47,8 @@ async function resolveSites(db, until, log) {
     }
   }
   db.schools.filter(s => s.site === undefined && !s.wiki && (!s.team || s.triedTeam)).forEach(s => { s.site = null; });
+  const cnt = {}; db.schools.forEach(s => { if (s.site) cnt[s.site] = (cnt[s.site] || 0) + 1; });
+  db.schools.forEach(s => { if (s.site && cnt[s.site] > 2) s.site = null; });
   const n = db.schools.filter(s => s.site).length;
   log.push(`sites: ${n}/${db.schools.length}`);
 }
@@ -56,6 +58,7 @@ async function step(origin) {
   await putDoc('sb/scrape-lock', { at: t0 }, { keep: 1 });
   let db = await loadDb();
   if (!db.schools.length || Date.now() - (db.built || 0) > LIST_FRESH) db = await discover(db, log);
+  if ((db.siteV || 1) < SITES) { db.schools.forEach(s => { delete s.site; delete s.triedTeam; }); db.siteV = SITES; log.push('re-resolving sites'); }
   if (db.schools.some(s => s.site === undefined)) await resolveSites(db, until - 5000, log);
   // scrape schools that are due
   const isDue = s => s.site && (!s.at || Date.now() - s.at > FRESH || (s.st !== 'ok' && (s.v || 1) < PARSER));
