@@ -4,11 +4,11 @@
 import crypto from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
 import { getDoc, putDoc } from '../lib/db.js';
-import { LISTS, wikitext, parseList, wikiPages, websiteOf, wikidataSites, scrapeSchool } from '../lib/sb/scrape.js';
+import { LISTS, wikitext, parseList, wikiPages, websiteOf, wikidataSites, searchTeam, scrapeSchool } from '../lib/sb/scrape.js';
 import { pinMatches } from '../lib/pin.js';
 
 export const maxDuration = 300;
-const PARSER = 3, SITES = 3; // bump when the parser improves: schools that found nothing get checked again
+const PARSER = 4, SITES = 4; // bump when the parser improves: schools that found nothing get checked again
 const STEP_MS = 40000, PAR = 10, FRESH = 14 * 864e5, LIST_FRESH = 30 * 864e5;
 const tok = b => crypto.createHmac('sha256', process.env.SESSION_SECRET || 'x').update('sbstep:' + b).digest('hex').slice(0, 32);
 const bucket = () => Math.floor(Date.now() / 3e5);
@@ -28,11 +28,17 @@ async function discover(db, log) {
   if (fresh.length < 500) { log.push('list too short, keeping old list'); return db; }
   // keep what we already know (site, coaches) for schools still on the lists
   db.schools = fresh.map(s => ({ ...(byId.get(s.id) || {}), ...s, site: byId.get(s.id)?.site ?? s.site, coaches: byId.get(s.id)?.coaches || [] }));
-  db.built = Date.now();
+  db.built = Date.now(); db.fresh = true;
   return db;
 }
 
 async function resolveSites(db, until, log) {
+  // 0) schools with only a nickname: find the athletics article by search
+  const srch = db.schools.filter(s => s.site === undefined && !s.team && s.nick && !s.searched);
+  for (let i = 0; i < srch.length && Date.now() < until - 15000; i += 10) {
+    await Promise.all(srch.slice(i, i + 10).map(async s => { s.team = await searchTeam(s.name, s.nick).catch(() => null); s.searched = true; }));
+  }
+  if (srch.some(s => !s.searched)) return;
   // 1) athletics team articles  2) for the rest, the school article
   for (const field of ['team', 'wiki']) {
     const todo = db.schools.filter(s => s.site === undefined && s[field] && !(field === 'wiki' && s.team && !s.triedTeam));
@@ -57,13 +63,21 @@ async function resolveSites(db, until, log) {
 }
 
 async function step(origin, chained = false) {
+  let more = true;
+  try { more = await runStep(origin, chained); }
+  catch (e) { console.error('sb step', e); more = false; } // on errors, stop; the progress endpoint restarts a stalled run
+  if (more) await fetch(`${origin}/api/sb-scrape?step=${tok(bucket())}`, { headers: { 'User-Agent': 'sb-step' } }).catch(e => console.error('sb next step', e.message));
+}
+
+async function runStep(origin, chained) {
   const t0 = Date.now(), until = t0 + STEP_MS, log = [];
   const lk = await getDoc('sb/scrape-lock').catch(() => null);
-  if (!chained && lk?.at && t0 - lk.at < 90000) return; // another run is active
+  if (!chained && lk?.at && t0 - lk.at < 90000) return false; // another run is active
   await putDoc('sb/scrape-lock', { at: t0 }, { keep: 1 });
   let db = await loadDb();
-  if (!db.schools.length || Date.now() - (db.built || 0) > LIST_FRESH) db = await discover(db, log);
-  if ((db.siteV || 1) < SITES) { db.schools.forEach(s => { delete s.site; delete s.triedTeam; }); db.siteV = SITES; log.push('re-resolving sites'); }
+
+  if ((db.siteV || 1) < SITES) { db.built = 0; db.siteV = SITES; log.push('rebuilding list and sites'); }
+  if (!db.schools.length || Date.now() - (db.built || 0) > LIST_FRESH) { db = await discover(db, log); if (db.fresh) { db.schools.forEach(s => { delete s.site; delete s.triedTeam; delete s.searched; }); delete db.fresh; } }
   if (db.schools.some(s => s.site === undefined)) await resolveSites(db, until - 5000, log);
   // scrape schools that are due
   const isDue = s => s.site && (!s.at || Date.now() - s.at > FRESH || (s.st !== 'ok' && (s.v || 1) < PARSER));
@@ -87,10 +101,9 @@ async function step(origin, chained = false) {
   const left = db.schools.filter(s => s.site === undefined || isDue(s)).length;
   log.push(`scraped ${done}, left ${left}`);
   await putDoc('sb/scrape-log', { at: Date.now(), log, left, coaches: db.schools.reduce((n, s) => n + (s.coaches?.length || 0), 0) }, { keep: 1 });
-  if (left > 0) {
-    // start the next step (it answers right away and works in the background)
-    await fetch(`${origin}/api/sb-scrape?step=${tok(bucket())}`, { headers: { 'User-Agent': 'sb-step' } }).catch(e => console.error('sb next step', e.message));
-  } else await putDoc('sb/scrape-lock', { at: 0 }, { keep: 1 });
+  if (left > 0) return true; // the next step answers right away and works in the background
+  await putDoc('sb/scrape-lock', { at: 0 }, { keep: 1 });
+  return false;
 }
 
 export default async function handler(req, res) {
