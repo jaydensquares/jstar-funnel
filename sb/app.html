@@ -43,6 +43,12 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px}
 .rep ul{margin:0;padding-left:18px}.rep li{margin:5px 0}.rep .mo{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:13px;margin:0 6px 6px 0;cursor:pointer;background:#fff}
 .rep .line{background:#fde4e6;border-radius:8px;padding:10px 12px;font-size:14px}
 .fitem{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}.fitem img{width:64px;height:40px;object-fit:cover;border-radius:5px;background:#000}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.pl{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}.pl.cur{border-color:var(--green2);box-shadow:0 0 0 2px var(--green2) inset}
+.pl h3{font:800 24px var(--disp);text-transform:uppercase;margin:0}.pl .pr{font:800 34px var(--disp)}.pl .pr small{font-size:15px;color:var(--mute);font-weight:600}
+.pl ul{list-style:none;padding:0;margin:0;font-size:13.5px;flex:1}.pl li{padding:4px 0;border-bottom:1px solid #eef1f6}.pl li.no{color:#aab2c3;text-decoration:line-through}
+.lock{font-size:11px;font-weight:700;background:#fde4e6;color:#b4232f;padding:1px 6px;border-radius:4px;margin-left:4px;vertical-align:1px}
+@media(max-width:900px){.plans{grid-template-columns:1fr}}
 .empty{padding:48px 20px;text-align:center;color:var(--mute)}
 .formcols{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
 @media(max-width:760px){.top .wrap{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:8px;gap:8px}.tabs{order:3;flex-basis:100%;overflow-x:auto}#tourBtn{margin-left:auto;height:32px}.t{min-width:660px}.ph h1{font-size:28px}}
@@ -59,12 +65,15 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px}
   <div class="formcols"><form class="card" id="pf" onsubmit="return false">
     <div class="sec">The athlete</div>
     <div class="grid3"><div class="field"><label>First name</label><input name="first"></div><div class="field"><label>Last name</label><input name="last"></div><div class="field"><label>Class of</label><select name="gradYear"></select></div></div>
-    <div class="grid3"><div class="field"><label>Sport</label><select name="sport"><option value="fb">Football</option><option value="mbb">Men's basketball</option><option value="wbb">Women's basketball</option></select></div><div class="field"><label>Position(s)</label><input name="position" placeholder="QB / ATH"></div><div class="field"><label>Photo URL <span class="muted">(optional)</span></label><input name="photo" placeholder="https://…"></div></div>
+    <div class="grid3"><div class="field"><label>Sport</label><select name="sport"><option value="fb">Football</option><option value="mbb">Men's basketball</option><option value="wbb">Women's basketball</option><option value="bsb">Baseball</option><option value="sb">Softball</option><option value="msoc">Men's soccer</option><option value="wsoc">Women's soccer</option></select></div><div class="field"><label>Position(s)</label><input name="position" placeholder="QB / ATH"></div><div class="field"><label>Photo URL <span class="muted">(optional)</span></label><input name="photo" placeholder="https://…"></div></div>
     <div class="grid3"><div class="field"><label>High school</label><input name="school"></div><div class="field"><label>City</label><input name="city"></div><div class="field"><label>State</label><input name="state" maxlength="2" placeholder="TX"></div></div>
     <div class="field"><label>Club / AAU / 7v7 team <span class="muted">(optional)</span></label><input name="club"></div>
     <div class="sec">Measurables</div>
     <div class="grid4"><div class="field"><label>Height</label><input name="height" placeholder="6'2&quot;"></div><div class="field"><label>Weight</label><input name="weight" placeholder="195"></div><div class="field fbOnly"><label>40-yard</label><input name="forty" placeholder="4.71"></div><div class="field"><label>Vertical</label><input name="vertical" placeholder="32&quot;"></div></div>
     <div class="grid4 bbOnly"><div class="field"><label>Wingspan</label><input name="wingspan"></div></div>
+    <div class="grid4 dmOnly"><div class="field"><label>Bats / throws</label><input name="bt" placeholder="R/R"></div><div class="field"><label>60-yard</label><input name="sixty" placeholder="6.9"></div><div class="field"><label>Exit velo (mph)</label><input name="exitVelo" placeholder="92"></div><div class="field"><label>Throwing velo (mph)</label><input name="throwVelo" placeholder="85 IF"></div></div>
+    <div class="grid4 dmOnly"><div class="field"><label>Pitching velo</label><input name="pitchVelo" placeholder="FB 88-90"></div><div class="field"><label>Pop time (C)</label><input name="popTime" placeholder="1.95"></div></div>
+    <div class="grid4 socOnly"><div class="field"><label>Dominant foot</label><input name="foot" placeholder="Right"></div></div>
     <div class="sec">Film</div>
     <div class="field"><label>Highlight film (YouTube or Hudl link)</label><input name="film" placeholder="https://www.youtube.com/watch?v=…"><div class="hint">Put your best 3 plays in the first 30 seconds. Coaches decide fast.</div></div>
     <div class="grid2"><div class="field"><label>Second film <span class="muted">(optional)</span></label><input name="film2"></div><div class="field"><label>Full game / third film <span class="muted">(optional)</span></label><input name="film3"></div></div>
@@ -103,10 +112,10 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px}
 <!-- COACHES -->
 <section id="coaches" hidden>
   <div class="ph"><div><h1>Coaches</h1><p id="dbInfo"></p></div></div>
-  <div class="banner" id="payBanner" hidden><span>You're on the free plan. Emails are hidden and sending is off. <b>Unlock every coach for $1,000/yr.</b></span><button class="btn lime sm" data-pay>Unlock now</button></div>
+  <div class="banner" id="payBanner" hidden><span>You're on the free plan. Emails are hidden and sending is off. <b>Plans start at $50/month.</b></span><button class="btn lime sm" data-pay>See plans</button></div>
   <div class="layout">
     <form class="card filters" id="ff" onsubmit="return false">
-      <div class="field"><label>Sport</label><select name="sport"><option value="fb">Football</option><option value="mbb">Men's basketball</option><option value="wbb">Women's basketball</option></select></div>
+      <div class="field"><label>Sport</label><select name="sport"><option value="fb">Football</option><option value="mbb">Men's basketball</option><option value="wbb">Women's basketball</option><option value="bsb">Baseball</option><option value="sb">Softball</option><option value="msoc">Men's soccer</option><option value="wsoc">Women's soccer</option></select></div>
       <div class="field"><label>Level</label><div class="checks"><label><input type="checkbox" name="div" value="D1">D1</label><label><input type="checkbox" name="div" value="D2">D2</label><label><input type="checkbox" name="div" value="D3">D3</label><label><input type="checkbox" name="div" value="NAIA">NAIA</label></div></div>
       <div class="field"><label>States</label><input name="state" placeholder="TX, OK, LA"><div class="hint">Leave empty for all states.</div></div>
       <div class="field fbOnly"><label>Position coach</label><select name="pos"><option value="">Any coach</option><option value="qb">Quarterbacks</option><option value="rb">Running backs</option><option value="wr">Wide receivers</option><option value="te">Tight ends</option><option value="ol">Offensive line</option><option value="dl">Defensive line</option><option value="lb">Linebackers</option><option value="db">Defensive backs</option><option value="st">Special teams</option><option value="oc">Offensive coordinators</option><option value="dc">Defensive coordinators</option><option value="rec">Recruiting staff</option></select>
@@ -133,8 +142,12 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px}
 <!-- ACCOUNT -->
 <section id="account" hidden>
   <div class="ph"><div><h1>Account</h1></div></div>
+  <div class="card" style="margin-bottom:18px"><div class="sec">Your plan</div><div id="plan"></div><div class="plans" id="plans"></div></div>
+  <div class="grid2" style="gap:18px;align-items:start;margin-bottom:18px">
+    <div class="card"><div class="sec">Your sports</div><p class="muted" style="margin-top:0;font-size:14px" id="sportsNote"></p><div class="checks" id="sportPick"></div><button class="btn sm" id="saveSports" style="margin-top:12px">Save sports</button></div>
+    <div class="card" id="sponsorCard"><div class="sec">Sponsored athlete</div><div id="sponsor"></div></div>
+  </div>
   <div class="grid2" style="gap:18px;align-items:start">
-    <div class="card"><div class="sec">Membership</div><div id="plan"></div></div>
     <div class="card"><div class="sec">Account</div><p id="acct" style="margin-top:0"></p><button class="btn ghost" id="out">Log out</button>
       <details style="margin-top:20px"><summary class="muted" style="cursor:pointer;font-size:13px">Delete my account</summary><div style="margin-top:10px"><input type="password" id="delpw" placeholder="Password to confirm" style="margin-bottom:8px"><button class="btn danger sm" id="del">Delete account and profile</button></div></details></div>
   </div>
@@ -171,7 +184,7 @@ async function boot() {
   $('#who').textContent = ME.email;
   fillProfile();
   $('#ff').sport.value = ME.athlete.sport || 'fb';
-  sportUi();
+  sportUi(); syncSports();
   $('#payBanner').hidden = ME.paid;
   if (new URLSearchParams(location.search).get('paid')) { toast('Membership active. Welcome in.'); history.replaceState(null, '', '/app' + location.hash); }
   if (!location.hash) location.hash = ME.athlete.first && ME.athlete.position ? '#coaches' : '#profile';
@@ -196,7 +209,7 @@ function checklist() {
   const items = [['Name, class & position', v('first') && v('gradYear') && v('position')], ['Highlight film', v('film')], ['Height & weight', v('height') && v('weight')], ['GPA', v('gpa')], ['Stats or honors', v('stats')], ['High school coach reference', v('coachName')]];
   $('#check').innerHTML = items.map(([t, ok]) => `<div style="padding:5px 0;color:${ok ? 'var(--ok)' : 'var(--mute)'}">${ok ? '✓' : '○'} ${t}</div>`).join('');
 }
-function sportUi() { const s = $('#pf').sport.value; $$('#profile .fbOnly').forEach(e => e.hidden = s !== 'fb'); $$('#profile .bbOnly').forEach(e => e.hidden = s === 'fb'); $$('#coaches .fbOnly').forEach(e => e.hidden = $('#ff').sport.value !== 'fb'); }
+function sportUi() { const s = $('#pf').sport.value; $$('#profile .fbOnly').forEach(e => e.hidden = s !== 'fb'); $$('#profile .bbOnly').forEach(e => e.hidden = !['mbb', 'wbb'].includes(s)); $$('#profile .dmOnly').forEach(e => e.hidden = !['bsb', 'sb'].includes(s)); $$('#profile .socOnly').forEach(e => e.hidden = !['msoc', 'wsoc'].includes(s)); $$('#coaches .fbOnly').forEach(e => e.hidden = $('#ff').sport.value !== 'fb'); }
 $('#pf').addEventListener('input', checklist); $('#pf').sport.onchange = sportUi;
 $('#saveP').onclick = async () => {
   const f = $('#pf'), athlete = {};
@@ -251,9 +264,10 @@ function localStorageSafe(k, v) { try { if (v === undefined) return localStorage
 $('#dClose').onclick = () => $('#drawer').hidden = true;
 ['#subj', '#body'].forEach(s => $(s).addEventListener('input', () => { preview(); localStorageSafe('sbDraft', JSON.stringify({ s: $('#subj').value, b: $('#body').value })); }));
 $('#aiw').onclick = async () => {
+  if (!ME.plan.ai) { toast('AI-written emails are on Pro and Max'); $('#drawer').hidden = true; return pay(); }
   const b = $('#aiw'); b.disabled = true; b.textContent = 'Writing…';
   try { const j = await api('draft'); $('#subj').value = j.subject; $('#body').value = j.body; preview(); localStorageSafe('sbDraft', JSON.stringify({ s: j.subject, b: j.body })); }
-  catch (e) { toast(e.message); } finally { b.disabled = false; b.textContent = '✦ Write it for me'; }
+  catch (e) { toast(e.message); } finally { b.disabled = false; syncSports(); }
 };
 $('#send').onclick = async () => {
   const b = $('#send'); b.disabled = true; b.textContent = 'Sending…'; $('#sendErr').textContent = '';
@@ -321,7 +335,7 @@ let FILMS = [];
 async function loadFilm() {
   try {
     const j = await api('filmList'); FILMS = j.items;
-    $('#filmLeft').textContent = ME.paid ? `${Math.max(0, j.left)} breakdowns left this month` : (j.left > 0 ? '1 free breakdown' : 'Free breakdown used');
+    $('#filmLeft').textContent = ME.paid ? `${Math.max(0, j.left)} of ${ME.plan.film} breakdown${ME.plan.film > 1 ? 's' : ''} left this month` : (j.left > 0 ? '1 free breakdown' : 'Free breakdown used');
     $('#flist').innerHTML = FILMS.length ? FILMS.map(f => `<div class="fitem" data-id="${f.id}">${f.thumb ? `<img src="${f.thumb}" alt="">` : ''}<div><b style="font-size:14px">${esc(f.report.title || f.name)}</b><div class="sub muted" style="font-size:12.5px">${new Date(f.at).toLocaleDateString()} · ${fmt(f.duration)}</div></div></div>`).join('') : '<p class="muted" style="font-size:14px">Your breakdowns show up here.</p>';
   } catch (e) { toast(e.message); }
 }
@@ -330,16 +344,17 @@ $('#flist').addEventListener('click', e => { const f = FILMS.find(x => x.id === 
 /* ── Tracker ── */
 const STAT = { sent: 'Sent', opened: 'Opened', viewed: 'Viewed profile', film: 'Watched film', replied: 'Replied', interested: 'Interested', visit: 'Visit / camp', offer: 'Offer', committed: 'Committed', no: 'Not a fit' };
 async function loadOut() {
-  const { items } = await api('outreach');
+  const { items, tracking } = await api('outreach');
+  const LK = '<span class="lock" title="Pro and Max">PRO</span>';
   const n = k => items.filter(k).length;
-  $('#ostats').innerHTML = [['Emailed', items.length], ['Opened', n(i => i.opens > 0)], ['Viewed profile', n(i => i.views > 0)], ['Watched film', n(i => i.films > 0)], ['Replied or better', n(i => ['replied', 'interested', 'visit', 'offer', 'committed'].includes(i.status))], ['Offers', n(i => ['offer', 'committed'].includes(i.status))]].map(([l, v]) => `<div class="stat"><b class="num">${v}</b><span>${l}</span></div>`).join('');
+  $('#ostats').innerHTML = [['Emailed', items.length], ['Opened', n(i => i.opens > 0)], ['Viewed profile', tracking ? n(i => i.views > 0) : LK], ['Watched film', tracking ? n(i => i.films > 0) : LK], ['Replied or better', n(i => ['replied', 'interested', 'visit', 'offer', 'committed'].includes(i.status))], ['Offers', n(i => ['offer', 'committed'].includes(i.status))]].map(([l, v]) => `<div class="stat"><b class="num">${v}</b><span>${l}</span></div>`).join('');
   $('#orows').innerHTML = items.length ? items.map(i => `<tr>
     <td><b>${esc(i.school)}</b><div class="sub"><span class="tag ${i.div}">${i.div}</span> ${esc(i.state || '')}</div></td>
     <td>${esc(i.coach)}<div class="sub">${esc(i.title)} · ${esc(i.email)}</div></td>
     <td class="s">${new Date(i.sentAt).toLocaleDateString()}</td>
     <td class="num">${i.opens || 0}${i.lastOpen ? `<div class="sub">${new Date(i.lastOpen).toLocaleDateString()}</div>` : ''}</td>
-    <td class="num">${i.views || 0}</td>
-    <td class="num">${i.films ? `<b style="color:var(--lime)">${i.films}</b>` : 0}</td>
+    <td class="num">${tracking ? i.views || 0 : LK}</td>
+    <td class="num">${!tracking ? LK : i.films ? `<b style="color:var(--lime)">${i.films}</b>` : 0}</td>
     <td><select class="st" data-id="${i.id}">${Object.entries(STAT).map(([k, v]) => `<option value="${k}" ${k === i.status ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
     <td><input class="st" data-n="${i.id}" value="${esc(i.notes || '')}" placeholder="Add note" style="width:180px"></td></tr>`).join('')
     : '<tr><td colspan="8" class="empty">No emails yet. Go to Coaches, pick schools and send your first batch.</td></tr>';
@@ -350,14 +365,53 @@ $('#orows').addEventListener('change', async e => {
 });
 
 /* ── Account ── */
-async function pay() { try { const j = await api('checkout'); location.href = j.url; } catch (e) { toast(e.message); } }
+function pay() { location.hash = '#account'; setTimeout(() => $('#plans')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150); }
+async function choose(tier) {
+  try { const j = await api('checkout', { tier }); if (j.url) location.href = j.url; else { ME = j.me; toast(`Switched to ${ME.plan.name}`); renderAccount(); } } catch (e) { toast(e.message); }
+}
 document.addEventListener('click', e => { if (e.target.closest('[data-pay]')) pay(); });
+const SPN = { fb: 'Football', mbb: "Men's basketball", wbb: "Women's basketball", bsb: 'Baseball', sb: 'Softball', msoc: "Men's soccer", wsoc: "Women's soccer" };
+const FEAT = t => [
+  [`${t.sports} sport${t.sports > 1 ? 's' : ''}`, true], [`${t.daily} coach emails a day`, true], ['Every coach email, D1 to NAIA', true], ['Email open tracking', true],
+  ['AI writes your coach emails', t.ai], ['See who viewed your profile and played your film', t.tracking], [`${t.film} AI film breakdown${t.film > 1 ? 's' : ''} a month`, true]];
 function renderAccount() {
   $('#acct').innerHTML = `${esc(ME.name)}<br><span class="muted">${esc(ME.email)} · ${ME.role === 'parent' ? 'Parent account' : 'Athlete account'}</span>`;
+  const T = ME.tiers, cur = ME.tier;
   $('#plan').innerHTML = ME.paid
-    ? `<p style="margin-top:0"><b>Scoutbound membership: active</b><br><span class="muted">${ME.comp ? 'Complimentary' : 'Renews or ends ' + new Date(ME.paidUntil).toLocaleDateString()}</span></p>${ME.hasBilling ? '<button class="btn ghost" id="portal">Manage billing</button>' : ''}`
-    : `<p style="margin-top:0"><b>Free plan</b><br><span class="muted">Profile and coach browsing. Emails hidden, sending off.</span></p><p style="font:800 40px var(--disp);margin:8px 0">$1,000<span class="muted" style="font-size:18px"> / year</span></p><button class="btn" data-pay>Start membership</button>`;
-  const p = $('#portal'); if (p) p.onclick = async () => { try { location.href = (await api('portal')).url; } catch (e) { toast(e.message); } };
+    ? `<p style="margin:0"><b>${esc(ME.plan.name)}</b> · <span class="muted">${ME.comp ? 'Complimentary' : ME.cancelAt ? 'Ends ' + new Date(ME.cancelAt).toLocaleDateString() : 'Renews monthly'}</span>${ME.hasBilling && !ME.comp ? ' · <a href="#" id="portal">Billing &amp; cancel</a>' : ''}</p>`
+    : `<p style="margin:0"><b>Free</b> · <span class="muted">Build your profile, browse coaches (emails hidden), 1 film breakdown.</span></p>`;
+  $('#plans').innerHTML = ['starter', 'pro', 'max'].map(k => { const t = T[k];
+    const btn = cur === k ? '<button class="btn ghost" disabled>Current plan</button>' : ME.comp ? '' : `<button class="btn${k === 'pro' ? '' : ' ghost'}" data-tier="${k}">${ME.paid ? (t.price > ME.plan.price ? 'Upgrade' : 'Switch') : 'Choose ' + t.name}</button>`;
+    return `<div class="pl ${cur === k ? 'cur' : ''}"><h3>${t.name}</h3><div class="pr">$${t.price}<small> / month</small></div><div class="muted" style="font-size:13px;min-height:18px">${t.setup ? `+ $${t.setup} one-time setup` : 'No setup fee'}</div><ul>${FEAT(t).map(([l, ok]) => `<li class="${ok ? '' : 'no'}">${ok ? '✓' : '✕'} ${l}</li>`).join('')}</ul>${btn}</div>`; }).join('');
+  $$('#plans [data-tier]').forEach(b => b.onclick = () => choose(b.dataset.tier));
+  const p = $('#portal'); if (p) p.onclick = async e => { e.preventDefault(); try { location.href = (await api('portal')).url; } catch (x) { toast(x.message); } };
+  // sports
+  const max = ME.plan.sports, chosen = ME.chosenSports.length ? ME.chosenSports : [ME.athlete.sport || 'fb'];
+  $('#sportsNote').textContent = `${ME.plan.name} covers ${max} sport${max > 1 ? 's' : ''}. The first one you pick is your main sport.${max < 3 ? ' Upgrade for more.' : ''}`;
+  $('#sportPick').innerHTML = Object.entries(SPN).map(([k, v]) => `<label><input type="checkbox" value="${k}" ${chosen.includes(k) ? 'checked' : ''}>${v}</label>`).join('');
+  $('#sportPick').onchange = e => { const on = $$('#sportPick input:checked'); if (on.length > max) { e.target.checked = false; toast(`${ME.plan.name} covers ${max} sport${max > 1 ? 's' : ''}`); } };
+  // sponsored
+  const sp = ME.sponsor, sT = T.sponsored;
+  $('#sponsor').innerHTML = cur === 'sponsored' ? `<p style="margin:0"><b>You're a sponsored athlete.</b> Keep posting about Scoutbound at least twice a month and keep your profile link in your bio.</p>`
+    : sp?.status === 'approved' ? `<p style="margin-top:0"><b>You're approved.</b> Full Max access for $${sT.price}/month + $${sT.setup} setup.</p><button class="btn" data-tier="sponsored">Start sponsored plan</button>`
+    : sp?.status === 'pending' ? `<p style="margin:0"><b>Application received.</b> We'll email you once it's reviewed.</p>`
+    : `<p style="margin-top:0;font-size:14px">Every Max feature for the Starter price ($${sT.price}/month + $${sT.setup} setup). In return you promote Scoutbound: <b>at least 2 posts a month</b> that mention and tag Scoutbound, and your Scoutbound profile link in your bio. ${sp?.status === 'declined' ? '<br><span class="muted">Your last application wasn’t approved. You can apply again.</span>' : ''}</p>
+      <form id="spf" onsubmit="return false"><div class="grid2"><div class="field"><label>Instagram</label><input name="instagram" placeholder="@handle"></div><div class="field"><label>TikTok</label><input name="tiktok" placeholder="@handle"></div><div class="field"><label>X / Twitter</label><input name="x" placeholder="@handle"></div><div class="field"><label>Total followers</label><input name="followers" placeholder="2,500"></div></div>
+      <div class="field"><label>Why you?</label><textarea name="why" style="min-height:70px" placeholder="Your sport, your following, how you'd post about Scoutbound"></textarea></div>
+      <div class="field"><label>Parent / guardian name <span class="muted">(if under 18)</span></label><input name="guardian"></div>
+      <label style="display:flex;gap:8px;font-weight:400;font-size:13px;margin-bottom:8px"><input type="checkbox" name="agree" style="width:auto;margin-top:3px"><span>I agree to post about Scoutbound at least twice a month and keep my profile link in my bio. If I stop, my plan moves to Starter features. If I'm under 18, my parent or guardian agrees too.</span></label>
+      <label style="display:flex;gap:8px;font-weight:400;font-size:13px;margin-bottom:10px"><input type="checkbox" name="nil" style="width:auto;margin-top:3px"><span>I checked that a promotion deal like this is allowed under my state high school association's NIL rules (or my college's rules).</span></label>
+      <button class="btn" id="spGo">Apply</button></form>`;
+  $$('#sponsor [data-tier]').forEach(b => b.onclick = () => choose(b.dataset.tier));
+  const spf = $('#spf'); if (spf) $('#spGo').onclick = async () => { const d = Object.fromEntries(new FormData(spf)); try { const j = await api('sponsorApply', { ...d, agree: !!d.agree, nil: !!d.nil }); ME = j.me; renderAccount(); toast('Application sent'); } catch (e) { toast(e.message); } };
+}
+$('#saveSports').onclick = async () => { try { const j = await api('setSports', { sports: $$('#sportPick input:checked').map(x => x.value) }); ME = j.me; toast('Sports saved'); syncSports(); renderAccount(); } catch (e) { toast(e.message); } };
+function syncSports() {
+  const mine = ME.sports.length ? ME.sports : [ME.athlete.sport || 'fb'];
+  $$('#ff [name=sport] option').forEach(o => { o.disabled = !mine.includes(o.value); o.textContent = SPN[o.value] + (mine.includes(o.value) ? '' : ' 🔒'); });
+  if (!mine.includes($('#ff').sport.value)) $('#ff').sport.value = mine[0];
+  // plan locks
+  $('#aiw').innerHTML = ME.plan.ai ? '✦ Write it for me' : '✦ Write it for me <span class="lock">PRO</span>';
 }
 $('#out').onclick = async () => { await api('logout'); location.href = '/'; };
 $('#del').onclick = async () => { if (!confirmDelete()) return; try { await api('deleteAccount', { password: $('#delpw').value }); location.href = '/'; } catch (e) { toast(e.message); } };

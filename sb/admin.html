@@ -17,8 +17,8 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px 10p
     <div class="card"><b>Scraper progress</b><pre id="prog" style="margin-top:8px"></pre></div>
   </div>
   <div class="card" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><b>Your account</b><div class="muted" style="font-size:14px">Full access, no payment.</div></div><button class="btn" id="mine">Open my Scoutbound</button></div>
-  <div class="card" style="margin-bottom:16px"><b>Give someone free access</b><div style="display:flex;gap:8px;margin-top:10px"><input id="compE" placeholder="their account email"><button class="btn sm" id="comp">Comp</button><button class="btn ghost sm" id="uncomp">Remove</button></div></div>
-  <div class="card"><b>Accounts</b><table style="margin-top:8px"><thead><tr><th>Name</th><th>Email</th><th>Athlete</th><th>Sport</th><th>Plan</th><th>Joined</th></tr></thead><tbody id="users"></tbody></table></div>
+  <div class="card" style="margin-bottom:16px"><b>Give someone free access</b><div style="display:flex;gap:8px;margin-top:10px"><input id="compE" placeholder="their account email"><select id="compT" style="width:auto"><option value="max">Max</option><option value="pro">Pro</option><option value="starter">Starter</option></select><button class="btn sm" id="comp">Comp</button><button class="btn ghost sm" id="uncomp">Remove</button></div></div>
+  <div class="card"><b>Accounts</b><table style="margin-top:8px"><thead><tr><th>Name</th><th>Email</th><th>Athlete</th><th>Sport</th><th>Plan</th><th>Sponsored</th><th>Joined</th></tr></thead><tbody id="users"></tbody></table></div>
 </div></div>
 <script>
 let PIN = '';
@@ -26,7 +26,7 @@ const adm = (a, b = {}) => api(a, { pin: PIN, ...b });
 async function load() {
   const j = await adm('admin');
   $('#db').innerHTML = `<div style="font:800 40px var(--disp)">${j.coaches.toLocaleString()}</div><span class="muted">coaches at ${j.schools} schools${j.updatedAt ? ' · updated ' + new Date(j.updatedAt).toLocaleString() : ''}</span><pre style="margin-top:10px">${esc(Object.entries(j.bySport).sort().map(([k, v]) => k.padEnd(10) + v).join('\n'))}</pre>`;
-  $('#users').innerHTML = j.users.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.athlete)}</td><td>${esc(SPORT[u.sport] || '')}</td><td>${u.comp ? 'Comp' : u.paid ? '<b>Paid</b>' : 'Free'}</td><td>${new Date(u.createdAt).toLocaleDateString()}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No accounts yet</td></tr>';
+  $('#users').innerHTML = j.users.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.athlete)}</td><td>${esc(SPORT[u.sport] || '')}</td><td>${u.comp ? 'Comp · ' : ''}<b>${esc(u.tier)}</b></td><td>${u.sponsor ? `${esc(u.sponsor.status)}${u.sponsor.status === 'pending' ? ` <button class="btn sm" data-sp="approved" data-e="${esc(u.email)}">Approve</button> <button class="btn ghost sm" data-sp="declined" data-e="${esc(u.email)}">Decline</button>` : ''}<div class="muted" style="font-size:12px">${esc([u.sponsor.instagram && 'IG ' + u.sponsor.instagram, u.sponsor.tiktok && 'TT ' + u.sponsor.tiktok, u.sponsor.x && 'X ' + u.sponsor.x, u.sponsor.followers && u.sponsor.followers + ' followers'].filter(Boolean).join(' · '))}</div>${u.sponsor.why ? `<div class="muted" style="font-size:12px;max-width:280px">${esc(u.sponsor.why)}</div>` : ''}` : ''}</td><td>${new Date(u.createdAt).toLocaleDateString()}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">No accounts yet</td></tr>';
   prog();
 }
 async function prog() { const j = await (await fetch('/api/sb-scrape')).json(); $('#prog').textContent = JSON.stringify({ status: j.status, divisions: j.divisions, last: j.last }, null, 1); }
@@ -34,7 +34,8 @@ $('#pinF').onsubmit = async e => { e.preventDefault(); PIN = $('#pin').value; tr
 const kick = async force => { const r = await fetch('/api/sb-scrape', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: PIN, force }) }); const j = await r.json(); toast(j.running ? 'Already running' : 'Started'); };
 $('#run').onclick = () => kick(false); $('#force').onclick = () => kick(true);
 $('#csv').onclick = async () => { const j = await adm('adminExport'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([j.csv], { type: 'text/csv' })); a.download = 'scoutbound-coaches.csv'; a.click(); };
+$('#users').addEventListener('click', async e => { const b = e.target.closest('[data-sp]'); if (!b) return; try { await adm('adminSponsor', { email: b.dataset.e, status: b.dataset.sp }); toast(b.dataset.sp === 'approved' ? 'Approved, they got an email' : 'Declined'); load(); } catch (x) { toast(x.message); } });
 $('#mine').onclick = async () => { try { location.href = (await adm('adminOwner')).url; } catch (e) { toast(e.message); } };
-$('#comp').onclick = async () => { try { await adm('adminComp', { email: $('#compE').value, on: true }); toast('Done'); load(); } catch (e) { toast(e.message); } };
+$('#comp').onclick = async () => { try { await adm('adminComp', { email: $('#compE').value, on: true, tier: $('#compT').value }); toast('Done'); load(); } catch (e) { toast(e.message); } };
 $('#uncomp').onclick = async () => { try { await adm('adminComp', { email: $('#compE').value, on: false }); toast('Removed'); load(); } catch (e) { toast(e.message); } };
 </script></body></html>

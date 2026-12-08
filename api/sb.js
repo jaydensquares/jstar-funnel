@@ -4,7 +4,7 @@ import { getDoc, putDoc, newId, listDocs } from '../lib/db.js';
 import { sha, sendPlainEmail } from '../lib/auth.js';
 import { stripe } from '../lib/stripe.js';
 import { pinMatches } from '../lib/pin.js';
-import { me, cookie, clear, getUser, saveUser, byEmail, bySlug, createUser, checkPassword, hashPassword, isPaid, publicMe, claimSlug, coachRows, bust, mask, search, hmac, today, sentToday, DAILY_SEND } from '../lib/sb/core.js';
+import { me, cookie, clear, getUser, saveUser, byEmail, bySlug, createUser, checkPassword, hashPassword, isPaid, publicMe, claimSlug, coachRows, bust, mask, search, hmac, today, sentToday, TIERS, PRICE_KEYS, ATH_SPORTS, tierOf, plan, sportsOf } from '../lib/sb/core.js';
 
 export const maxDuration = 60;
 const str = (v, n = 200) => String(v ?? '').trim().slice(0, n);
@@ -20,6 +20,7 @@ const ATH = {
   first: 40, last: 40, sport: 10, position: 60, gradYear: 4, height: 10, weight: 10, school: 80, city: 60, state: 2, gpa: 5, sat: 5, act: 3,
   club: 80, coachName: 80, coachEmail: 120, stats: 1500, bio: 1500, film: 300, film2: 300, film3: 300, twitter: 60, instagram: 60, hudl: 300, maxpreps: 300,
   contactEmail: 120, contactPhone: 30, showPhone: 1, majors: 120, forty: 6, vertical: 6, wingspan: 10, photo: 300,
+  bt: 10, sixty: 6, exitVelo: 6, throwVelo: 6, pitchVelo: 12, popTime: 6, foot: 10,
 };
 function cleanAthlete(a = {}) {
   const o = {};
@@ -27,7 +28,7 @@ function cleanAthlete(a = {}) {
   for (const k of ['film', 'film2', 'film3', 'hudl', 'maxpreps', 'photo']) if (o[k] && !/^https:\/\/[^\s]+$/i.test(o[k])) delete o[k];
   if (o.contactEmail && !EMAIL.test(o.contactEmail)) delete o.contactEmail;
   if (o.coachEmail && !EMAIL.test(o.coachEmail)) delete o.coachEmail;
-  if (o.sport && !['fb', 'mbb', 'wbb'].includes(o.sport)) delete o.sport;
+  if (o.sport && !ATH_SPORTS.includes(o.sport)) delete o.sport;
   return o;
 }
 function publicProfile(u) {
@@ -45,8 +46,7 @@ async function ai(system, user, max = 900) {
   if (!r.ok) { console.error('sb ai', r.status, (await r.text()).slice(0, 200)); throw new Error('AI is busy. Try again.'); }
   return ((await r.json()).content || []).filter(c => c.type === 'text').map(c => c.text).join('').trim();
 }
-const FILM_MONTH = 15;
-const filmLeft = u => isPaid(u) ? FILM_MONTH - (u.film?.month === new Date().toISOString().slice(0, 7) ? u.film.n : 0) : 1 - (u.film?.ever || 0);
+const filmLeft = u => { const p = plan(u); return p.filmLifetime ? p.film - (u.film?.ever || 0) : p.film - (u.film?.month === new Date().toISOString().slice(0, 7) ? u.film.n : 0); };
 const FILM_PROMPT = `You are an experienced college scout and position coach reviewing a high school recruit's film. You get still frames pulled evenly from a short clip, plus the athlete's sport and position.
 Rules:
 - Only describe what the frames actually show: body position, stance, footwork, hand placement, spacing, effort, size relative to others, the play result if visible. Frames are snapshots, so don't claim to see speed or timing you can't see; say so where it matters.
@@ -58,12 +58,12 @@ Rules:
 - confidence: one short sentence on how much the frames allowed you to judge (blurry, far away, wrong angle, etc).
 - Never invent stats, speed numbers, offers or rankings. Never guess which college level they'll play at.
 Return JSON only: {"title": "...", "summary": "...", "strengths": ["..."], "improve": ["..."], "drills": ["..."], "moments": [{"t": 3.2, "note": "..."}], "coachLine": "...", "confidence": "..."}`;
-const SPORT_NAME = { fb: 'football', mbb: "men's basketball", wbb: "women's basketball" };
+const SPORT_NAME = { fb: 'football', mbb: "men's basketball", wbb: "women's basketball", bsb: 'baseball', sb: 'softball', msoc: "men's soccer", wsoc: "women's soccer" };
 function facts(u) {
   const a = u.athlete || {};
   return [
     `Athlete: ${a.first || ''} ${a.last || ''}`, a.sport && `Sport: ${SPORT_NAME[a.sport]}`, a.position && `Position: ${a.position}`, a.gradYear && `Class of ${a.gradYear}`,
-    a.height && `Height: ${a.height}`, a.weight && `Weight: ${a.weight}`, a.forty && `40-yard dash: ${a.forty}`, a.vertical && `Vertical: ${a.vertical}`, a.wingspan && `Wingspan: ${a.wingspan}`,
+    a.height && `Height: ${a.height}`, a.weight && `Weight: ${a.weight}`, a.forty && `40-yard dash: ${a.forty}`, a.bt && `Bats/throws: ${a.bt}`, a.sixty && `60-yard dash: ${a.sixty}`, a.exitVelo && `Exit velo: ${a.exitVelo} mph`, a.throwVelo && `Throwing velo: ${a.throwVelo} mph`, a.pitchVelo && `Pitching velo: ${a.pitchVelo}`, a.popTime && `Pop time: ${a.popTime}`, a.foot && `Dominant foot: ${a.foot}`, a.vertical && `Vertical: ${a.vertical}`, a.wingspan && `Wingspan: ${a.wingspan}`,
     a.school && `High school: ${a.school}${a.city ? `, ${a.city}` : ''}${a.state ? `, ${a.state}` : ''}`, a.club && `Club/AAU/7v7: ${a.club}`,
     a.gpa && `GPA: ${a.gpa}`, a.sat && `SAT: ${a.sat}`, a.act && `ACT: ${a.act}`, a.majors && `Interested in studying: ${a.majors}`,
     a.stats && `Stats/honors: ${a.stats}`, a.bio && `About: ${a.bio}`, a.coachName && `High school coach: ${a.coachName}${a.coachEmail ? ` (${a.coachEmail})` : ''}`,
@@ -160,7 +160,7 @@ export default async function handler(req, res) {
       if (await byEmail(email)) return res.status(409).json({ error: 'That email already has an account. Log in instead.' });
       const u = await createUser({ email, password: pw, name, role: b.role });
       if (u.role === 'athlete') { const [first, ...rest] = name.split(' '); u.athlete = { first, last: rest.join(' ') }; }
-      u.athlete.sport = ['fb', 'mbb', 'wbb'].includes(b.sport) ? b.sport : undefined;
+      u.athlete.sport = ATH_SPORTS.includes(b.sport) ? b.sport : undefined;
       await saveUser(u);
       res.setHeader('Set-Cookie', cookie(u.id));
       sendPlainEmail(email, 'Welcome to Scoutbound', `Welcome to Scoutbound, ${name.split(' ')[0]}.\n\n1. Fill out the recruiting profile: ${o}/app#profile\n2. Find coaches by division, state and position: ${o}/app#coaches\n3. Email them in one click and see who opens and watches your film.\n\nScoutbound`, null, null, 'Scoutbound').catch(() => {});
@@ -199,11 +199,19 @@ export default async function handler(req, res) {
       if (b.a === 'adminOwner') { await ownerAccount(); res.setHeader('Set-Cookie', cookie((await ownerAccount()).id)); return res.status(200).json({ url: '/app' }); }
       if (b.a === 'adminComp') {
         const u = await byEmail(str(b.email, 120)); if (!u) return res.status(404).json({ error: 'No account with that email.' });
-        await saveUser({ ...u, comp: !!b.on }); return res.status(200).json({ ok: true });
+        await saveUser({ ...u, comp: !!b.on, compTier: TIERS[b.tier] ? b.tier : 'max' }); return res.status(200).json({ ok: true });
+      }
+      if (b.a === 'adminSponsor') {
+        const u = await byEmail(str(b.email, 120)); if (!u?.sponsor) return res.status(404).json({ error: 'No application from that email.' });
+        const status = b.status === 'approved' ? 'approved' : 'declined';
+        await saveUser({ ...u, sponsor: { ...u.sponsor, status, decidedAt: Date.now() } });
+        const o2 = origin(req);
+        if (status === 'approved') sendPlainEmail(u.email, "You're a Scoutbound sponsored athlete", `Good news: you're approved as a Scoutbound sponsored athlete.\n\nYou get every Max feature (3 sports, 50 coach emails a day, AI emails, film breakdowns and full tracking) for $50 a month plus the $200 setup.\n\nStart here: ${o2}/app#account\n\nThe deal: post about Scoutbound on your socials at least twice a month, tag us, and keep your Scoutbound profile link in your bio.\n\nScoutbound`, null, null, 'Scoutbound').catch(() => {});
+        return res.status(200).json({ ok: true });
       }
       const users = (await listDocs('sb/users').catch(() => [])).filter(x => !x.deleted);
       const bySport = {}; for (const r of c.rows) bySport[`${r.div} ${r.sport}`] = (bySport[`${r.div} ${r.sport}`] || 0) + 1;
-      return res.status(200).json({ coaches: c.rows.length, schools: c.schools, updatedAt: c.updatedAt, bySport, users: users.map(u => ({ email: u.email, name: u.name, role: u.role, paid: isPaid(u), comp: !!u.comp, createdAt: u.createdAt, athlete: [u.athlete?.first, u.athlete?.last].filter(Boolean).join(' '), sport: u.athlete?.sport })).sort((x, y) => y.createdAt - x.createdAt) });
+      return res.status(200).json({ coaches: c.rows.length, schools: c.schools, updatedAt: c.updatedAt, bySport, users: users.map(u => ({ email: u.email, name: u.name, role: u.role, paid: isPaid(u), tier: tierOf(u), comp: !!u.comp, createdAt: u.createdAt, athlete: [u.athlete?.first, u.athlete?.last].filter(Boolean).join(' '), sport: u.athlete?.sport, sponsor: u.sponsor || null })).sort((x, y) => y.createdAt - x.createdAt) });
     }
 
     /* ── Signed in ── */
@@ -222,6 +230,12 @@ export default async function handler(req, res) {
       return res.status(200).json({ me: publicMe(u) });
     }
     if (b.a === 'search') {
+      const mine = sportsOf(u), f = { ...(b.f || {}) };
+      if (!f.sport || !mine.includes(f.sport)) {
+        if (mine.length && f.sport) return res.status(403).json({ error: `Your ${plan(u).name} plan covers ${mine.length} sport${mine.length > 1 ? 's' : ''}. Change your sports or upgrade on the Account page.`, locked: true });
+        f.sport = mine[0] || f.sport || 'fb';
+      }
+      b.f = f;
       const c = await coachRows();
       const all = search(c.rows, b.f || {});
       const sent = new Set((await getOut(u.id)).items.map(i => i.coachId));
@@ -231,6 +245,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ rows, total: all.length, page, per, paid });
     }
     if (b.a === 'draft') {
+      if (!plan(u).ai) return res.status(402).json({ error: 'AI email writing is on Pro and Max. Write your own email, or upgrade on the Account page.' });
       const a = u.athlete || {};
       if (!a.first || !a.sport || !a.position || !a.gradYear) return res.status(400).json({ error: 'Fill in name, sport, position and class year on your profile first.' });
       const text = await ai(`You write short first-contact emails from a high school recruit (or their parent) to a college coach. Rules:
@@ -248,18 +263,20 @@ Return JSON only: {"subject": "...", "body": "..."}. Subject format like: "2027 
       return res.status(200).json({ subject: str(j.subject, 150), body: str(j.body, 4000) });
     }
     if (b.a === 'send') {
-      if (!isPaid(u)) return res.status(402).json({ error: 'Start your membership to email coaches.' });
+      if (!isPaid(u)) return res.status(402).json({ error: 'Pick a plan to email coaches.' });
+      const DAILY = plan(u).daily;
       const a = u.athlete || {};
       if (!u.slug || !a.first) return res.status(400).json({ error: 'Save your profile first so coaches have something to look at.' });
       const subject = str(b.subject, 150), body = str(b.body, 5000);
       if (!subject || body.length < 40) return res.status(400).json({ error: 'Write a subject and a message first.' });
       const ids = [...new Set([].concat(b.ids || []).map(x => str(x, 20)))].slice(0, 100);
-      const left = DAILY_SEND - sentToday(u);
-      if (left <= 0) return res.status(429).json({ error: `You've sent ${DAILY_SEND} emails today. Sending more than that from one account gets emails flagged as spam. More tomorrow.` });
+      const left = DAILY - sentToday(u);
+      if (left <= 0) return res.status(429).json({ error: `You've sent your ${DAILY} emails for today on ${plan(u).name}. More tomorrow${tierOf(u) === 'starter' ? ', or upgrade to Pro for 15 a day' : tierOf(u) === 'pro' ? ', or upgrade to Max for 50 a day' : ''}.` });
       const c = await coachRows();
       const out = await getOut(u.id);
       const already = new Set(out.items.filter(i => Date.now() - i.sentAt < 30 * 864e5).map(i => i.coachId));
-      const targets = ids.map(id => c.rows.find(r => r.id === id)).filter(r => r && !already.has(r.id)).slice(0, left);
+      const mine = sportsOf(u), gen = { bb: ['mbb', 'wbb'], soc: ['msoc', 'wsoc'] };
+      const targets = ids.map(id => c.rows.find(r => r.id === id)).filter(r => r && !already.has(r.id) && (mine.includes(r.sport) || (gen[r.sport] || []).some(x => mine.includes(x)))).slice(0, left);
       if (!targets.length) return res.status(400).json({ error: 'No new coaches selected (you already emailed these in the last 30 days).' });
       const replyTo = a.contactEmail || u.email, from = [a.first, a.last].filter(Boolean).join(' ') || u.name;
       let sent = 0; const errors = [];
@@ -286,7 +303,7 @@ Return JSON only: {"subject": "...", "body": "..."}. Subject format like: "2027 
       return res.status(200).json({ ok: true });
     }
     if (b.a === 'filmAnalyze') {
-      if (filmLeft(u) <= 0) return res.status(isPaid(u) ? 429 : 402).json({ error: isPaid(u) ? `You've used your ${FILM_MONTH} film breakdowns this month. More on the 1st.` : 'Your free film breakdown is used. Start your membership for 15 a month.' });
+      if (filmLeft(u) <= 0) { const p = plan(u); return res.status(tierOf(u) === 'max' || tierOf(u) === 'sponsored' ? 429 : 402).json({ error: p.filmLifetime ? 'Your free film breakdown is used. Pro gets 5 a month, Max gets 20.' : `You've used your ${p.film} film breakdown${p.film === 1 ? '' : 's'} this month.${tierOf(u) === 'starter' ? ' Pro gets 5 a month, Max gets 20.' : tierOf(u) === 'pro' ? ' Max gets 20 a month.' : ' More on the 1st.'}` }); }
       const frames = [].concat(b.frames || []).filter(f => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f) && f.length < 400000).slice(0, 12);
       if (frames.length < 4) return res.status(400).json({ error: 'Couldn\'t read that clip. Try an MP4 or MOV under 2 minutes.' });
       const times = [].concat(b.times || []).map(Number).slice(0, frames.length);
@@ -313,7 +330,29 @@ Return JSON only: {"subject": "...", "body": "..."}. Subject format like: "2027 
       await saveUser({ ...fresh, film: { month: m, n: (fresh.film?.month === m ? fresh.film.n : 0) + 1, ever: (fresh.film?.ever || 0) + 1 } });
       return res.status(200).json({ item, left: filmLeft({ ...fresh, film: { month: m, n: (fresh.film?.month === m ? fresh.film.n : 0) + 1, ever: (fresh.film?.ever || 0) + 1 } }) });
     }
-    if (b.a === 'outreach') return res.status(200).json({ items: (await getOut(u.id)).items });
+    if (b.a === 'outreach') {
+      const items = (await getOut(u.id)).items;
+      if (plan(u).tracking) return res.status(200).json({ items, tracking: true });
+      return res.status(200).json({ items: items.map(({ views, films, lastView, lastFilm, ...i }) => ({ ...i, status: ['viewed', 'film'].includes(i.status) ? 'opened' : i.status })), tracking: false });
+    }
+    if (b.a === 'setSports') {
+      const want = [...new Set([].concat(b.sports || []).filter(x => ATH_SPORTS.includes(x)))];
+      if (!want.length) return res.status(400).json({ error: 'Pick at least one sport.' });
+      const max = plan(u).sports;
+      if (want.length > max) return res.status(403).json({ error: `${plan(u).name} covers ${max} sport${max > 1 ? 's' : ''}. Upgrade to add more.` });
+      u = await saveUser({ ...u, athlete: { ...(u.athlete || {}), sport: want[0] }, sports: want.slice(1) });
+      return res.status(200).json({ me: publicMe(u) });
+    }
+    if (b.a === 'sponsorApply') {
+      if (u.sponsor?.status === 'approved') return res.status(400).json({ error: 'You\'re already approved.' });
+      const ap = { instagram: str(b.instagram, 60), tiktok: str(b.tiktok, 60), x: str(b.x, 60), youtube: str(b.youtube, 120), followers: str(b.followers, 30), why: str(b.why, 800) };
+      if (!ap.instagram && !ap.tiktok && !ap.x && !ap.youtube) return res.status(400).json({ error: 'Add at least one social account.' });
+      if (!b.agree || !b.nil) return res.status(400).json({ error: 'Please confirm the marketing agreement and NIL rules.' });
+      u = await saveUser({ ...u, sponsor: { ...ap, status: 'pending', at: Date.now(), guardian: str(b.guardian, 80) } });
+      const to = String(process.env.NOTIFY_EMAIL || '').split(/[,\s]+/).find(e => e.includes('@'));
+      if (to) sendPlainEmail(to, `Scoutbound sponsored athlete application: ${u.name}`, `${u.name} (${u.email}) applied to be a sponsored athlete.\n\nInstagram: ${ap.instagram || '-'}\nTikTok: ${ap.tiktok || '-'}\nX: ${ap.x || '-'}\nYouTube: ${ap.youtube || '-'}\nFollowers: ${ap.followers || '-'}\nWhy: ${ap.why || '-'}\n\nApprove or decline: ${o}/admin`, null, null, 'Scoutbound').catch(() => {});
+      return res.status(200).json({ me: publicMe(u) });
+    }
     if (b.a === 'track') {
       const d = await getOut(u.id); const it = d.items.find(i => i.id === b.id);
       if (!it) return res.status(404).json({ error: 'Not found.' });
@@ -332,14 +371,29 @@ Return JSON only: {"subject": "...", "body": "..."}. Subject format like: "2027 
         const s = await stripe('POST', 'billing_portal/sessions', { customer: u.stripeCustomerId, return_url: `${o}/app#account` });
         return res.status(200).json({ url: s.url });
       }
-      let price = process.env.SB_PRICE_YEAR;
-      if (!price) price = (await stripe('GET', 'prices', { 'lookup_keys': ['scoutbound_yearly'], active: true, limit: 1 })).data?.[0]?.id;
-      if (!price) return res.status(503).json({ error: 'Membership isn’t available yet.' });
-      const s = await stripe('POST', 'checkout/sessions', {
+      const tier = String(b.tier || '');
+      if (!PRICE_KEYS[tier]) return res.status(400).json({ error: 'Pick a plan.' });
+      if (tier === 'sponsored' && u.sponsor?.status !== 'approved') return res.status(403).json({ error: 'Sponsored is for approved athletes. Apply on the Account page.' });
+      const prices = (await stripe('GET', 'prices', { lookup_keys: [PRICE_KEYS[tier], 'sb_setup_fee'], active: true, limit: 5 })).data || [];
+      const price = prices.find(p => p.lookup_key === PRICE_KEYS[tier])?.id, setup = prices.find(p => p.lookup_key === 'sb_setup_fee')?.id;
+      if (!price) return res.status(503).json({ error: 'That plan isn’t available yet.' });
+      // Already subscribed: switch the plan on the same subscription (prorated)
+      if (u.stripeSubId && isPaid(u) && !u.comp) {
+        const sub = await stripe('GET', `subscriptions/${u.stripeSubId}`);
+        if (sub?.id && ['active', 'trialing', 'past_due'].includes(sub.status)) {
+          const item = sub.items?.data?.find(i => i.price?.recurring);
+          await stripe('POST', `subscriptions/${sub.id}`, { 'items[0][id]': item.id, 'items[0][price]': price, proration_behavior: 'create_prorations', 'metadata[tier]': tier, 'metadata[app]': 'sb', 'metadata[sbuid]': u.id, cancel_at_period_end: 'false' });
+          u = await saveUser({ ...u, tier });
+          return res.status(200).json({ switched: true, me: publicMe(u) });
+        }
+      }
+      const params = {
         mode: 'subscription', customer: u.stripeCustomerId, 'line_items[0][price]': price, 'line_items[0][quantity]': '1',
         success_url: `${o}/app?paid=1#coaches`, cancel_url: `${o}/app#account`, client_reference_id: u.id, allow_promotion_codes: 'true',
-        'metadata[app]': 'sb', 'metadata[sbuid]': u.id, 'subscription_data[metadata][app]': 'sb', 'subscription_data[metadata][sbuid]': u.id,
-      });
+        'metadata[app]': 'sb', 'metadata[sbuid]': u.id, 'metadata[tier]': tier, 'subscription_data[metadata][app]': 'sb', 'subscription_data[metadata][sbuid]': u.id, 'subscription_data[metadata][tier]': tier,
+      };
+      if (TIERS[tier].setup && setup && !u.setupPaid) { params['line_items[1][price]'] = setup; params['line_items[1][quantity]'] = '1'; }
+      const s = await stripe('POST', 'checkout/sessions', params);
       return res.status(200).json({ url: s.url });
     }
     if (b.a === 'deleteAccount') {

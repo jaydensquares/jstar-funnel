@@ -35,7 +35,7 @@ body{background:#f3f5fa}
   <p class="foot">Recruiting profile on <a href="/">Scoutbound</a></p>
 </div></div>
 <script>
-const SP = { fb: 'Football', mbb: "Men's basketball", wbb: "Women's basketball" };
+const SP = { fb: 'Football', mbb: "Men's basketball", wbb: "Women's basketball", bsb: 'Baseball', sb: 'Softball', msoc: "Men's soccer", wsoc: "Women's soccer" };
 function yt(u) { const m = String(u).match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/); return m ? m[1] : null; }
 (async () => {
   const slug = location.pathname.split('/')[2] || '', r = new URLSearchParams(location.search).get('r') || '';
@@ -47,7 +47,7 @@ function yt(u) { const m = String(u).match(/(?:youtube\.com\/(?:watch\?v=|shorts
   $('#nm').textContent = p.name;
   if (p.photo) $('#av').style.backgroundImage = `url("${p.photo.replace(/"/g, '')}")`; else $('#av').textContent = (p.first || '?')[0] + (p.last || '')[0];
   $('#meta').textContent = [p.gradYear && 'Class of ' + p.gradYear, p.position, SP[p.sport], [p.school, [p.city, p.state].filter(Boolean).join(', ')].filter(Boolean).join(' · ')].filter(Boolean).join(' · ');
-  const nums = [['Height', p.height], ['Weight', p.weight], ['40 yd', p.forty], ['Vertical', p.vertical], ['Wingspan', p.wingspan], ['GPA', p.gpa]].filter(x => x[1]);
+  const nums = [['Height', p.height], ['Weight', p.weight], ['B/T', p.bt], ['40 yd', p.forty], ['60 yd', p.sixty], ['Exit velo', p.exitVelo], ['Throw velo', p.throwVelo], ['Pitch velo', p.pitchVelo], ['Pop time', p.popTime], ['Foot', p.foot], ['Vertical', p.vertical], ['Wingspan', p.wingspan], ['GPA', p.gpa]].filter(x => x[1]);
   $('#nums').innerHTML = nums.map(([l, v]) => `<div class="n"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
   let pinged = false; const ping = () => { if (pinged || !r) return; pinged = true; fetch(`/api/sb?a=filmview&slug=${encodeURIComponent(slug)}&r=${encodeURIComponent(r)}`, { keepalive: true }).catch(() => {}); };
   $('#films').innerHTML = [p.film, p.film2, p.film3].filter(Boolean).map(f => yt(f) ? `<div class="video" data-yt="${yt(f)}"><button class="play" type="button" style="background-image:url(https://i.ytimg.com/vi/${yt(f)}/hqdefault.jpg)"><span>▶</span></button></div>` : `<a class="btn filmlink" style="margin:0 8px 12px 0" href="${esc(f)}" target="_blank" rel="noopener">▶ Watch film</a>`).join('');

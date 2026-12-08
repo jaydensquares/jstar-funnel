@@ -8,7 +8,7 @@ import { lastWikiErr, resetWikiErr, LISTS, wikitext, parseList, wikiPages, websi
 import { pinMatches } from '../lib/pin.js';
 
 export const maxDuration = 300;
-const PARSER = 4, SITES = 5; // bump when the parser improves: schools that found nothing get checked again
+const PARSER = 5, SITES = 5, SPORTSV = 2; // SPORTSV: bump to re-check every school (new sports) // bump when the parser improves: schools that found nothing get checked again
 const STEP_MS = 250000, PAR = 10, FRESH = 14 * 864e5, LIST_FRESH = 30 * 864e5;
 const tok = b => crypto.createHmac('sha256', process.env.SESSION_SECRET || 'x').update('sbstep:' + b).digest('hex').slice(0, 32);
 const bucket = () => Math.floor(Date.now() / 3e5);
@@ -91,6 +91,7 @@ async function runStep(origin, chained) {
 
   if ((db.siteV || 1) < SITES) { db.built = 0; db.siteV = SITES; log.push('rebuilding list and sites'); }
   if (!db.schools.length || Date.now() - (db.built || 0) > LIST_FRESH) { db = await discover(db, log); if (db.fresh) { db.schools.forEach(s => { delete s.site; delete s.triedTeam; delete s.searched; }); delete db.fresh; } }
+  if ((db.sportsV || 1) < SPORTSV) { db.schools.forEach(s => { s.at = 0; }); db.sportsV = SPORTSV; log.push('re-checking every school for new sports'); }
   const unresolvedBefore = db.schools.filter(s => s.site === undefined).length;
   if (unresolvedBefore && !(db.wikiPause > Date.now())) await resolveSites(db, until - 5000, log);
   const resolved = unresolvedBefore - db.schools.filter(s => s.site === undefined).length + db.schools.filter(s => s.searched).length;
@@ -151,7 +152,7 @@ export default async function handler(req, res) {
   if (lg?.left > 0 && Date.now() - (lock?.at || 0) > 75000 && !(db.wikiPause > Date.now() && !db.schools.some(s => s.site && !s.at))) waitUntil(step(origin).catch(e => console.error('sb step', e))); // chain stalled: restart it
   const by = {};
   for (const s of db.schools) {
-    const d = by[s.div] ||= { schools: 0, sites: 0, checked: 0, withCoaches: 0, fb: 0, mbb: 0, wbb: 0, bb: 0 };
+    const d = by[s.div] ||= { schools: 0, sites: 0, checked: 0, withCoaches: 0, fb: 0, mbb: 0, wbb: 0, bb: 0, bsb: 0, sb: 0, msoc: 0, wsoc: 0, soc: 0 };
     d.schools++; if (s.site) d.sites++; if (s.at) d.checked++; if (s.coaches?.length) d.withCoaches++;
     for (const c of s.coaches || []) d[c.sport] = (d[c.sport] || 0) + 1;
   }
