@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="icon" href="/sb/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/sb/sb.css"><script src="/sb/sb.js"></script><title>Create your account · Scoutbound</title></head><body><div class="auth"><div class="card">
+<a class="logo" href="/" style="color:var(--green)"><i></i><span>Scout<b>bound</b></span></a>
+<h1>Build your recruiting profile</h1><p class="muted" style="margin:0 0 18px">Free to start. Pay only when you're ready to email coaches.</p>
+<form id="f">
+<div class="field"><label>Who's signing up?</label><div class="seg" id="role"><button type="button" class="on" data-v="athlete">I'm the athlete</button><button type="button" data-v="parent">I'm a parent</button></div></div>
+<div class="field"><label id="nameL">Your full name</label><input name="name" autocomplete="name" required></div>
+<div class="field"><label>Sport</label><select name="sport"><option value="fb">Football</option><option value="mbb">Men's basketball</option><option value="wbb">Women's basketball</option></select></div>
+<div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" required></div>
+<div class="field"><label>Password</label><input name="password" type="password" autocomplete="new-password" minlength="8" required><div class="hint">At least 8 characters.</div></div>
+<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:13px"><input type="checkbox" name="agree" style="width:auto;margin-top:3px" required><span>I agree to the <a href="/terms" target="_blank">Terms</a> and <a href="/privacy" target="_blank">Privacy Policy</a>. If the athlete is under 18, a parent or guardian is creating or approving this account.</span></label>
+<div class="err" id="err"></div><button class="btn" style="width:100%">Create account</button></form>
+<p class="muted" style="text-align:center;font-size:14px;margin:16px 0 0">Have an account? <a href="/login">Log in</a></p></div></div>
+<script>
+let role='athlete';
+$$('#role button').forEach(b=>b.onclick=()=>{$$('#role button').forEach(x=>x.classList.toggle('on',x===b));role=b.dataset.v;$('#nameL').textContent=role==='parent'?"Your full name (parent)":"Your full name";});
+$('#f').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));$('#err').textContent='';const btn=e.target.querySelector('.btn');btn.disabled=true;
+try{await api('signup',{...d,agree:!!d.agree,role});location.href='/app#profile';}catch(x){$('#err').textContent=x.message;btn.disabled=false;}};
+</script></body></html>

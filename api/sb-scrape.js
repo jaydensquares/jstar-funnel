@@ -1,0 +1,113 @@
+// Scoutbound coach scraper. Runs in steps of ~45s; each step starts the next one until the
+// whole list is done. GET /api/sb-scrape?kick=1 starts a run (safe to call: one run at a time,
+// and schools checked in the last 14 days are skipped). A weekly cron also kicks it.
+import crypto from 'node:crypto';
+import { waitUntil } from '@vercel/functions';
+import { getDoc, putDoc } from '../lib/db.js';
+import { LISTS, wikitext, parseList, wikiPages, websiteOf, scrapeSchool } from '../lib/sb/scrape.js';
+import { pinMatches } from '../lib/pin.js';
+
+export const maxDuration = 300;
+const STEP_MS = 45000, PAR = 8, FRESH = 14 * 864e5, LIST_FRESH = 30 * 864e5;
+const tok = b => crypto.createHmac('sha256', process.env.SESSION_SECRET || 'x').update('sbstep:' + b).digest('hex').slice(0, 32);
+const bucket = () => Math.floor(Date.now() / 3e5);
+const okTok = t => t && [bucket(), bucket() - 1].some(b => tok(b) === t);
+
+export async function loadDb() { return (await getDoc('sb/db').catch(() => null)) || { schools: [], built: 0 }; }
+
+async function discover(db, log) {
+  const byId = new Map(db.schools.map(s => [s.id, s]));
+  const fresh = [];
+  for (const L of LISTS) {
+    const wt = await wikitext(L.page);
+    const rows = parseList(wt, L.div);
+    log.push(`${L.div}: ${rows.length} schools`);
+    fresh.push(...rows);
+  }
+  if (fresh.length < 500) { log.push('list too short, keeping old list'); return db; }
+  // keep what we already know (site, coaches) for schools still on the lists
+  db.schools = fresh.map(s => ({ ...(byId.get(s.id) || {}), ...s, site: byId.get(s.id)?.site ?? s.site, coaches: byId.get(s.id)?.coaches || [] }));
+  db.built = Date.now();
+  return db;
+}
+
+async function resolveSites(db, until, log) {
+  // 1) athletics team articles  2) for the rest, the school article
+  for (const field of ['team', 'wiki']) {
+    const todo = db.schools.filter(s => s.site === undefined && s[field] && !(field === 'wiki' && s.team && !s.triedTeam));
+    for (let i = 0; i < todo.length && Date.now() < until; i += 50) {
+      const batch = todo.slice(i, i + 50);
+      const pages = await wikiPages(batch.map(s => s[field]));
+      for (const s of batch) {
+        const site = websiteOf(pages[s[field]] || '');
+        if (field === 'team') { s.triedTeam = true; if (site) s.site = site; }
+        else s.site = site || null;
+      }
+    }
+  }
+  db.schools.filter(s => s.site === undefined && !s.wiki && (!s.team || s.triedTeam)).forEach(s => { s.site = null; });
+  const n = db.schools.filter(s => s.site).length;
+  log.push(`sites: ${n}/${db.schools.length}`);
+}
+
+async function step(origin) {
+  const t0 = Date.now(), until = t0 + STEP_MS, log = [];
+  await putDoc('sb/scrape-lock', { at: t0 }, { keep: 1 });
+  let db = await loadDb();
+  if (!db.schools.length || Date.now() - (db.built || 0) > LIST_FRESH) db = await discover(db, log);
+  if (db.schools.some(s => s.site === undefined)) await resolveSites(db, until - 5000, log);
+  // scrape schools that are due
+  const due = db.schools.filter(s => s.site && (!s.at || Date.now() - s.at > FRESH)).sort((a, b) => (a.at || 0) - (b.at || 0));
+  let done = 0, i = 0;
+  const worker = async () => {
+    while (i < due.length && Date.now() < until - 12000) {
+      const s = due[i++];
+      try {
+        const r = await scrapeSchool(s.site);
+        s.coaches = r.coaches.length || !s.coaches?.length ? r.coaches : s.coaches; // a failed re-check keeps old data
+        Object.assign(s, { dir: r.dir, st: r.st, at: Date.now() });
+      } catch (e) { Object.assign(s, { st: 'error', at: Date.now() }); }
+      done++;
+    }
+  };
+  await Promise.all(Array.from({ length: PAR }, worker));
+  db.updatedAt = Date.now();
+  await putDoc('sb/db', db, { keep: 2 });
+  const left = db.schools.filter(s => s.site === undefined || (s.site && (!s.at || Date.now() - s.at > FRESH))).length;
+  log.push(`scraped ${done}, left ${left}`);
+  await putDoc('sb/scrape-log', { at: Date.now(), log, left, coaches: db.schools.reduce((n, s) => n + (s.coaches?.length || 0), 0) }, { keep: 1 });
+  if (left > 0) {
+    // start the next step (it answers right away and works in the background)
+    await fetch(`${origin}/api/sb-scrape?step=${tok(bucket())}`, { headers: { 'User-Agent': 'sb-step' } }).catch(e => console.error('sb next step', e.message));
+  } else await putDoc('sb/scrape-lock', { at: 0 }, { keep: 1 });
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  const q = req.query || {};
+  // chain steps through a public custom domain (*.vercel.app URLs sit behind Vercel login)
+  const origin = process.env.SB_SELF_ORIGIN || 'https://getjstarpro.com';
+  if (q.step) {
+    if (!okTok(q.step)) return res.status(403).json({ error: 'bad step' });
+    waitUntil(step(origin).catch(e => console.error('sb step', e)));
+    return res.status(202).json({ ok: true });
+  }
+  if (q.kick || q.cron || (req.method === 'POST' && pinMatches(req.body?.pin))) {
+    const lock = await getDoc('sb/scrape-lock').catch(() => null);
+    const force = req.method === 'POST' && req.body?.force;
+    if (force) { const db = await loadDb(); db.built = 0; db.schools.forEach(s => { s.at = 0; }); await putDoc('sb/db', db, { keep: 2 }); }
+    if (lock?.at && Date.now() - lock.at < 180000) return res.status(200).json({ ok: true, running: true });
+    waitUntil(step(origin).catch(e => console.error('sb step', e)));
+    return res.status(202).json({ ok: true, started: true });
+  }
+  // public progress (counts only)
+  const [db, lg] = await Promise.all([loadDb(), getDoc('sb/scrape-log').catch(() => null)]);
+  const by = {};
+  for (const s of db.schools) {
+    const d = by[s.div] ||= { schools: 0, sites: 0, checked: 0, withCoaches: 0, fb: 0, mbb: 0, wbb: 0, bb: 0 };
+    d.schools++; if (s.site) d.sites++; if (s.at) d.checked++; if (s.coaches?.length) d.withCoaches++;
+    for (const c of s.coaches || []) d[c.sport] = (d[c.sport] || 0) + 1;
+  }
+  const st = {}; db.schools.forEach(s => { st[s.st || (s.site ? 'queued' : s.site === null ? 'nosite' : 'unresolved')] = (st[s.st || (s.site ? 'queued' : s.site === null ? 'nosite' : 'unresolved')] || 0) + 1; });
+  return res.status(200).json({ built: db.built, updatedAt: db.updatedAt, divisions: by, status: st, last: lg });
+}

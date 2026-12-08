@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="icon" href="/sb/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/sb/sb.css"><script src="/sb/sb.js"></script><title>New password · Scoutbound</title></head><body><div class="auth"><div class="card">
+<a class="logo" href="/" style="color:var(--green)"><i></i><span>Scout<b>bound</b></span></a><h1>New password</h1>
+<form id="f"><div class="field"><label>New password</label><input name="password" type="password" minlength="8" autocomplete="new-password" required></div>
+<div class="err" id="err"></div><button class="btn" style="width:100%">Save and log in</button></form></div></div>
+<script>
+const p=new URLSearchParams(location.search);
+$('#f').onsubmit=async e=>{e.preventDefault();try{await api('reset',{u:p.get('u'),x:p.get('x'),k:p.get('k'),password:e.target.password.value});location.href='/app';}catch(x){$('#err').textContent=x.message;}};
+</script></body></html>

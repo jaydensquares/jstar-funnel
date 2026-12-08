@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recruiting profile · Scoutbound</title><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/sb/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/sb/sb.css"><script src="/sb/sb.js"></script>
+<style>
+body{background:#f3f5fa}
+.hd{background:var(--green);color:#fff;padding:34px 0 30px;border-bottom:4px solid var(--lime);box-shadow:0 4px 0 #fff,0 8px 0 var(--green)}
+.hd .wrap{display:flex;gap:22px;align-items:center;max-width:900px}
+.av{width:104px;height:104px;border-radius:12px;background:#17357a center/cover;flex:none;display:grid;place-items:center;font:800 40px var(--disp);color:var(--lime)}
+.hd h1{font:800 clamp(38px,7vw,58px)/.95 var(--disp);text-transform:uppercase}
+.hd .meta{color:#cdd6ea;margin-top:6px;font-size:15px}
+.wrap.body{max-width:900px;padding-top:22px;padding-bottom:50px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:18px}
+.n{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}.n b{display:block;font:800 28px var(--disp)}.n span{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.video{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#0c1424;margin-bottom:12px}.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.card{margin-bottom:14px}.card h2{font:700 13px var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:10px}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.pre{white-space:pre-wrap;margin:0}
+.foot{text-align:center;color:var(--mute);font-size:12.5px;margin-top:24px}
+</style></head><body>
+<div id="nf" class="empty" hidden style="padding:100px 20px;text-align:center"><h1 style="font:800 34px var(--disp);text-transform:uppercase">Profile not found</h1><p class="muted">This profile was moved or hidden.</p></div>
+<div id="pg" hidden>
+<div class="hd"><div class="wrap"><div class="av" id="av"></div><div><h1 id="nm"></h1><div class="meta" id="meta"></div></div></div></div>
+<div class="wrap body">
+  <div class="nums" id="nums"></div>
+  <div id="films"></div>
+  <div class="links" id="links" style="margin-bottom:14px"></div>
+  <div class="card" id="statsC" hidden><h2>Stats &amp; honors</h2><p class="pre" id="stats"></p></div>
+  <div class="card" id="bioC" hidden><h2>About</h2><p class="pre" id="bio"></p></div>
+  <div class="card" id="acadC" hidden><h2>Academics</h2><div id="acad"></div></div>
+  <div class="card"><h2>Contact</h2><div id="contact"></div></div>
+  <p class="foot">Recruiting profile on <a href="/">Scoutbound</a></p>
+</div></div>
+<script>
+const SP = { fb: 'Football', mbb: "Men's basketball", wbb: "Women's basketball" };
+function yt(u) { const m = String(u).match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/); return m ? m[1] : null; }
+(async () => {
+  const slug = location.pathname.split('/')[2] || '', r = new URLSearchParams(location.search).get('r') || '';
+  const res = await fetch(`/api/sb?a=profile&slug=${encodeURIComponent(slug)}${r ? '&r=' + encodeURIComponent(r) : ''}`);
+  if (!res.ok) { $('#nf').hidden = false; return; }
+  const p = (await res.json()).profile;
+  document.title = `${p.name} · ${p.gradYear || ''} ${p.position || ''} · Recruiting profile`;
+  $('#pg').hidden = false;
+  $('#nm').textContent = p.name;
+  if (p.photo) $('#av').style.backgroundImage = `url("${p.photo.replace(/"/g, '')}")`; else $('#av').textContent = (p.first || '?')[0] + (p.last || '')[0];
+  $('#meta').textContent = [p.gradYear && 'Class of ' + p.gradYear, p.position, SP[p.sport], [p.school, [p.city, p.state].filter(Boolean).join(', ')].filter(Boolean).join(' · ')].filter(Boolean).join(' · ');
+  const nums = [['Height', p.height], ['Weight', p.weight], ['40 yd', p.forty], ['Vertical', p.vertical], ['Wingspan', p.wingspan], ['GPA', p.gpa]].filter(x => x[1]);
+  $('#nums').innerHTML = nums.map(([l, v]) => `<div class="n"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  $('#films').innerHTML = [p.film, p.film2, p.film3].filter(Boolean).map(f => yt(f) ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${yt(f)}" allow="encrypted-media; picture-in-picture" allowfullscreen title="Highlight film"></iframe></div>` : `<a class="btn" style="margin:0 8px 12px 0" href="${esc(f)}" target="_blank" rel="noopener">▶ Watch film</a>`).join('');
+  const L = [[p.hudl, 'Hudl'], [p.maxpreps, 'MaxPreps'], [p.twitter && 'https://x.com/' + p.twitter.replace(/^@/, ''), 'X / Twitter']].filter(x => x[0] && /^https:/.test(x[0]));
+  $('#links').innerHTML = L.map(([u, t]) => `<a class="btn ghost sm" href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>`).join('');
+  if (p.stats) { $('#statsC').hidden = false; $('#stats').textContent = p.stats; }
+  if (p.bio) { $('#bioC').hidden = false; $('#bio').textContent = p.bio; }
+  const ac = [['GPA', p.gpa], ['SAT', p.sat], ['ACT', p.act], ['Wants to study', p.majors]].filter(x => x[1]);
+  if (ac.length) { $('#acadC').hidden = false; $('#acad').innerHTML = ac.map(([l, v]) => `<div><span class="muted">${l}:</span> <b>${esc(v)}</b></div>`).join(''); }
+  $('#contact').innerHTML = `<div><a class="btn" href="mailto:${esc(p.contactEmail)}?subject=${encodeURIComponent('Recruiting: ' + p.name)}">Email ${esc(p.first || 'me')}</a></div><p style="margin:12px 0 0">${esc(p.contactEmail)}${p.contactPhone ? ' · ' + esc(p.contactPhone) : ''}</p>${p.coachName ? `<p class="muted" style="margin:8px 0 0">High school coach: ${esc(p.coachName)}${p.coachEmail ? ` · <a href="mailto:${esc(p.coachEmail)}">${esc(p.coachEmail)}</a>` : ''}</p>` : ''}`;
+})();
+</script></body></html>

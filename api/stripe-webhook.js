@@ -10,6 +10,7 @@ import { addCredits } from '../lib/usage.js';
 import { recordCommission, AFF } from '../lib/affiliate.js';
 import { layout, p as P, small, button, rows, callout, esc as E } from '../lib/email.js';
 import { checkTrialCheckout } from '../lib/trialguard.js';
+import { sbStripeEvent, isSbEvent } from '../lib/sb/billing.js';
 const APP = 'https://getjstarpro.com/app';
 
 // past_due stays on while Smart Retries work; unpaid / canceled / incomplete turn it off
@@ -48,6 +49,8 @@ export default async function handler(req, res) {
   const payload = await rawBody(req);
   if (!verify(payload, req.headers['stripe-signature'], secret)) return res.status(400).json({ error: 'Bad signature' });
   const ev = JSON.parse(payload);
+  // Scoutbound (the recruiting app) has its own accounts and plan
+  if (isSbEvent(ev)) { try { await sbStripeEvent(ev); } catch (e) { console.error('sb webhook', e); return res.status(500).end(); } return res.status(200).json({ received: true }); }
   try {
     const o = ev.data?.object || {};
     if (ev.type === 'checkout.session.completed' || ev.type === 'checkout.session.async_payment_succeeded') {

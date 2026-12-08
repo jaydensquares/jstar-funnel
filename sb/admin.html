@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Admin · Scoutbound</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/sb/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/sb/sb.css"><script src="/sb/sb.js"></script>
+<style>body{background:#f3f5fa}.wrap{padding-top:28px;padding-bottom:60px}h1{font:800 34px var(--disp);text-transform:uppercase;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}th{font-size:12px;color:var(--mute)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}@media(max-width:800px){.g{grid-template-columns:1fr}}pre{white-space:pre-wrap;font-size:12.5px;margin:0}</style></head><body>
+<div class="wrap">
+<a class="logo" href="/" style="color:var(--green)"><i></i><span>Scout<b>bound</b></span></a><h1 style="margin-top:14px">Admin</h1>
+<form id="pinF" class="card" style="max-width:360px"><label>Admin PIN</label><input type="password" id="pin" autocomplete="off"><div class="err" id="err"></div><button class="btn">Open</button></form>
+<div id="main" hidden>
+  <div class="g">
+    <div class="card"><b>Coach database</b><div id="db" style="margin-top:8px"></div>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn sm" id="run">Run scraper now</button><button class="btn ghost sm" id="force">Re-check every school</button><button class="btn ghost sm" id="csv">Download CSV</button></div>
+      <div class="hint">The scraper runs in the background in ~45 second steps until every school is done, and again every week.</div></div>
+    <div class="card"><b>Scraper progress</b><pre id="prog" style="margin-top:8px"></pre></div>
+  </div>
+  <div class="card" style="margin-bottom:16px"><b>Give someone free access</b><div style="display:flex;gap:8px;margin-top:10px"><input id="compE" placeholder="their account email"><button class="btn sm" id="comp">Comp</button><button class="btn ghost sm" id="uncomp">Remove</button></div></div>
+  <div class="card"><b>Accounts</b><table style="margin-top:8px"><thead><tr><th>Name</th><th>Email</th><th>Athlete</th><th>Sport</th><th>Plan</th><th>Joined</th></tr></thead><tbody id="users"></tbody></table></div>
+</div></div>
+<script>
+let PIN = '';
+const adm = (a, b = {}) => api(a, { pin: PIN, ...b });
+async function load() {
+  const j = await adm('admin');
+  $('#db').innerHTML = `<div style="font:800 40px var(--disp)">${j.coaches.toLocaleString()}</div><span class="muted">coaches at ${j.schools} schools${j.updatedAt ? ' · updated ' + new Date(j.updatedAt).toLocaleString() : ''}</span><pre style="margin-top:10px">${esc(Object.entries(j.bySport).sort().map(([k, v]) => k.padEnd(10) + v).join('\n'))}</pre>`;
+  $('#users').innerHTML = j.users.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.athlete)}</td><td>${esc(SPORT[u.sport] || '')}</td><td>${u.comp ? 'Comp' : u.paid ? '<b>Paid</b>' : 'Free'}</td><td>${new Date(u.createdAt).toLocaleDateString()}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No accounts yet</td></tr>';
+  prog();
+}
+async function prog() { const j = await (await fetch('/api/sb-scrape')).json(); $('#prog').textContent = JSON.stringify({ status: j.status, divisions: j.divisions, last: j.last }, null, 1); }
+$('#pinF').onsubmit = async e => { e.preventDefault(); PIN = $('#pin').value; try { await load(); $('#pinF').hidden = true; $('#main').hidden = false; setInterval(prog, 15000); } catch (x) { $('#err').textContent = x.message; } };
+const kick = async force => { const r = await fetch('/api/sb-scrape', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: PIN, force }) }); const j = await r.json(); toast(j.running ? 'Already running' : 'Started'); };
+$('#run').onclick = () => kick(false); $('#force').onclick = () => kick(true);
+$('#csv').onclick = async () => { const j = await adm('adminExport'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([j.csv], { type: 'text/csv' })); a.download = 'scoutbound-coaches.csv'; a.click(); };
+$('#comp').onclick = async () => { try { await adm('adminComp', { email: $('#compE').value, on: true }); toast('Done'); load(); } catch (e) { toast(e.message); } };
+$('#uncomp').onclick = async () => { try { await adm('adminComp', { email: $('#compE').value, on: false }); toast('Removed'); load(); } catch (e) { toast(e.message); } };
+</script></body></html>

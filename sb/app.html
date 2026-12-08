@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scoutbound</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/sb/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/sb/sb.css"><script src="/sb/sb.js"></script>
+<style>
+body{background:#f3f5fa}
+.top{background:var(--green);color:#fff;border-bottom:3px solid var(--lime)}.top .wrap{display:flex;align-items:center;gap:28px;height:58px;max-width:1280px}
+.tabs{display:flex;gap:4px;flex:1}.tabs a{color:#b7c3e0;text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:6px}.tabs a.on{background:#17357a;color:#fff}.tabs a:hover{color:#fff}
+.who{font-size:13px;color:#b7c3e0}
+main .wrap{max-width:1280px;padding-top:26px;padding-bottom:60px}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.ph h1{font:800 34px/1 var(--disp);text-transform:uppercase}
+.ph p{margin:6px 0 0;color:var(--mute)}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#0c1424;color:#fff;border-radius:10px;padding:14px 18px;margin-bottom:16px;flex-wrap:wrap}
+.banner b{color:var(--lime)}
+.sec{font:700 13px var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:22px 0 12px;padding-top:18px;border-top:1px solid var(--line)}
+.sec:first-child{border:0;margin-top:0;padding-top:0}
+.layout{display:grid;grid-template-columns:260px 1fr;gap:18px;align-items:start}
+.filters .field{margin-bottom:12px}
+.checks{display:flex;flex-wrap:wrap;gap:6px}.checks label{margin:0;font-weight:600;font-size:13px;border:1px solid var(--line);border-radius:99px;padding:5px 11px;cursor:pointer;background:#fff;user-select:none}
+.checks input{display:none}.checks label:has(input:checked){background:var(--green);border-color:var(--green);color:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+.t th{position:sticky;top:0;background:#fafbfd;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:600;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.t td{padding:9px 10px;border-bottom:1px solid #eef1f6;vertical-align:top}.t tr:hover td{background:#fafbfe}
+.t td.s{white-space:nowrap}.t .sub{color:var(--mute);font-size:12.5px}
+.tablebox{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:68vh}
+.bar{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:4px;background:#eef1f7;color:var(--ink2)}
+.tag.D1{background:#e7eefc;color:#2445a0}.tag.D2{background:#e8eefb;color:#16704a}.tag.D3{background:#fdf1e3;color:#9a5a06}.tag.NAIA{background:#f3e9fb;color:#6b2c9a}
+.sel{position:sticky;bottom:12px;display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:10px;padding:10px 12px 10px 18px;margin-top:12px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.drawer{position:fixed;inset:0;background:rgba(13,27,20,.45);display:flex;justify-content:flex-end;z-index:50}
+.drawer .in{width:min(640px,100%);height:100%;background:#fff;overflow:auto;padding:26px}
+.drawer h2{font:800 28px var(--disp);text-transform:uppercase;margin-bottom:4px}
+.preview{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:16px;font-size:14px;white-space:pre-wrap}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}.stat b{display:block;font:800 30px var(--disp)}.stat span{font-size:12.5px;color:var(--mute)}
+.st{font-size:12.5px;padding:4px 6px;width:auto}
+.empty{padding:48px 20px;text-align:center;color:var(--mute)}
+.formcols{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
+@media(max-width:900px){.layout,.formcols{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.tabs a{padding:8px 7px}.who{display:none}.top .wrap{gap:12px}}
+</style>
+</head><body>
+<div class="top"><div class="wrap"><a class="logo" href="/app" style="color:#fff"><i></i><span>Scout<b>bound</b></span></a>
+<nav class="tabs"><a href="#profile" data-t="profile">Profile</a><a href="#coaches" data-t="coaches">Coaches</a><a href="#outreach" data-t="outreach">Tracker</a><a href="#account" data-t="account">Account</a></nav><span class="who" id="who"></span></div></div>
+<main><div class="wrap">
+
+<!-- PROFILE -->
+<section id="profile" hidden>
+  <div class="ph"><div><h1>Recruiting profile</h1><p>This is the page coaches see when they click your email.</p></div><div style="display:flex;gap:8px"><a class="btn ghost" id="viewPub" target="_blank" hidden>View public profile ↗</a><button class="btn" id="saveP">Save profile</button></div></div>
+  <div class="formcols"><form class="card" id="pf" onsubmit="return false">
+    <div class="sec">The athlete</div>
+    <div class="grid3"><div class="field"><label>First name</label><input name="first"></div><div class="field"><label>Last name</label><input name="last"></div><div class="field"><label>Class of</label><select name="gradYear"></select></div></div>
+    <div class="grid3"><div class="field"><label>Sport</label><select name="sport"><option value="fb">Football</option><option value="mbb">Men's basketball</option><option value="wbb">Women's basketball</option></select></div><div class="field"><label>Position(s)</label><input name="position" placeholder="QB / ATH"></div><div class="field"><label>Photo URL <span class="muted">(optional)</span></label><input name="photo" placeholder="https://…"></div></div>
+    <div class="grid3"><div class="field"><label>High school</label><input name="school"></div><div class="field"><label>City</label><input name="city"></div><div class="field"><label>State</label><input name="state" maxlength="2" placeholder="TX"></div></div>
+    <div class="field"><label>Club / AAU / 7v7 team <span class="muted">(optional)</span></label><input name="club"></div>
+    <div class="sec">Measurables</div>
+    <div class="grid4"><div class="field"><label>Height</label><input name="height" placeholder="6'2&quot;"></div><div class="field"><label>Weight</label><input name="weight" placeholder="195"></div><div class="field fbOnly"><label>40-yard</label><input name="forty" placeholder="4.71"></div><div class="field"><label>Vertical</label><input name="vertical" placeholder="32&quot;"></div></div>
+    <div class="grid4 bbOnly"><div class="field"><label>Wingspan</label><input name="wingspan"></div></div>
+    <div class="sec">Film</div>
+    <div class="field"><label>Highlight film (YouTube or Hudl link)</label><input name="film" placeholder="https://www.youtube.com/watch?v=…"><div class="hint">Put your best 3 plays in the first 30 seconds. Coaches decide fast.</div></div>
+    <div class="grid2"><div class="field"><label>Second film <span class="muted">(optional)</span></label><input name="film2"></div><div class="field"><label>Full game / third film <span class="muted">(optional)</span></label><input name="film3"></div></div>
+    <div class="grid3"><div class="field"><label>Hudl profile</label><input name="hudl" placeholder="https://www.hudl.com/profile/…"></div><div class="field"><label>MaxPreps</label><input name="maxpreps" placeholder="https://…"></div><div class="field"><label>X / Twitter</label><input name="twitter" placeholder="@handle"></div></div>
+    <div class="sec">Stats &amp; story</div>
+    <div class="field"><label>Stats, honors, awards</label><textarea name="stats" placeholder="Junior: 2,840 pass yds, 31 TD, 6 INT, 64% · 1st team all-district · Team captain"></textarea></div>
+    <div class="field"><label>About me</label><textarea name="bio" placeholder="What kind of player and teammate you are, what you want in a program."></textarea></div>
+    <div class="sec">Academics</div>
+    <div class="grid4"><div class="field"><label>GPA</label><input name="gpa" placeholder="3.8"></div><div class="field"><label>SAT</label><input name="sat"></div><div class="field"><label>ACT</label><input name="act"></div><div class="field"><label>Want to study</label><input name="majors" placeholder="Business"></div></div>
+    <div class="sec">Contact &amp; reference</div>
+    <div class="grid2"><div class="field"><label>Email coaches should reply to</label><input name="contactEmail" type="email"><div class="hint">Shown on your profile. Coach replies go here.</div></div><div class="field"><label>Phone <span class="muted">(optional)</span></label><input name="contactPhone"><label style="display:flex;gap:6px;font-weight:400;margin-top:6px"><input type="checkbox" name="showPhone" value="1" style="width:auto"> Show on public profile</label></div></div>
+    <div class="grid2"><div class="field"><label>High school coach name</label><input name="coachName"></div><div class="field"><label>High school coach email</label><input name="coachEmail" type="email"></div></div>
+    <label style="display:flex;gap:8px;font-weight:400;margin-top:6px"><input type="checkbox" name="hidden" style="width:auto"> Hide my public profile</label>
+  </form>
+  <div class="card" style="position:sticky;top:16px"><b>Checklist</b><div id="check" style="margin-top:10px;font-size:14px"></div><p class="muted" style="font-size:13px;margin:14px 0 0">Coaches open profiles with film, measurables and GPA far more than ones without.</p></div></div>
+</section>
+
+<!-- COACHES -->
+<section id="coaches" hidden>
+  <div class="ph"><div><h1>Coaches</h1><p id="dbInfo"></p></div></div>
+  <div class="banner" id="payBanner" hidden><span>You're on the free plan. Emails are hidden and sending is off. <b>Unlock every coach for $1,000/yr.</b></span><button class="btn lime sm" data-pay>Unlock now</button></div>
+  <div class="layout">
+    <form class="card filters" id="ff" onsubmit="return false">
+      <div class="field"><label>Sport</label><select name="sport"><option value="fb">Football</option><option value="mbb">Men's basketball</option><option value="wbb">Women's basketball</option></select></div>
+      <div class="field"><label>Level</label><div class="checks"><label><input type="checkbox" name="div" value="D1">D1</label><label><input type="checkbox" name="div" value="D2">D2</label><label><input type="checkbox" name="div" value="D3">D3</label><label><input type="checkbox" name="div" value="NAIA">NAIA</label></div></div>
+      <div class="field"><label>States</label><input name="state" placeholder="TX, OK, LA"><div class="hint">Leave empty for all states.</div></div>
+      <div class="field fbOnly"><label>Position coach</label><select name="pos"><option value="">Any coach</option><option value="qb">Quarterbacks</option><option value="rb">Running backs</option><option value="wr">Wide receivers</option><option value="te">Tight ends</option><option value="ol">Offensive line</option><option value="dl">Defensive line</option><option value="lb">Linebackers</option><option value="db">Defensive backs</option><option value="st">Special teams</option><option value="oc">Offensive coordinators</option><option value="dc">Defensive coordinators</option><option value="rec">Recruiting staff</option></select>
+        <label style="display:flex;gap:6px;font-weight:400;margin-top:8px"><input type="checkbox" name="withHead" style="width:auto"> Also include head coaches</label></div>
+      <label style="display:flex;gap:6px;font-weight:400;margin-bottom:12px"><input type="checkbox" name="headOnly" style="width:auto"> Head coaches only</label>
+      <div class="field"><label>School, conference or city</label><input name="q" placeholder="Search"></div>
+      <button class="btn" style="width:100%" id="go">Search</button>
+    </form>
+    <div>
+      <div class="bar"><span id="count" class="muted"></span><span style="display:flex;gap:8px"><button class="btn ghost sm" id="selAll">Select all on page</button><button class="btn ghost sm" id="prev">‹</button><button class="btn ghost sm" id="next">›</button></span></div>
+      <div class="tablebox"><table class="t"><thead><tr><th style="width:28px"></th><th>School</th><th>Coach</th><th>Email</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div>
+      <div class="sel" id="selBar" hidden><span><b id="selN">0</b> coaches selected</span><span style="display:flex;gap:8px"><button class="btn ghost sm" id="clr" style="color:#fff;border-color:#3c4a6b">Clear</button><button class="btn lime sm" id="compose">Email selected</button></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- OUTREACH -->
+<section id="outreach" hidden>
+  <div class="ph"><div><h1>Recruiting tracker</h1><p>Every coach you've emailed. Opens and film views update on their own. Change the status when a coach replies.</p></div></div>
+  <div class="stats" id="ostats"></div>
+  <div class="tablebox" style="max-height:none"><table class="t"><thead><tr><th>School</th><th>Coach</th><th>Sent</th><th>Opens</th><th>Profile views</th><th>Status</th><th>Notes</th></tr></thead><tbody id="orows"></tbody></table></div>
+</section>
+
+<!-- ACCOUNT -->
+<section id="account" hidden>
+  <div class="ph"><div><h1>Account</h1></div></div>
+  <div class="grid2" style="gap:18px;align-items:start">
+    <div class="card"><div class="sec">Membership</div><div id="plan"></div></div>
+    <div class="card"><div class="sec">Account</div><p id="acct" style="margin-top:0"></p><button class="btn ghost" id="out">Log out</button>
+      <details style="margin-top:20px"><summary class="muted" style="cursor:pointer;font-size:13px">Delete my account</summary><div style="margin-top:10px"><input type="password" id="delpw" placeholder="Password to confirm" style="margin-bottom:8px"><button class="btn danger sm" id="del">Delete account and profile</button></div></details></div>
+  </div>
+</section>
+</div></main>
+
+<!-- COMPOSE -->
+<div class="drawer" id="drawer" hidden><div class="in">
+  <div style="display:flex;justify-content:space-between;align-items:start"><div><h2>Email <span id="dN"></span> coaches</h2><p class="muted" style="margin:0 0 16px">Each coach gets their own email with their name and school filled in. Replies go to <b id="replyTo"></b>.</p></div><button class="btn ghost sm" id="dClose">Close</button></div>
+  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap"><button class="btn" id="aiw">✦ Write it for me</button><span class="hint" style="align-self:center">Use <b>{{coach}}</b> and <b>{{school}}</b> anywhere. They're filled in per coach.</span></div>
+  <div class="field"><label>Subject</label><input id="subj"></div>
+  <div class="field"><label>Message</label><textarea id="body" style="min-height:260px"></textarea><div class="hint">A button to your profile and film is added under your message.</div></div>
+  <label>Preview (first coach)</label><div class="preview" id="prev1"></div>
+  <div class="err" id="sendErr"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px"><span class="muted" style="font-size:13px" id="limitInfo"></span><button class="btn" id="send">Send emails</button></div>
+</div></div>
+
+<script>
+let ME = null, page = 0, rowsCache = [], selected = new Map(), filters = {};
+const go = () => {
+  const t = (location.hash || '#profile').slice(1);
+  $$('main section').forEach(s => s.hidden = s.id !== t);
+  $$('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === t));
+  if (t === 'coaches' && !rowsCache.length) runSearch();
+  if (t === 'outreach') loadOut();
+  if (t === 'account') renderAccount();
+};
+window.addEventListener('hashchange', go);
+
+async function boot() {
+  try { const j = await api('me'); ME = j.me; $('#dbInfo').textContent = j.db.coaches ? `${j.db.coaches.toLocaleString()} coaches · updated ${new Date(j.db.updatedAt).toLocaleDateString()}` : 'The coach list is still being built. Check back shortly.'; }
+  catch (e) { if (e.status === 401) location.href = '/login'; return; }
+  $('#who').textContent = ME.email;
+  fillProfile();
+  $('#ff').sport.value = ME.athlete.sport || 'fb';
+  sportUi();
+  $('#payBanner').hidden = ME.paid;
+  if (new URLSearchParams(location.search).get('paid')) { toast('Membership active. Welcome in.'); history.replaceState(null, '', '/app' + location.hash); }
+  if (!location.hash) location.hash = ME.athlete.first && ME.athlete.position ? '#coaches' : '#profile';
+  go();
+}
+
+/* ── Profile ── */
+const yr = new Date().getFullYear();
+$('#pf').gradYear.innerHTML = '<option value="">—</option>' + [0, 1, 2, 3, 4, 5].map(i => `<option>${yr + i}</option>`).join('');
+function fillProfile() {
+  const a = ME.athlete || {}, f = $('#pf');
+  for (const el of f.elements) { if (!el.name) continue; if (el.type === 'checkbox') el.checked = el.name === 'hidden' ? !!a.hidden : a[el.name] === '1'; else el.value = a[el.name] || ''; }
+  if (!a.contactEmail) f.contactEmail.value = ME.email;
+  if (!f.sport.value) f.sport.value = 'fb';
+  $('#viewPub').hidden = !ME.slug; if (ME.slug) $('#viewPub').href = '/p/' + ME.slug;
+  checklist(); sportUi();
+}
+function checklist() {
+  const f = $('#pf'), v = n => f[n].value.trim();
+  const items = [['Name, class & position', v('first') && v('gradYear') && v('position')], ['Highlight film', v('film')], ['Height & weight', v('height') && v('weight')], ['GPA', v('gpa')], ['Stats or honors', v('stats')], ['High school coach reference', v('coachName')]];
+  $('#check').innerHTML = items.map(([t, ok]) => `<div style="padding:5px 0;color:${ok ? 'var(--ok)' : 'var(--mute)'}">${ok ? '✓' : '○'} ${t}</div>`).join('');
+}
+function sportUi() { const s = $('#pf').sport.value; $$('#profile .fbOnly').forEach(e => e.hidden = s !== 'fb'); $$('#profile .bbOnly').forEach(e => e.hidden = s === 'fb'); $$('#coaches .fbOnly').forEach(e => e.hidden = $('#ff').sport.value !== 'fb'); }
+$('#pf').addEventListener('input', checklist); $('#pf').sport.onchange = sportUi;
+$('#saveP').onclick = async () => {
+  const f = $('#pf'), athlete = {};
+  for (const el of f.elements) if (el.name) athlete[el.name] = el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value;
+  athlete.hidden = f.hidden.checked; athlete.state = athlete.state.toUpperCase();
+  try { const j = await api('saveProfile', { athlete }); ME = j.me; fillProfile(); toast('Profile saved'); } catch (e) { toast(e.message); }
+};
+
+/* ── Coaches ── */
+function readFilters() {
+  const f = $('#ff');
+  return { sport: f.sport.value, div: $$('input[name=div]:checked', f).map(x => x.value), state: f.state.value.split(/[\s,]+/).filter(Boolean), pos: f.sport.value === 'fb' ? f.pos.value : '', withHead: f.withHead.checked, headOnly: f.headOnly.checked, q: f.q.value };
+}
+async function runSearch(p = 0) {
+  filters = readFilters(); page = p;
+  $('#rows').innerHTML = '<tr><td colspan="5" class="empty">Searching…</td></tr>';
+  try {
+    const j = await api('search', { f: filters, page });
+    rowsCache = j.rows;
+    $('#count').textContent = j.total ? `${j.total.toLocaleString()} coaches · showing ${page * j.per + 1}–${page * j.per + j.rows.length}` : '';
+    $('#prev').disabled = page === 0; $('#next').disabled = (page + 1) * j.per >= j.total;
+    $('#rows').innerHTML = j.rows.length ? j.rows.map(r => `<tr>
+      <td><input type="checkbox" data-id="${r.id}" ${selected.has(r.id) ? 'checked' : ''} ${r.sent ? 'disabled title="Already emailed"' : ''} style="width:auto"></td>
+      <td><b>${esc(r.school)}</b><div class="sub"><span class="tag ${r.div}">${r.div}</span> ${esc(r.state)}${r.conf ? ' · ' + esc(r.conf) : ''}</div></td>
+      <td>${esc(r.name)}<div class="sub">${esc(r.title)}</div></td>
+      <td class="s num">${esc(r.email)}${r.phone ? `<div class="sub">${esc(r.phone)}</div>` : ''}</td>
+      <td class="s">${r.sent ? '<span class="tag">Emailed</span>' : ''}</td></tr>`).join('')
+      : '<tr><td colspan="5" class="empty">No coaches match. Try fewer filters.</td></tr>';
+  } catch (e) { $('#rows').innerHTML = `<tr><td colspan="5" class="empty">${esc(e.message)}</td></tr>`; }
+}
+$('#go').onclick = () => runSearch(0);
+$('#ff').sport.onchange = () => { sportUi(); runSearch(0); };
+$('#ff').addEventListener('change', e => { if (e.target.name === 'div' || e.target.type === 'checkbox' || e.target.name === 'pos') runSearch(0); });
+$('#prev').onclick = () => runSearch(page - 1); $('#next').onclick = () => runSearch(page + 1);
+$('#rows').addEventListener('change', e => { const id = e.target.dataset.id; if (!id) return; const r = rowsCache.find(x => x.id === id); e.target.checked ? selected.set(id, r) : selected.delete(id); selUi(); });
+$('#selAll').onclick = () => { rowsCache.filter(r => !r.sent).forEach(r => selected.set(r.id, r)); $$('#rows input[data-id]:not(:disabled)').forEach(c => c.checked = true); selUi(); };
+$('#clr').onclick = () => { selected.clear(); $$('#rows input[data-id]').forEach(c => c.checked = false); selUi(); };
+function selUi() { $('#selBar').hidden = !selected.size; $('#selN').textContent = selected.size; }
+
+/* ── Compose ── */
+function merge(t, c) { const last = (c.name || '').split(' ').filter(w => !/^(jr|sr|ii|iii|iv)\.?$/i.test(w)).pop() || ''; return t.replace(/\{\{\s*coach\s*\}\}/gi, last ? 'Coach ' + last : 'Coach').replace(/\{\{\s*school\s*\}\}/gi, c.school); }
+function preview() { const c = [...selected.values()][0]; if (!c) return; $('#prev1').textContent = 'Subject: ' + merge($('#subj').value, c) + '\n\n' + merge($('#body').value, c) + '\n\n[ View my recruiting profile & film ]'; }
+$('#compose').onclick = () => {
+  if (!ME.paid) return pay();
+  const n = selected.size, left = ME.dailyLimit - ME.sentToday;
+  $('#dN').textContent = n; $('#replyTo').textContent = ME.athlete.contactEmail || ME.email;
+  $('#limitInfo').textContent = n > left ? `You can send ${left} more today. The first ${left} will go out now.` : `${left} sends left today.`;
+  const saved = JSON.parse(localStorageSafe('sbDraft') || 'null'); if (saved && !$('#body').value) { $('#subj').value = saved.s; $('#body').value = saved.b; }
+  $('#drawer').hidden = false; preview();
+};
+function localStorageSafe(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } }
+$('#dClose').onclick = () => $('#drawer').hidden = true;
+['#subj', '#body'].forEach(s => $(s).addEventListener('input', () => { preview(); localStorageSafe('sbDraft', JSON.stringify({ s: $('#subj').value, b: $('#body').value })); }));
+$('#aiw').onclick = async () => {
+  const b = $('#aiw'); b.disabled = true; b.textContent = 'Writing…';
+  try { const j = await api('draft'); $('#subj').value = j.subject; $('#body').value = j.body; preview(); localStorageSafe('sbDraft', JSON.stringify({ s: j.subject, b: j.body })); }
+  catch (e) { toast(e.message); } finally { b.disabled = false; b.textContent = '✦ Write it for me'; }
+};
+$('#send').onclick = async () => {
+  const b = $('#send'); b.disabled = true; b.textContent = 'Sending…'; $('#sendErr').textContent = '';
+  try {
+    const j = await api('send', { ids: [...selected.keys()], subject: $('#subj').value, body: $('#body').value });
+    toast(`Sent ${j.sent} email${j.sent === 1 ? '' : 's'}${j.failed ? ` · ${j.failed} failed` : ''}`);
+    ME.sentToday += j.sent; selected.clear(); selUi(); $('#drawer').hidden = true; runSearch(page);
+  } catch (e) { $('#sendErr').textContent = e.message; } finally { b.disabled = false; b.textContent = 'Send emails'; }
+};
+
+/* ── Tracker ── */
+const STAT = { sent: 'Sent', opened: 'Opened', viewed: 'Viewed profile', replied: 'Replied', interested: 'Interested', visit: 'Visit / camp', offer: 'Offer', committed: 'Committed', no: 'Not a fit' };
+async function loadOut() {
+  const { items } = await api('outreach');
+  const n = k => items.filter(k).length;
+  $('#ostats').innerHTML = [['Emailed', items.length], ['Opened', n(i => i.opens > 0)], ['Viewed profile', n(i => i.views > 0)], ['Replied or better', n(i => ['replied', 'interested', 'visit', 'offer', 'committed'].includes(i.status))], ['Offers', n(i => ['offer', 'committed'].includes(i.status))]].map(([l, v]) => `<div class="stat"><b class="num">${v}</b><span>${l}</span></div>`).join('');
+  $('#orows').innerHTML = items.length ? items.map(i => `<tr>
+    <td><b>${esc(i.school)}</b><div class="sub"><span class="tag ${i.div}">${i.div}</span> ${esc(i.state || '')}</div></td>
+    <td>${esc(i.coach)}<div class="sub">${esc(i.title)} · ${esc(i.email)}</div></td>
+    <td class="s">${new Date(i.sentAt).toLocaleDateString()}</td>
+    <td class="num">${i.opens || 0}${i.lastOpen ? `<div class="sub">${new Date(i.lastOpen).toLocaleDateString()}</div>` : ''}</td>
+    <td class="num">${i.views || 0}</td>
+    <td><select class="st" data-id="${i.id}">${Object.entries(STAT).map(([k, v]) => `<option value="${k}" ${k === i.status ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+    <td><input class="st" data-n="${i.id}" value="${esc(i.notes || '')}" placeholder="Add note" style="width:180px"></td></tr>`).join('')
+    : '<tr><td colspan="7" class="empty">No emails yet. Go to Coaches, pick schools and send your first batch.</td></tr>';
+}
+$('#orows').addEventListener('change', async e => {
+  const id = e.target.dataset.id || e.target.dataset.n; if (!id) return;
+  try { await api('track', e.target.dataset.id ? { id, status: e.target.value } : { id, notes: e.target.value }); toast('Saved'); } catch (x) { toast(x.message); }
+});
+
+/* ── Account ── */
+async function pay() { try { const j = await api('checkout'); location.href = j.url; } catch (e) { toast(e.message); } }
+document.addEventListener('click', e => { if (e.target.closest('[data-pay]')) pay(); });
+function renderAccount() {
+  $('#acct').innerHTML = `${esc(ME.name)}<br><span class="muted">${esc(ME.email)} · ${ME.role === 'parent' ? 'Parent account' : 'Athlete account'}</span>`;
+  $('#plan').innerHTML = ME.paid
+    ? `<p style="margin-top:0"><b>Scoutbound membership: active</b><br><span class="muted">${ME.comp ? 'Complimentary' : 'Renews or ends ' + new Date(ME.paidUntil).toLocaleDateString()}</span></p>${ME.hasBilling ? '<button class="btn ghost" id="portal">Manage billing</button>' : ''}`
+    : `<p style="margin-top:0"><b>Free plan</b><br><span class="muted">Profile and coach browsing. Emails hidden, sending off.</span></p><p style="font:800 40px var(--disp);margin:8px 0">$1,000<span class="muted" style="font-size:18px"> / year</span></p><button class="btn" data-pay>Start membership</button>`;
+  const p = $('#portal'); if (p) p.onclick = async () => { try { location.href = (await api('portal')).url; } catch (e) { toast(e.message); } };
+}
+$('#out').onclick = async () => { await api('logout'); location.href = '/'; };
+$('#del').onclick = async () => { if (!confirmDelete()) return; try { await api('deleteAccount', { password: $('#delpw').value }); location.href = '/'; } catch (e) { toast(e.message); } };
+function confirmDelete() { return $('#delpw').value.length > 0; }
+boot();
+</script>
+</body></html>

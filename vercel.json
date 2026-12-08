@@ -29,12 +29,19 @@
   "functions": {
     "api/funnel.js": {
       "includeFiles": "{offer,privacy,terms}.html"
+    },
+    "api/sb-scrape.js": {
+      "maxDuration": 300
     }
   },
   "crons": [
     {
       "path": "/api/cron",
       "schedule": "0 13 * * *"
+    },
+    {
+      "path": "/api/sb-scrape?cron=1",
+      "schedule": "0 10 * * 1"
     }
   ]
 }

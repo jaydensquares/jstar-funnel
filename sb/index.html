@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scoutbound · Email every college coach. See who's interested.</title>
+<meta name="description" content="Every football and basketball coach at D1, D2, D3 and NAIA schools. Build your recruiting profile, email coaches in minutes, and see who opens it and watches your film. $1,000 a year.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/sb/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/sb/sb.css">
+<style>
+header{position:sticky;top:0;z-index:10;background:rgba(11,31,75,.97);color:#fff;backdrop-filter:blur(6px)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+header nav{display:flex;gap:22px;align-items:center;white-space:nowrap}
+header{border-bottom:3px solid var(--lime)}header nav a{color:#d7e6de;text-decoration:none;font-size:14px;font-weight:500}header nav a:hover{color:#fff}
+.hero{background:var(--green);color:#fff;padding:72px 0 0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+.hero .shot{border-radius:12px;margin-bottom:64px}
+.hero h1{font:800 clamp(46px,6.4vw,82px)/.92 var(--disp);text-transform:uppercase;letter-spacing:-.005em}
+.hero h1 em{font-style:normal;color:var(--lime)}
+.hero p.lead{font-size:18px;color:#cdd6ea;max-width:520px;margin:22px 0 28px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:56px}
+.hero .btn.ghost{color:#fff;border-color:#4a5f93}.hero .btn.ghost:hover{background:#17357a}
+.facts{display:flex;gap:34px;margin:0 0 64px;flex-wrap:wrap}.facts b{display:block;font:800 34px var(--disp);color:#fff}.facts span{font-size:13px;color:#9fb0d4}
+/* product shot */
+.shot{background:#fff;color:var(--ink);border-radius:12px 12px 0 0;box-shadow:0 30px 60px rgba(0,0,0,.35);overflow:hidden;font-size:12.5px}
+.shot .bar{display:flex;gap:6px;padding:10px 12px;background:#eef1f7;border-bottom:1px solid var(--line)}.shot .bar i{width:9px;height:9px;border-radius:50%;background:#cfd6e4}
+.shot .filters{display:flex;gap:6px;padding:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-weight:600;color:var(--ink2)}.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.shot table{width:100%;border-collapse:collapse}.shot td,.shot th{padding:8px 12px;border-bottom:1px solid #eef1f6;text-align:left;white-space:nowrap}
+.shot th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:600}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+section{padding:88px 0}
+.kicker{font:700 14px var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--green2);margin-bottom:10px}
+h2.big{font:800 clamp(34px,4.4vw,52px)/1 var(--disp);text-transform:uppercase;max-width:760px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:64px}
+.split h3{font:700 28px/1.05 var(--disp);text-transform:uppercase;margin-bottom:12px}.split p{color:var(--ink2);margin:0 0 12px}
+.split ul{padding-left:18px;color:var(--ink2);margin:0}.split li{margin:6px 0}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:22px}
+.mail{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;font-size:14px}
+.mail .h{color:var(--mute);font-size:12.5px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.mail mark{background:#ffe1e3;padding:0 3px;border-radius:3px}
+.track{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.track td{padding:10px 12px;border-bottom:1px solid #eef1f6}.track tr:last-child td{border:0}
+.pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:#eef1f7;color:var(--ink2)}
+.pill.g{background:#e6ecfa;color:var(--ok)}.pill.l{background:#fde4e6;color:#b4232f}
+.cmp{width:100%;border-collapse:collapse;margin-top:36px;font-size:15px}
+.cmp th,.cmp td{padding:14px 16px;border-bottom:1px solid var(--line);text-align:left}.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.cmp td:nth-child(2){background:#f1f4fb;font-weight:600}
+.price{background:var(--green);color:#fff}
+.price .box{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.price .amt{font:800 96px/.9 var(--disp)}.price .amt small{font-size:28px;color:#9fb0d4}
+.price ul{list-style:none;padding:0;margin:0}.price li{padding:10px 0;border-bottom:1px solid #25407e;color:#dfe6f5}.price li:before{content:'✓';color:var(--lime);font-weight:700;margin-right:10px}
+.faq{max-width:780px}.faq details{border-bottom:1px solid var(--line);padding:18px 0}.faq summary{font-weight:600;cursor:pointer;font-size:16px}.faq p{color:var(--ink2);margin:10px 0 0}
+footer{padding:36px 0;color:var(--mute);font-size:13px;border-top:1px solid var(--line)}footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}footer a{color:var(--mute)}
+@media(max-width:900px){header nav{gap:14px}.logo{font-size:20px}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.facts b{font-size:28px}.facts span{font-size:12px}.hero .wrap,.split,.price .box{grid-template-columns:1fr}.hero{padding-top:44px}header nav a.hide{display:none}.shot{display:none}.split{gap:28px}.facts{margin-bottom:44px}}
+</style>
+</head><body>
+<header><div class="wrap"><a class="logo" href="/"><i></i><span>Scout<b>bound</b></span></a>
+<nav><a class="hide" href="#how">How it works</a><a class="hide" href="#pricing">Pricing</a><a href="/login">Log in</a><a class="btn lime sm" href="/signup">Start free</a></nav></div></header>
+
+<div class="hero"><div class="wrap">
+  <div>
+    <h1>Get on every college coach's <em>radar.</em></h1>
+    <p class="lead">Every football and basketball coach at D1, D2, D3 and NAIA schools in one list. Build your recruiting profile, email the right coaches in minutes, and see who opens it and watches your film.</p>
+    <div class="ctas"><a class="btn lime" href="/signup">Build your profile free</a><a class="btn ghost" href="#how">See how it works</a></div>
+    <div class="facts"><div><b id="fCoaches">Every</b><span>coach emails, from public staff pages</span></div><div><b>4</b><span>levels: D1, D2, D3, NAIA</span></div><div><b>3</b><span>sports: football, men's &amp; women's hoops</span></div></div>
+  </div>
+  <div class="shot" aria-hidden="true">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="filters"><span class="chip on">Football</span><span class="chip on">D2</span><span class="chip on">NAIA</span><span class="chip">TX, OK, LA</span><span class="chip on">QB coaches</span></div>
+    <table><tr><th></th><th>School</th><th>Coach</th><th>Status</th></tr>
+    <tr><td>☑</td><td>Angelo State · D2</td><td>QBs / Pass Game Coord.</td><td><span class="dot" style="background:#17357a"></span>Watched film</td></tr>
+    <tr><td>☑</td><td>Texas Wesleyan · NAIA</td><td>Offensive Coordinator</td><td><span class="dot" style="background:#e63946"></span>Opened 3×</td></tr>
+    <tr><td>☑</td><td>Tarleton State · D1</td><td>Quarterbacks Coach</td><td><span class="dot" style="background:#e63946"></span>Opened</td></tr>
+    <tr><td>☑</td><td>Ouachita Baptist · D2</td><td>Head Coach</td><td><span class="dot" style="background:#cfd6e4"></span>Sent</td></tr>
+    <tr><td>☐</td><td>Southwestern Assemblies · NAIA</td><td>Recruiting Coord.</td><td class="muted">Not sent</td></tr>
+    <tr><td>☐</td><td>East Texas A&amp;M · D2</td><td>Quarterbacks Coach</td><td class="muted">Not sent</td></tr></table>
+  </div>
+</div></div>
+
+<section id="how"><div class="wrap">
+  <div class="kicker">How it works</div>
+  <h2 class="big">Most recruits never get seen because coaches never hear from them.</h2>
+  <div class="split">
+    <div><h3>1. One profile coaches actually open</h3><p>Film, measurables, stats, GPA, your high school coach as a reference. One link that looks right on a coach's phone.</p><ul><li>Hudl or YouTube film right at the top</li><li>Height, weight, 40, vertical, wingspan</li><li>Grades and test scores up front (coaches check)</li></ul></div>
+    <div class="panel"><div class="mail" style="padding:20px"><div style="font:800 30px var(--disp);text-transform:uppercase">Marcus Hill</div><div class="muted" style="margin-bottom:14px">2027 · QB · Lakeview HS · Frisco, TX</div><div class="grid3" style="gap:10px;font-size:13px"><div><b style="font-size:20px">6'2"</b><br><span class="muted">Height</span></div><div><b style="font-size:20px">4.71</b><br><span class="muted">40 yd</span></div><div><b style="font-size:20px">3.8</b><br><span class="muted">GPA</span></div></div><div style="margin-top:14px;height:120px;border-radius:8px;background:#0c1424;display:grid;place-items:center;color:#fff">▶ Junior season highlights</div></div></div>
+  </div>
+  <div class="split">
+    <div class="panel"><div class="mail"><div class="h">To: Quarterbacks Coach, Angelo State<br>Subject: 2027 QB | Marcus Hill | Frisco, TX | 3.8 GPA</div><mark>Coach Smith</mark>, my name is Marcus Hill, a 2027 quarterback at Lakeview HS in Frisco, TX. I've followed what <mark>Angelo State</mark> does with the quick passing game and think I'd fit it…<br><br><span class="muted">[View my recruiting profile &amp; film]</span></div></div>
+    <div><h3>2. Email the right coaches in minutes</h3><p>Filter by sport, level, state, conference and position coach. Pick 40 schools. Scoutbound writes the first email from your profile and personalizes each one with the coach's name and school.</p><ul><li>Goes to the position coach, not a general inbox</li><li>Replies come straight to your email</li><li>Daily limit keeps you out of spam folders</li></ul></div>
+  </div>
+  <div class="split">
+    <div><h3>3. See who's interested</h3><p>Know which coaches opened your email and which ones clicked your film. Follow up with the ones who looked. Track visits, offers and commits in one place.</p></div>
+    <table class="track"><tr><td><b>Angelo State</b><br><span class="muted">QB Coach</span></td><td><span class="pill g">Watched film 2×</span></td></tr><tr><td><b>Texas Wesleyan</b><br><span class="muted">Off. Coordinator</span></td><td><span class="pill l">Opened 3×</span></td></tr><tr><td><b>Midwestern State</b><br><span class="muted">Head Coach</span></td><td><span class="pill g">Interested · camp invite</span></td></tr><tr><td><b>Ouachita Baptist</b><br><span class="muted">QB Coach</span></td><td><span class="pill">Sent</span></td></tr></table>
+  </div>
+</div></section>
+
+<section style="background:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
+  <div class="kicker">Compare</div><h2 class="big">Same reach. A fraction of the price.</h2>
+  <table class="cmp"><tr><th></th><th>Scoutbound</th><th>Big recruiting services</th><th>Doing it yourself</th></tr>
+  <tr><td>Cost</td><td>$1,000 / year</td><td>Often several thousand dollars</td><td>Free, but weeks of work</td></tr>
+  <tr><td>Coach emails (D1, D2, D3, NAIA)</td><td>Every football &amp; basketball staff</td><td>Yes</td><td>Look up each school by hand</td></tr>
+  <tr><td>Who opened, who watched film</td><td>Yes</td><td>Varies by package</td><td>No</td></tr>
+  <tr><td>AI writes your emails</td><td>Yes</td><td>No</td><td>No</td></tr>
+  <tr><td>Sales calls to upgrade</td><td>None</td><td>Common</td><td>None</td></tr></table>
+</div></section>
+
+<section class="price" id="pricing"><div class="wrap box">
+  <div><div class="kicker" style="color:var(--lime)">Pricing</div><div class="amt">$1,000<small> / year</small></div><p style="color:#cdd6ea;max-width:420px">One price, everything included. Build your profile and browse coaches free. Pay when you're ready to start emailing.</p><a class="btn lime" href="/signup">Start free</a></div>
+  <ul><li>Every football &amp; basketball coach, D1 to NAIA</li><li>Public recruiting profile with film</li><li>AI-written, personalized coach emails</li><li>Up to 40 coach emails a day</li><li>Open and film-view tracking</li><li>Recruiting tracker: visits, offers, commits</li></ul>
+</div></section>
+
+<section><div class="wrap faq">
+  <div class="kicker">Questions</div><h2 class="big" style="margin-bottom:20px">FAQ</h2>
+  <details><summary>Where do the coach emails come from?</summary><p>From each school's public athletics staff directory and coaching staff pages. We re-check every school every two weeks so new hires show up.</p></details>
+  <details><summary>Is it OK to email college coaches?</summary><p>Yes. NCAA contact rules limit when coaches can reach out to you, but athletes and parents can email coaches at any time. Coaches expect it, and a short, clear email with film is exactly what they want.</p></details>
+  <details><summary>Who should sign up, the athlete or the parent?</summary><p>Either. Pick "I'm a parent" and the emails are written from you about your athlete. Replies go to whichever email you choose.</p></details>
+  <details><summary>Can coaches opt out?</summary><p>Yes. Every email has an opt-out link, and coaches who use it are removed for every Scoutbound athlete.</p></details>
+  <details><summary>Can I cancel?</summary><p>Yes, any time from your account. You keep access until the end of the year you paid for.</p></details>
+</div></section>
+
+<footer><div class="wrap"><span>© <span id="yr"></span> Scoutbound</span><span><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/login">Log in</a></span></div></footer>
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+fetch('/api/sb-scrape').then(r => r.json()).then(j => { const n = Object.values(j.divisions || {}).reduce((a, d) => a + (d.fb || 0) + (d.mbb || 0) + (d.wbb || 0) + (d.bb || 0), 0); if (n > 1000) document.getElementById('fCoaches').textContent = (Math.floor(n / 100) * 100).toLocaleString() + '+'; }).catch(() => {});
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body></html>
