@@ -8,6 +8,7 @@ import { LISTS, wikitext, parseList, wikiPages, websiteOf, scrapeSchool } from '
 import { pinMatches } from '../lib/pin.js';
 
 export const maxDuration = 300;
+const PARSER = 2; // bump when the parser improves: schools that found nothing get checked again
 const STEP_MS = 45000, PAR = 8, FRESH = 14 * 864e5, LIST_FRESH = 30 * 864e5;
 const tok = b => crypto.createHmac('sha256', process.env.SESSION_SECRET || 'x').update('sbstep:' + b).digest('hex').slice(0, 32);
 const bucket = () => Math.floor(Date.now() / 3e5);
@@ -57,7 +58,8 @@ async function step(origin) {
   if (!db.schools.length || Date.now() - (db.built || 0) > LIST_FRESH) db = await discover(db, log);
   if (db.schools.some(s => s.site === undefined)) await resolveSites(db, until - 5000, log);
   // scrape schools that are due
-  const due = db.schools.filter(s => s.site && (!s.at || Date.now() - s.at > FRESH)).sort((a, b) => (a.at || 0) - (b.at || 0));
+  const isDue = s => s.site && (!s.at || Date.now() - s.at > FRESH || (s.st !== 'ok' && (s.v || 1) < PARSER));
+  const due = db.schools.filter(isDue).sort((a, b) => (a.at || 0) - (b.at || 0));
   let done = 0, i = 0;
   const worker = async () => {
     while (i < due.length && Date.now() < until - 12000) {
@@ -65,7 +67,7 @@ async function step(origin) {
       try {
         const r = await scrapeSchool(s.site);
         s.coaches = r.coaches.length || !s.coaches?.length ? r.coaches : s.coaches; // a failed re-check keeps old data
-        Object.assign(s, { dir: r.dir, st: r.st, at: Date.now() });
+        Object.assign(s, { dir: r.dir, st: r.st, dx: r.dx, v: PARSER, at: Date.now() });
       } catch (e) { Object.assign(s, { st: 'error', at: Date.now() }); }
       done++;
     }
@@ -73,7 +75,7 @@ async function step(origin) {
   await Promise.all(Array.from({ length: PAR }, worker));
   db.updatedAt = Date.now();
   await putDoc('sb/db', db, { keep: 2 });
-  const left = db.schools.filter(s => s.site === undefined || (s.site && (!s.at || Date.now() - s.at > FRESH))).length;
+  const left = db.schools.filter(s => s.site === undefined || isDue(s)).length;
   log.push(`scraped ${done}, left ${left}`);
   await putDoc('sb/scrape-log', { at: Date.now(), log, left, coaches: db.schools.reduce((n, s) => n + (s.coaches?.length || 0), 0) }, { keep: 1 });
   if (left > 0) {
@@ -99,6 +101,11 @@ export default async function handler(req, res) {
     if (lock?.at && Date.now() - lock.at < 180000) return res.status(200).json({ ok: true, running: true });
     waitUntil(step(origin).catch(e => console.error('sb step', e)));
     return res.status(202).json({ ok: true, started: true });
+  }
+  if (q.sample) { // diagnostics: schools by status, without coach contact details
+    const db = await loadDb();
+    const pick = db.schools.filter(s => !q.st || s.st === q.st).slice(Number(q.from) || 0, (Number(q.from) || 0) + 25);
+    return res.status(200).json(pick.map(s => ({ name: s.name, div: s.div, state: s.state, team: s.team, site: s.site, st: s.st, n: s.coaches?.length || 0, dx: s.dx })));
   }
   // public progress (counts only)
   const [db, lg] = await Promise.all([loadDb(), getDoc('sb/scrape-log').catch(() => null)]);
