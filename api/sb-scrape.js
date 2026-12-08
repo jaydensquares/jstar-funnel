@@ -8,7 +8,7 @@ import { LISTS, wikitext, parseList, wikiPages, websiteOf, wikidataSites, search
 import { pinMatches } from '../lib/pin.js';
 
 export const maxDuration = 300;
-const PARSER = 4, SITES = 4; // bump when the parser improves: schools that found nothing get checked again
+const PARSER = 4, SITES = 5; // bump when the parser improves: schools that found nothing get checked again
 const STEP_MS = 40000, PAR = 10, FRESH = 14 * 864e5, LIST_FRESH = 30 * 864e5;
 const tok = b => crypto.createHmac('sha256', process.env.SESSION_SECRET || 'x').update('sbstep:' + b).digest('hex').slice(0, 32);
 const bucket = () => Math.floor(Date.now() / 3e5);
@@ -35,8 +35,8 @@ async function discover(db, log) {
 async function resolveSites(db, until, log) {
   // 0) schools with only a nickname: find the athletics article by search
   const srch = db.schools.filter(s => s.site === undefined && !s.team && s.nick && !s.searched);
-  for (let i = 0; i < srch.length && Date.now() < until - 15000; i += 10) {
-    await Promise.all(srch.slice(i, i + 10).map(async s => { s.team = await searchTeam(s.name, s.nick).catch(() => null); s.searched = true; }));
+  for (let i = 0; i < srch.length && Date.now() < until - 15000; i += 5) {
+    await Promise.all(srch.slice(i, i + 5).map(async s => { const t = await searchTeam(s.name, s.nick).catch(() => undefined); if (t !== undefined) { s.team = t; s.searched = true; } }));
   }
   if (srch.some(s => !s.searched)) return;
   // 1) athletics team articles  2) for the rest, the school article
@@ -45,6 +45,7 @@ async function resolveSites(db, until, log) {
     for (let i = 0; i < todo.length && Date.now() < until; i += 50) {
       const batch = todo.slice(i, i + 50);
       const pages = await wikiPages(batch.map(s => s[field]));
+      if (!Object.keys(pages).length) { log.push(`wikipedia lookup failed (${field})`); return; } // try again next step
       const need = batch.map(s => pages[s[field]]).filter(pg => pg && !websiteOf(pg) && pg.qid).map(pg => pg.qid);
       const wd = need.length ? await wikidataSites([...new Set(need)]) : {};
       for (const s of batch) {

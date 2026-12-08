@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scoutbound</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="icon" href="/sb/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/sb/sb.css"><script src="/sb/sb.js"></script>
+<link rel="icon" href="/sb/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/sb/sb.css"><script src="/sb/sb.js"></script><script src="/sb/tour.js"></script>
 <style>
 body{background:#f3f5fa}
 .top{background:var(--green);color:#fff;border-bottom:3px solid var(--lime)}.top .wrap{display:flex;align-items:center;gap:28px;height:58px;max-width:1280px}
@@ -39,11 +39,12 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px}
 .st{font-size:12.5px;padding:4px 6px;width:auto}
 .empty{padding:48px 20px;text-align:center;color:var(--mute)}
 .formcols{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
+@media(max-width:760px){.top .wrap{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:8px;gap:8px}.tabs{order:3;flex-basis:100%;overflow-x:auto}#tourBtn{margin-left:auto;height:32px}.t{min-width:660px}.ph h1{font-size:28px}}
 @media(max-width:900px){.layout,.formcols{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.tabs a{padding:8px 7px}.who{display:none}.top .wrap{gap:12px}}
 </style>
 </head><body>
 <div class="top"><div class="wrap"><a class="logo" href="/app" style="color:#fff"><i></i><span>Scout<b>bound</b></span></a>
-<nav class="tabs"><a href="#profile" data-t="profile">Profile</a><a href="#coaches" data-t="coaches">Coaches</a><a href="#outreach" data-t="outreach">Tracker</a><a href="#account" data-t="account">Account</a></nav><span class="who" id="who"></span></div></div>
+<nav class="tabs"><a href="#profile" data-t="profile">Profile</a><a href="#coaches" data-t="coaches">Coaches</a><a href="#outreach" data-t="outreach">Tracker</a><a href="#account" data-t="account">Account</a></nav><button class="btn ghost sm" id="tourBtn" style="color:#fff;border-color:#3c4a6b">Take the tour</button><span class="who" id="who"></span></div></div>
 <main><div class="wrap">
 
 <!-- PROFILE -->
@@ -150,7 +151,9 @@ async function boot() {
   if (new URLSearchParams(location.search).get('paid')) { toast('Membership active. Welcome in.'); history.replaceState(null, '', '/app' + location.hash); }
   if (!location.hash) location.hash = ME.athlete.first && ME.athlete.position ? '#coaches' : '#profile';
   go();
+  maybeTour();
 }
+$('#tourBtn').onclick = () => startTour();
 
 /* ── Profile ── */
 const yr = new Date().getFullYear();
