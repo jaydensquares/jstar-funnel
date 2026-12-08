@@ -4,11 +4,11 @@
 import crypto from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
 import { getDoc, putDoc } from '../lib/db.js';
-import { LISTS, wikitext, parseList, wikiPages, websiteOf, scrapeSchool } from '../lib/sb/scrape.js';
+import { LISTS, wikitext, parseList, wikiPages, websiteOf, wikidataSites, scrapeSchool } from '../lib/sb/scrape.js';
 import { pinMatches } from '../lib/pin.js';
 
 export const maxDuration = 300;
-const PARSER = 2, SITES = 2; // bump when the parser improves: schools that found nothing get checked again
+const PARSER = 3, SITES = 3; // bump when the parser improves: schools that found nothing get checked again
 const STEP_MS = 40000, PAR = 10, FRESH = 14 * 864e5, LIST_FRESH = 30 * 864e5;
 const tok = b => crypto.createHmac('sha256', process.env.SESSION_SECRET || 'x').update('sbstep:' + b).digest('hex').slice(0, 32);
 const bucket = () => Math.floor(Date.now() / 3e5);
@@ -39,8 +39,11 @@ async function resolveSites(db, until, log) {
     for (let i = 0; i < todo.length && Date.now() < until; i += 50) {
       const batch = todo.slice(i, i + 50);
       const pages = await wikiPages(batch.map(s => s[field]));
+      const need = batch.map(s => pages[s[field]]).filter(pg => pg && !websiteOf(pg) && pg.qid).map(pg => pg.qid);
+      const wd = need.length ? await wikidataSites([...new Set(need)]) : {};
       for (const s of batch) {
-        const site = websiteOf(pages[s[field]] || '');
+        const pg = pages[s[field]];
+        const site = websiteOf(pg || '') || (pg?.qid && wd[pg.qid]) || null;
         if (field === 'team') { s.triedTeam = true; if (site) s.site = site; }
         else s.site = site || null;
       }
