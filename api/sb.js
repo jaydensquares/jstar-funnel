@@ -4,6 +4,7 @@ import { getDoc, putDoc, newId, listDocs } from '../lib/db.js';
 import { sha, sendPlainEmail } from '../lib/auth.js';
 import { stripe, stripeReady } from '../lib/sb/stripe.js';
 import { refCoupon, REF_CAP } from '../lib/sb/billing.js';
+import { savePhoto, readPhoto, deletePhotos } from '../lib/sb/photo.js';
 import { pinMatches } from '../lib/pin.js';
 import { me, cookie, clear, getUser, saveUser, byEmail, bySlug, createUser, checkPassword, hashPassword, isPaid, publicMe, claimSlug, coachRows, bust, mask, search, hmac, today, sentToday, TIERS, PRICE_KEYS, refCodeFor, byRef, REF_CREDIT, ATH_SPORTS, tierOf, plan, sportsOf } from '../lib/sb/core.js';
 
@@ -131,6 +132,13 @@ export default async function handler(req, res) {
         }
         return;
       }
+      if (q.a === 'photo') { // uploaded profile photo; ?v= changes on every upload, so it can be cached for good
+        const img = await readPhoto(str(q.u, 40));
+        if (!img) return res.status(404).end();
+        res.setHeader('Content-Type', 'image/jpeg');
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        return res.status(200).send(img);
+      }
       if (q.a === 'profile') {
         const u = await bySlug(str(q.slug, 40));
         if (!u || u.athlete?.hidden) return res.status(404).json({ error: 'Profile not found.' });
@@ -246,6 +254,17 @@ export default async function handler(req, res) {
     if (b.a === 'me') {
       const c = await coachRows();
       return res.status(200).json({ me: publicMe(u), db: { coaches: c.rows.length, updatedAt: c.updatedAt } });
+    }
+    if (b.a === 'uploadPhoto') {
+      const v = await savePhoto(u.id, b.data);
+      u = await saveUser({ ...u, athlete: { ...(u.athlete || {}), photo: `${o}/api/sb?a=photo&u=${u.id}&v=${v}` } });
+      return res.status(200).json({ me: publicMe(u) });
+    }
+    if (b.a === 'removePhoto') {
+      await deletePhotos(u.id);
+      const { photo, ...athlete } = u.athlete || {};
+      u = await saveUser({ ...u, athlete });
+      return res.status(200).json({ me: publicMe(u) });
     }
     if (b.a === 'saveProfile') {
       const athlete = cleanAthlete(b.athlete);
@@ -399,6 +418,7 @@ BODY:
       if (!checkPassword(String(b.password || ''), u.pw)) return res.status(401).json({ error: 'Wrong password.' });
       if (u.slug) await putDoc(`sb/idx/slug/${u.slug}`, { uid: null }, { keep: 1 });
       await putDoc(`sb/idx/email/${sha(u.email)}`, { uid: null }, { keep: 1 });
+      await deletePhotos(u.id);
       await saveUser({ id: u.id, deleted: Date.now(), email: '', pw: '', athlete: {} });
       res.setHeader('Set-Cookie', clear());
       return res.status(200).json({ ok: true });

@@ -59,7 +59,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px}
   <div class="formcols"><form class="card" id="pf" onsubmit="return false">
     <div class="sec">The athlete</div>
     <div class="grid3"><div class="field"><label>First name</label><input name="first"></div><div class="field"><label>Last name</label><input name="last"></div><div class="field"><label>Class of</label><select name="gradYear"></select></div></div>
-    <div class="grid3"><div class="field"><label>Sport</label><select name="sport"><option value="fb">Football</option><option value="mbb">Men's basketball</option><option value="wbb">Women's basketball</option><option value="bsb">Baseball</option><option value="sb">Softball</option><option value="msoc">Men's soccer</option><option value="wsoc">Women's soccer</option></select></div><div class="field"><label>Position(s)</label><input name="position" placeholder="QB / ATH"></div><div class="field"><label>Photo URL <span class="muted">(optional)</span></label><input name="photo" placeholder="https://…"></div></div>
+    <div class="grid3"><div class="field"><label>Sport</label><select name="sport"><option value="fb">Football</option><option value="mbb">Men's basketball</option><option value="wbb">Women's basketball</option><option value="bsb">Baseball</option><option value="sb">Softball</option><option value="msoc">Men's soccer</option><option value="wsoc">Women's soccer</option></select></div><div class="field"><label>Position(s)</label><input name="position" placeholder="QB / ATH"></div><div class="field"><label>Profile photo <span class="muted">(optional)</span></label><input type="hidden" name="photo"><div style="display:flex;gap:10px;align-items:center"><div id="phPrev" style="width:52px;height:52px;border-radius:10px;background:#17357a center/cover;flex:none"></div><label class="btn sm ghost" style="margin:0;cursor:pointer">Upload<input type="file" id="phFile" accept="image/*" hidden></label><button type="button" class="btn sm ghost" id="phDel" hidden>Remove</button></div></div></div>
     <div class="grid3"><div class="field"><label>High school</label><input name="school"></div><div class="field"><label>City</label><input name="city"></div><div class="field"><label>State</label><input name="state" maxlength="2" placeholder="TX"></div></div>
     <div class="field"><label>Club / AAU / 7v7 team <span class="muted">(optional)</span></label><input name="club"></div>
     <div class="sec">Measurables</div>
@@ -180,8 +180,29 @@ function fillProfile() {
   if (!a.contactEmail) f.contactEmail.value = ME.email;
   if (!f.sport.value) f.sport.value = 'fb';
   $('#viewPub').hidden = !ME.slug; if (ME.slug) $('#viewPub').href = '/p/' + ME.slug;
-  checklist(); sportUi();
+  checklist(); sportUi(); photoUi();
 }
+function photoUi() { const p = $('#pf').photo.value; $('#phPrev').style.backgroundImage = p ? `url("${p.replace(/"/g, '')}")` : ''; $('#phDel').hidden = !p; }
+// Resize in the browser (longest side 900px, JPEG) so phone photos upload fast and any image type works
+function toJpeg(file) {
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { const k = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.85)); };
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error('That photo type can’t be opened here. Try a JPG or PNG.')); };
+    img.src = url;
+  });
+}
+$('#phFile').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  if (!file.type.startsWith('image/')) return toast('Pick a photo file.');
+  const lbl = e.target.parentElement; lbl.style.opacity = .5;
+  try { const j = await api('uploadPhoto', { data: await toJpeg(file) }); ME = j.me; $('#pf').photo.value = ME.athlete.photo || ''; photoUi(); toast('Photo saved'); }
+  catch (x) { toast(x.message); } finally { lbl.style.opacity = ''; }
+};
+$('#phDel').onclick = async () => { try { const j = await api('removePhoto'); ME = j.me; $('#pf').photo.value = ''; photoUi(); toast('Photo removed'); } catch (x) { toast(x.message); } };
 function checklist() {
   const f = $('#pf'), v = n => f[n].value.trim();
   const items = [['Name, class & position', v('first') && v('gradYear') && v('position')], ['Highlight film', v('film')], ['Height & weight', v('height') && v('weight')], ['GPA', v('gpa')], ['Stats or honors', v('stats')], ['High school coach reference', v('coachName')]];
