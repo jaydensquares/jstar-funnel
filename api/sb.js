@@ -290,7 +290,9 @@ Return JSON only: {"subject": "...", "body": "..."}. Subject format like: "2027 
         const link = `${o}/p/${u.slug}?r=${id}`, pixel = `${o}/api/sb?a=px&u=${u.id}&o=${id}&k=${hmac(`px:${u.id}:${id}`, 16)}`;
         const sub = merge(subject, t, u), txt = merge(body, t, u);
         try {
-          await sendPlainEmail(t.email, sub, `${txt}\n\nRecruiting profile and film: ${link}\n\n—\nSent with Amped Recruiting. To stop recruiting emails from Amped Recruiting athletes: ${unsubLink(o, t.email)}`, emailHtml(txt, link, pixel, unsubLink(o, t.email), a), replyTo, from);
+          const go = () => sendPlainEmail(t.email, sub, `${txt}\n\nRecruiting profile and film: ${link}\n\n—\nSent with Amped Recruiting. To stop recruiting emails from Amped Recruiting athletes: ${unsubLink(o, t.email)}`, emailHtml(txt, link, pixel, unsubLink(o, t.email), a), replyTo, from);
+          if (sent || errors.length) await new Promise(r => setTimeout(r, 150)); // Resend allows 10 sends/sec
+          try { await go(); } catch (e) { if (!/429/.test(e.message)) throw e; await new Promise(r => setTimeout(r, 1200)); await go(); }
           out.items.unshift({ id, coachId: t.id, coach: t.name, title: t.title, school: t.school, div: t.div, state: t.state, sport: t.sport, email: t.email, subject: sub, sentAt: Date.now(), status: 'sent', opens: 0, views: 0 });
           sent++;
         } catch (e) { errors.push(t.school); console.error('sb send', e.message); }
