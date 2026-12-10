@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
 import { getDoc, putDoc } from '../lib/db.js';
 import { lastWikiErr, resetWikiErr, LISTS, wikitext, parseList, wikiPages, websiteOf, wikidataSites, searchTeam, scrapeSchool } from '../lib/sb/scrape.js';
-import { pinMatches } from '../lib/pin.js';
+import { ampedPinMatches as pinMatches } from '../lib/sb/pin.js';
 
 export const maxDuration = 300;
 const PARSER = 5, SITES = 5, SPORTSV = 3; // SPORTSV: bump to re-check every school (new sports) // bump when the parser improves: schools that found nothing get checked again
