@@ -2,7 +2,7 @@
 // POST { a: <action>, ... }   Public GETs: ?a=px (open pixel), ?a=profile, ?a=unsub, ?a=reset
 import { getDoc, putDoc, newId, listDocs } from '../lib/db.js';
 import { sha, sendPlainEmail } from '../lib/auth.js';
-import { stripe } from '../lib/stripe.js';
+import { stripe, stripeReady } from '../lib/sb/stripe.js';
 import { pinMatches } from '../lib/pin.js';
 import { me, cookie, clear, getUser, saveUser, byEmail, bySlug, createUser, checkPassword, hashPassword, isPaid, publicMe, claimSlug, coachRows, bust, mask, search, hmac, today, sentToday, TIERS, PRICE_KEYS, ATH_SPORTS, tierOf, plan, sportsOf } from '../lib/sb/core.js';
 
@@ -335,7 +335,7 @@ Return JSON only: {"subject": "...", "body": "..."}. Subject format like: "2027 
       return res.status(200).json({ ok: true, item: it });
     }
     if (b.a === 'checkout' || b.a === 'portal') {
-      if (!process.env.STRIPE_SECRET_KEY) return res.status(503).json({ error: 'Payments aren’t set up yet.' });
+      if (!stripeReady()) return res.status(503).json({ error: 'Payments aren’t set up yet.' });
       if (!u.stripeCustomerId) {
         const cu = await stripe('POST', 'customers', { email: u.email, name: u.name, 'metadata[app]': 'sb', 'metadata[sbuid]': u.id });
         u = await saveUser({ ...u, stripeCustomerId: cu.id });
