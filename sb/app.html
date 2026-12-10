@@ -328,11 +328,11 @@ function renderAccount() {
   $('#acct').innerHTML = `${esc(ME.name)}<br><span class="muted">${esc(ME.email)} · ${ME.role === 'parent' ? 'Parent account' : 'Athlete account'}</span>`;
   const T = ME.tiers, cur = ME.tier;
   $('#plan').innerHTML = ME.paid
-    ? `<p style="margin:0"><b>${esc(ME.plan.name)}</b> · <span class="muted">${ME.comp ? 'Complimentary' : ME.cancelAt ? 'Ends ' + new Date(ME.cancelAt).toLocaleDateString() : 'Renews monthly'}</span>${ME.hasBilling && !ME.comp ? ' · <a href="#" id="portal">Billing &amp; cancel</a>' : ''}</p>`
+    ? `<p style="margin:0"><b>${esc(ME.plan.name)}</b> · <span class="muted">${ME.comp ? 'Complimentary' : ME.cancelAt ? 'Ends ' + new Date(ME.cancelAt).toLocaleDateString() : ME.trialEnd ? 'Free trial · first charge ' + new Date(ME.trialEnd).toLocaleDateString() : 'Renews monthly'}</span>${ME.hasBilling && !ME.comp ? ' · <a href="#" id="portal">Billing &amp; cancel</a>' : ''}</p>`
     : `<p style="margin:0"><b>Free</b> · <span class="muted">Build your profile, browse coaches (emails hidden).</span></p>`;
   $('#plans').innerHTML = ['starter', 'pro', 'max'].map(k => { const t = T[k];
-    const btn = cur === k ? '<button class="btn ghost" disabled>Current plan</button>' : ME.comp ? '' : `<button class="btn${k === 'pro' ? '' : ' ghost'}" data-tier="${k}">${ME.paid ? (t.price > ME.plan.price ? 'Upgrade' : 'Switch') : 'Choose ' + t.name}</button>`;
-    return `<div class="pl ${cur === k ? 'cur' : ''}"><h3>${t.name}</h3><div class="pr">$${t.price}<small> / month</small></div><div class="muted" style="font-size:13px;min-height:18px">${t.setup ? `+ $${t.setup} one-time setup` : 'No setup fee'}</div><ul>${FEAT(t).map(([l, ok]) => `<li class="${ok ? '' : 'no'}">${ok ? '✓' : '✕'} ${l}</li>`).join('')}</ul>${btn}</div>`; }).join('');
+    const btn = cur === k ? '<button class="btn ghost" disabled>Current plan</button>' : ME.comp ? '' : `<button class="btn${k === 'pro' ? '' : ' ghost'}" data-tier="${k}">${ME.paid ? (t.price > ME.plan.price ? 'Upgrade' : 'Switch') : t.trial && ME.trialEligible ? `Start ${t.trial}-day free trial` : 'Choose ' + t.name}</button>`;
+    return `<div class="pl ${cur === k ? 'cur' : ''}"><h3>${t.name}</h3><div class="pr">$${t.price}<small> / month</small></div><div class="muted" style="font-size:13px;min-height:18px">${t.setup ? `+ $${t.setup} one-time setup` : t.trial && ME.trialEligible ? `${t.trial}-day free trial (5 emails/day) · no setup fee` : 'No setup fee'}</div><ul>${FEAT(t).map(([l, ok]) => `<li class="${ok ? '' : 'no'}">${ok ? '✓' : '✕'} ${l}</li>`).join('')}</ul>${btn}</div>`; }).join('');
   $$('#plans [data-tier]').forEach(b => b.onclick = () => choose(b.dataset.tier));
   const p = $('#portal'); if (p) p.onclick = async e => { e.preventDefault(); try { location.href = (await api('portal')).url; } catch (x) { toast(x.message); } };
   // sports

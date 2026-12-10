@@ -6,7 +6,7 @@ import { stripe, stripeReady } from '../lib/sb/stripe.js';
 import { refCoupon, REF_CAP } from '../lib/sb/billing.js';
 import { savePhoto, readPhoto, deletePhotos } from '../lib/sb/photo.js';
 import { pinMatches } from '../lib/pin.js';
-import { me, cookie, clear, getUser, saveUser, byEmail, bySlug, createUser, checkPassword, hashPassword, isPaid, publicMe, claimSlug, coachRows, bust, mask, search, hmac, today, sentToday, TIERS, PRICE_KEYS, refCodeFor, byRef, REF_CREDIT, ATH_SPORTS, tierOf, plan, sportsOf } from '../lib/sb/core.js';
+import { me, cookie, clear, getUser, saveUser, byEmail, bySlug, createUser, checkPassword, hashPassword, isPaid, publicMe, claimSlug, coachRows, bust, mask, search, hmac, today, sentToday, TIERS, PRICE_KEYS, refCodeFor, byRef, REF_CREDIT, ATH_SPORTS, tierOf, plan, sportsOf, dailyOf, onTrial, TRIAL_DAILY } from '../lib/sb/core.js';
 
 export const maxDuration = 60;
 const str = (v, n = 200) => String(v ?? '').trim().slice(0, n);
@@ -312,13 +312,14 @@ BODY:
     }
     if (b.a === 'send') {
       if (!isPaid(u)) return res.status(402).json({ error: 'Pick a plan to email coaches.' });
-      const DAILY = plan(u).daily;
+      const DAILY = dailyOf(u);
       const a = u.athlete || {};
       if (!u.slug || !a.first) return res.status(400).json({ error: 'Save your profile first so coaches have something to look at.' });
       const subject = str(b.subject, 150), body = str(b.body, 5000);
       if (!subject || body.length < 40) return res.status(400).json({ error: 'Write a subject and a message first.' });
       const ids = [...new Set([].concat(b.ids || []).map(x => str(x, 20)))].slice(0, 100);
       const left = DAILY - sentToday(u);
+      if (left <= 0 && onTrial(u)) return res.status(429).json({ error: `During your free trial you can email ${TRIAL_DAILY} coaches a day. More tomorrow, and your full ${plan(u).daily} a day starts when the trial ends.` });
       if (left <= 0) return res.status(429).json({ error: `You've sent your ${DAILY} emails for today on ${plan(u).name}. More tomorrow${tierOf(u) === 'starter' ? ', or upgrade to Pro for 15 a day' : tierOf(u) === 'pro' ? ', or upgrade to Max for 50 a day' : ''}.` });
       const c = await coachRows();
       const out = await getOut(u.id);
@@ -408,8 +409,12 @@ BODY:
         success_url: `${o}/app?paid=1#coaches`, cancel_url: `${o}/app#account`, client_reference_id: u.id, allow_promotion_codes: 'true',
         'metadata[app]': 'sb', 'metadata[sbuid]': u.id, 'metadata[tier]': tier, 'subscription_data[metadata][app]': 'sb', 'subscription_data[metadata][sbuid]': u.id, 'subscription_data[metadata][tier]': tier,
       };
-      // Referred friend's first payment: $25 off (Stripe allows a coupon or promo codes, not both)
-      if (u.referredBy && !u.paidUntil) { params['discounts[0][coupon]'] = await refCoupon(); delete params.allow_promotion_codes; }
+      // Free trial: Pro and Max, once per account, never for anyone who has paid before. Card is collected now, charged when the trial ends.
+      const trial = TIERS[tier].trial && !u.trialUsed && !u.paidUntil ? TIERS[tier].trial : 0;
+      if (trial) { params['subscription_data[trial_period_days]'] = String(trial); params['subscription_data[trial_settings][end_behavior][missing_payment_method]'] = 'cancel'; params.payment_method_collection = 'always'; params['metadata[trial]'] = String(trial); }
+      // Referred friend's first payment: $25 off (Stripe allows a coupon or promo codes, not both).
+      // With a trial the first bill is $0, so the $25 is added as account credit when the trial starts instead (see billing.js).
+      if (u.referredBy && !u.paidUntil && !trial) { params['discounts[0][coupon]'] = await refCoupon(); delete params.allow_promotion_codes; }
       if (TIERS[tier].setup && setup && !u.setupPaid) { params['line_items[1][price]'] = setup; params['line_items[1][quantity]'] = '1'; }
       const s = await stripe('POST', 'checkout/sessions', params);
       return res.status(200).json({ url: s.url });
