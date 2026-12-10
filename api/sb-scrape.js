@@ -1,4 +1,4 @@
-// Scoutbound coach scraper. Runs in steps of ~45s; each step starts the next one until the
+// AMPED coach scraper. Runs in steps of ~45s; each step starts the next one until the
 // whole list is done. GET /api/sb-scrape?kick=1 starts a run (safe to call: one run at a time,
 // and schools checked in the last 14 days are skipped). A weekly cron also kicks it.
 import crypto from 'node:crypto';

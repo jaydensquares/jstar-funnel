@@ -1,8 +1,8 @@
-// Scoutbound guided walkthrough: spotlights each part of the app, step by step.
+// AMPED guided walkthrough: spotlights each part of the app, step by step.
 // Starts on first login; "Take the tour" replays it.
 (function () {
   const STEPS = [
-    { tab: 'profile', el: '.tabs', title: 'Welcome to Scoutbound', body: 'Quick 60-second tour. Three steps get you recruited: build your profile, email the right coaches, then follow up with the ones who look.' },
+    { tab: 'profile', el: '.tabs', title: 'Welcome to AMPED Recruiting', body: 'Quick 60-second tour. Three steps get you recruited: build your profile, email the right coaches, then follow up with the ones who look.' },
     { tab: 'profile', el: '#pf', title: '1. Build your recruiting profile', body: 'This is the page coaches see when they click your email. Name, class, position, measurables, GPA and your high school coach as a reference.' },
     { tab: 'profile', el: '#pf [name=film]', title: 'Film is everything', body: 'Paste a YouTube or Hudl link. Put your best 3 plays in the first 30 seconds. Coaches decide fast.' },
     { tab: 'profile', el: '#check', title: 'Your checklist', body: 'Turns green as you go. Profiles with film, measurables and GPA get opened way more.' },

@@ -1,4 +1,4 @@
-// Scoutbound API: accounts, athlete profile, coach search, emailing coaches, outreach tracker, billing, admin.
+// AMPED API: accounts, athlete profile, coach search, emailing coaches, outreach tracker, billing, admin.
 // POST { a: <action>, ... }   Public GETs: ?a=px (open pixel), ?a=profile, ?a=unsub, ?a=reset
 import { getDoc, putDoc, newId, listDocs } from '../lib/db.js';
 import { sha, sendPlainEmail } from '../lib/auth.js';
@@ -79,10 +79,10 @@ function merge(t, c, u) {
 const unsubLink = (o, email) => `${o}/api/sb?a=unsub&e=${Buffer.from(email).toString('base64url')}&k=${hmac('u:' + email)}`;
 function emailHtml(body, link, pixel, unsub, a) {
   const paras = esc(body).split(/\n{2,}/).map(p => `<p style="margin:0 0 14px;font:15px/1.6 -apple-system,Segoe UI,Arial,sans-serif;color:#222">${p.replace(/\n/g, '<br>')}</p>`).join('');
-  return `<div style="max-width:580px">${paras}<p style="margin:18px 0"><a href="${link}" style="display:inline-block;background:#0b1f4b;color:#fff;text-decoration:none;font:600 14px -apple-system,Segoe UI,Arial,sans-serif;padding:11px 18px;border-radius:6px">View my recruiting profile${a.film ? ' &amp; film' : ''}</a></p><p style="margin:26px 0 0;font:12px/1.5 Arial,sans-serif;color:#999">Sent with Scoutbound for ${esc([a.first, a.last].filter(Boolean).join(' '))}. Replies go straight to the family. <a href="${unsub}" style="color:#999">Don't want recruiting emails from Scoutbound athletes?</a></p><img src="${pixel}" width="1" height="1" alt="" style="display:block;border:0"></div>`;
+  return `<div style="max-width:580px">${paras}<p style="margin:18px 0"><a href="${link}" style="display:inline-block;background:#0b1f4b;color:#fff;text-decoration:none;font:600 14px -apple-system,Segoe UI,Arial,sans-serif;padding:11px 18px;border-radius:6px">View my recruiting profile${a.film ? ' &amp; film' : ''}</a></p><p style="margin:26px 0 0;font:12px/1.5 Arial,sans-serif;color:#999">Sent with AMPED for ${esc([a.first, a.last].filter(Boolean).join(' '))}. Replies go straight to the family. <a href="${unsub}" style="color:#999">Don't want recruiting emails from AMPED athletes?</a></p><img src="${pixel}" width="1" height="1" alt="" style="display:block;border:0"></div>`;
 }
 
-// The owner's own Scoutbound account (full access). Uses NOTIFY_EMAIL if set, so it's the same account as signing up with that email.
+// The owner's own AMPED account (full access). Uses NOTIFY_EMAIL if set, so it's the same account as signing up with that email.
 export async function ownerAccount() {
   const email = String(process.env.NOTIFY_EMAIL || '').split(/[,\s]+/).find(e => e.includes('@'))?.toLowerCase() || 'owner@scoutbound.app';
   let u = await byEmail(email);
@@ -95,7 +95,7 @@ export const ownerLink = () => { const x = Date.now() + 5 * 6e4; return `https:/
 async function sendReset(u, o) {
   const exp = Date.now() + 36e5, k = hmac(`r:${u.id}:${exp}:${u.pw}`, 32);
   const link = `${o}/reset?u=${u.id}&x=${exp}&k=${k}`;
-  await sendPlainEmail(u.email, 'Reset your Scoutbound password', `Reset your password (link works for 1 hour): ${link}\n\nIf you didn't ask for this, ignore this email.`, null, null, 'Scoutbound');
+  await sendPlainEmail(u.email, 'Reset your AMPED password', `Reset your password (link works for 1 hour): ${link}\n\nIf you didn't ask for this, ignore this email.`, null, null, 'AMPED Recruiting');
 }
 
 export default async function handler(req, res) {
@@ -143,7 +143,7 @@ export default async function handler(req, res) {
         const ok = email && q.k === hmac('u:' + email);
         if (ok) { const d = (await getDoc('sb/optout').catch(() => null)) || { list: [] }; const h = sha(email.toLowerCase()); if (!d.list.includes(h)) { d.list.push(h); await putDoc('sb/optout', d, { keep: 2 }); bust(); } }
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        return res.status(ok ? 200 : 400).send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scoutbound</title><body style="font-family:system-ui;max-width:480px;margin:80px auto;padding:0 20px;color:#222"><h1 style="font-size:22px">${ok ? "Done. You're off the list." : 'That link didn’t work'}</h1><p>${ok ? 'Scoutbound athletes won’t be able to email you through Scoutbound anymore. Athletes and families who already wrote you can still reply directly.' : 'Reply to the email and ask to be removed, and we’ll take care of it.'}</p></body>`);
+        return res.status(ok ? 200 : 400).send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>AMPED Recruiting</title><body style="font-family:system-ui;max-width:480px;margin:80px auto;padding:0 20px;color:#222"><h1 style="font-size:22px">${ok ? "Done. You're off the list." : 'That link didn’t work'}</h1><p>${ok ? 'AMPED athletes won’t be able to email you through AMPED anymore. Athletes and families who already wrote you can still reply directly.' : 'Reply to the email and ask to be removed, and we’ll take care of it.'}</p></body>`);
       }
       return res.status(400).json({ error: 'Unknown request.' });
     }
@@ -163,7 +163,7 @@ export default async function handler(req, res) {
       u.athlete.sport = ATH_SPORTS.includes(b.sport) ? b.sport : undefined;
       await saveUser(u);
       res.setHeader('Set-Cookie', cookie(u.id));
-      sendPlainEmail(email, 'Welcome to Scoutbound', `Welcome to Scoutbound, ${name.split(' ')[0]}.\n\n1. Fill out the recruiting profile: ${o}/app#profile\n2. Find coaches by division, state and position: ${o}/app#coaches\n3. Email them in one click and see who opens and watches your film.\n\nScoutbound`, null, null, 'Scoutbound').catch(() => {});
+      sendPlainEmail(email, 'Welcome to AMPED Recruiting', `Welcome to AMPED Recruiting, ${name.split(' ')[0]}.\n\n1. Fill out the recruiting profile: ${o}/app#profile\n2. Find coaches by division, state and position: ${o}/app#coaches\n3. Email them in one click and see who opens and watches your film.\n\nAMPED Recruiting`, null, null, 'AMPED Recruiting').catch(() => {});
       return res.status(200).json({ ok: true });
     }
     if (b.a === 'login') {
@@ -206,7 +206,7 @@ export default async function handler(req, res) {
         const status = b.status === 'approved' ? 'approved' : 'declined';
         await saveUser({ ...u, sponsor: { ...u.sponsor, status, decidedAt: Date.now() } });
         const o2 = origin(req);
-        if (status === 'approved') sendPlainEmail(u.email, "You're a Scoutbound sponsored athlete", `Good news: you're approved as a Scoutbound sponsored athlete.\n\nYou get every Max feature (3 sports, 50 coach emails a day, AI emails, film breakdowns and full tracking) for $50 a month plus the $200 setup.\n\nStart here: ${o2}/app#account\n\nThe deal: post about Scoutbound on your socials at least twice a month, tag us, and keep your Scoutbound profile link in your bio.\n\nScoutbound`, null, null, 'Scoutbound').catch(() => {});
+        if (status === 'approved') sendPlainEmail(u.email, "You're a AMPED sponsored athlete", `Good news: you're approved as a AMPED sponsored athlete.\n\nYou get every Max feature (3 sports, 50 coach emails a day, AI emails, film breakdowns and full tracking) for $50 a month plus the $200 setup.\n\nStart here: ${o2}/app#account\n\nThe deal: post about AMPED on your socials at least twice a month, tag us, and keep your AMPED profile link in your bio.\n\nAMPED Recruiting`, null, null, 'AMPED Recruiting').catch(() => {});
         return res.status(200).json({ ok: true });
       }
       const users = (await listDocs('sb/users').catch(() => [])).filter(x => !x.deleted);
@@ -285,7 +285,7 @@ Return JSON only: {"subject": "...", "body": "..."}. Subject format like: "2027 
         const link = `${o}/p/${u.slug}?r=${id}`, pixel = `${o}/api/sb?a=px&u=${u.id}&o=${id}&k=${hmac(`px:${u.id}:${id}`, 16)}`;
         const sub = merge(subject, t, u), txt = merge(body, t, u);
         try {
-          await sendPlainEmail(t.email, sub, `${txt}\n\nRecruiting profile and film: ${link}\n\n—\nSent with Scoutbound. To stop recruiting emails from Scoutbound athletes: ${unsubLink(o, t.email)}`, emailHtml(txt, link, pixel, unsubLink(o, t.email), a), replyTo, from);
+          await sendPlainEmail(t.email, sub, `${txt}\n\nRecruiting profile and film: ${link}\n\n—\nSent with AMPED. To stop recruiting emails from AMPED athletes: ${unsubLink(o, t.email)}`, emailHtml(txt, link, pixel, unsubLink(o, t.email), a), replyTo, from);
           out.items.unshift({ id, coachId: t.id, coach: t.name, title: t.title, school: t.school, div: t.div, state: t.state, sport: t.sport, email: t.email, subject: sub, sentAt: Date.now(), status: 'sent', opens: 0, views: 0 });
           sent++;
         } catch (e) { errors.push(t.school); console.error('sb send', e.message); }
@@ -350,7 +350,7 @@ Return JSON only: {"subject": "...", "body": "..."}. Subject format like: "2027 
       if (!b.agree || !b.nil) return res.status(400).json({ error: 'Please confirm the marketing agreement and NIL rules.' });
       u = await saveUser({ ...u, sponsor: { ...ap, status: 'pending', at: Date.now(), guardian: str(b.guardian, 80) } });
       const to = String(process.env.NOTIFY_EMAIL || '').split(/[,\s]+/).find(e => e.includes('@'));
-      if (to) sendPlainEmail(to, `Scoutbound sponsored athlete application: ${u.name}`, `${u.name} (${u.email}) applied to be a sponsored athlete.\n\nInstagram: ${ap.instagram || '-'}\nTikTok: ${ap.tiktok || '-'}\nX: ${ap.x || '-'}\nYouTube: ${ap.youtube || '-'}\nFollowers: ${ap.followers || '-'}\nWhy: ${ap.why || '-'}\n\nApprove or decline: ${o}/admin`, null, null, 'Scoutbound').catch(() => {});
+      if (to) sendPlainEmail(to, `AMPED sponsored athlete application: ${u.name}`, `${u.name} (${u.email}) applied to be a sponsored athlete.\n\nInstagram: ${ap.instagram || '-'}\nTikTok: ${ap.tiktok || '-'}\nX: ${ap.x || '-'}\nYouTube: ${ap.youtube || '-'}\nFollowers: ${ap.followers || '-'}\nWhy: ${ap.why || '-'}\n\nApprove or decline: ${o}/admin`, null, null, 'AMPED Recruiting').catch(() => {});
       return res.status(200).json({ me: publicMe(u) });
     }
     if (b.a === 'track') {
