@@ -38,12 +38,12 @@ function publicProfile(u) {
 }
 
 async function ai(system, user, max = 900) {
-  if (!process.env.ANTHROPIC_API_KEY) throw Object.assign(new Error('AI writing isn\'t set up yet.'), { http: 503 });
+  if (!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY_EMAIL)) throw Object.assign(new Error('AI writing isn\'t set up yet.'), { http: 503 });
   const model = process.env.ASSIST_MODEL || 'claude-sonnet-5-5';
   let r;
   try {
     r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST', headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      method: 'POST', headers: { 'x-api-key': (process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY_EMAIL), 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
       body: JSON.stringify({ model, max_tokens: max, system, messages: [{ role: 'user', content: user }] }),
     });
   } catch (e) {

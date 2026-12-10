@@ -49,7 +49,7 @@ export default async function handler(req, res) {
   const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
   const actor = await getActor(req, b).catch(() => null);
   if (!actor) { await new Promise(r => setTimeout(r, 900)); return res.status(401).json({ error: b.pin ? 'Wrong PIN.' : 'Log in again.' }); }
-  const key = process.env.ANTHROPIC_API_KEY;
+  const key = (process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY_EMAIL);
   if (!key) return res.status(503).json({ error: 'AI photo analysis isn\'t set up yet. Add ANTHROPIC_API_KEY in Vercel → Settings → Environment Variables, then redeploy.' });
 
   const photos = (Array.isArray(b.photos) ? b.photos : []).slice(0, MAX_PHOTOS)
