@@ -9,4 +9,4 @@ window.api = async (a, body = {}) => {
   return j;
 };
 window.toast = (m) => { let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); } t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); };
-window.SPORT = { fb: 'Football', mbb: "Men's basketball", wbb: "Women's basketball", bb: 'Basketball' };
+window.SPORT = { fb: 'Football', mbb: "Men's basketball", wbb: "Women's basketball", bb: 'Basketball', bsb: 'Baseball', sb: 'Softball', msoc: "Men's soccer", wsoc: "Women's soccer", soc: 'Soccer', wvb: "Women's volleyball" };

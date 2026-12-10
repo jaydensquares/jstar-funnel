@@ -22,7 +22,7 @@ const ATH = {
   first: 40, last: 40, sport: 10, position: 60, gradYear: 4, height: 10, weight: 10, school: 80, city: 60, state: 2, gpa: 5, sat: 5, act: 3,
   club: 80, coachName: 80, coachEmail: 120, stats: 1500, bio: 1500, film: 300, film2: 300, film3: 300, twitter: 60, instagram: 60, hudl: 300, maxpreps: 300,
   contactEmail: 120, contactPhone: 30, showPhone: 1, majors: 120, forty: 6, vertical: 6, wingspan: 10, photo: 300,
-  bt: 10, sixty: 6, exitVelo: 6, throwVelo: 6, pitchVelo: 12, popTime: 6, foot: 10,
+  bt: 10, sixty: 6, exitVelo: 6, throwVelo: 6, pitchVelo: 12, popTime: 6, foot: 10, reach: 10, approach: 10, block: 10,
 };
 function cleanAthlete(a = {}) {
   const o = {};
@@ -65,7 +65,7 @@ async function ai(system, user, max = 900) {
   }
   return ((await r.json()).content || []).filter(c => c.type === 'text').map(c => c.text).join('').trim();
 }
-const SPORT_NAME = { fb: 'football', mbb: "men's basketball", wbb: "women's basketball", bsb: 'baseball', sb: 'softball', msoc: "men's soccer", wsoc: "women's soccer" };
+const SPORT_NAME = { fb: 'football', mbb: "men's basketball", wbb: "women's basketball", bsb: 'baseball', sb: 'softball', msoc: "men's soccer", wsoc: "women's soccer", wvb: "women's volleyball" };
 // Reads the AI's draft. Main format is SUBJECT:/BODY: (plain text, so paragraph breaks can't break it).
 // Falls back to JSON, repairing raw line breaks inside strings, in case the model answers in JSON anyway.
 function parseDraft(text) {
@@ -82,7 +82,7 @@ function facts(u) {
   const a = u.athlete || {};
   return [
     `Athlete: ${a.first || ''} ${a.last || ''}`, a.sport && `Sport: ${SPORT_NAME[a.sport]}`, a.position && `Position: ${a.position}`, a.gradYear && `Class of ${a.gradYear}`,
-    a.height && `Height: ${a.height}`, a.weight && `Weight: ${a.weight}`, a.forty && `40-yard dash: ${a.forty}`, a.bt && `Bats/throws: ${a.bt}`, a.sixty && `60-yard dash: ${a.sixty}`, a.exitVelo && `Exit velo: ${a.exitVelo} mph`, a.throwVelo && `Throwing velo: ${a.throwVelo} mph`, a.pitchVelo && `Pitching velo: ${a.pitchVelo}`, a.popTime && `Pop time: ${a.popTime}`, a.foot && `Dominant foot: ${a.foot}`, a.vertical && `Vertical: ${a.vertical}`, a.wingspan && `Wingspan: ${a.wingspan}`,
+    a.height && `Height: ${a.height}`, a.weight && `Weight: ${a.weight}`, a.forty && `40-yard dash: ${a.forty}`, a.bt && `Bats/throws: ${a.bt}`, a.sixty && `60-yard dash: ${a.sixty}`, a.exitVelo && `Exit velo: ${a.exitVelo} mph`, a.throwVelo && `Throwing velo: ${a.throwVelo} mph`, a.pitchVelo && `Pitching velo: ${a.pitchVelo}`, a.popTime && `Pop time: ${a.popTime}`, a.foot && `Dominant foot: ${a.foot}`, a.reach && `Standing reach: ${a.reach}`, a.approach && `Approach jump: ${a.approach}`, a.block && `Block jump: ${a.block}`, a.vertical && `Vertical: ${a.vertical}`, a.wingspan && `Wingspan: ${a.wingspan}`,
     a.school && `High school: ${a.school}${a.city ? `, ${a.city}` : ''}${a.state ? `, ${a.state}` : ''}`, a.club && `Club/AAU/7v7: ${a.club}`,
     a.gpa && `GPA: ${a.gpa}`, a.sat && `SAT: ${a.sat}`, a.act && `ACT: ${a.act}`, a.majors && `Interested in studying: ${a.majors}`,
     a.stats && `Stats/honors: ${a.stats}`, a.bio && `About: ${a.bio}`, a.coachName && `High school coach: ${a.coachName}${a.coachEmail ? ` (${a.coachEmail})` : ''}`,
