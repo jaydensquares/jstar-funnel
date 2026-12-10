@@ -65,6 +65,18 @@ async function ai(system, user, max = 900) {
   return ((await r.json()).content || []).filter(c => c.type === 'text').map(c => c.text).join('').trim();
 }
 const SPORT_NAME = { fb: 'football', mbb: "men's basketball", wbb: "women's basketball", bsb: 'baseball', sb: 'softball', msoc: "men's soccer", wsoc: "women's soccer" };
+// Reads the AI's draft. Main format is SUBJECT:/BODY: (plain text, so paragraph breaks can't break it).
+// Falls back to JSON, repairing raw line breaks inside strings, in case the model answers in JSON anyway.
+function parseDraft(text) {
+  const t = String(text || '').replace(/^```\w*\n?|```$/gm, '').trim();
+  const m = t.match(/SUBJECT:\s*(.+?)\s*\n+\s*BODY:\s*\n?([\s\S]+)/i);
+  if (m) return { subject: m[1].trim(), body: m[2].trim() };
+  const raw = t.match(/\{[\s\S]*\}/)?.[0];
+  if (!raw) return null;
+  for (const s of [raw, raw.replace(/"(?:[^"\\]|\\.)*"/g, x => x.replace(/\r?\n/g, '\\n'))]) { try { const j = JSON.parse(s); if (j?.body) return j; } catch {} }
+  return null;
+}
+
 function facts(u) {
   const a = u.athlete || {};
   return [
@@ -270,9 +282,13 @@ export default async function handler(req, res) {
 - Include the high school coach's name and email as a reference if given.
 - Sign with the athlete's full name, class year, position, and contact email/phone if given.
 - If the parent is writing, write it from the parent in first person about their child.
-Return JSON only: {"subject": "...", "body": "..."}. Subject format like: "2027 QB | John Smith | Dallas, TX | 3.8 GPA".`, facts(u) + (b.tone ? `\nTone: ${str(b.tone, 60)}` : ''));
-      let j = null; try { j = JSON.parse(text.match(/\{[\s\S]*\}/)?.[0] || ''); } catch {}
-      if (!j?.body) return res.status(502).json({ error: 'AI could not write that. Try again.' });
+Subject format like: "2027 QB | John Smith | Dallas, TX | 3.8 GPA".
+Reply in exactly this format and nothing else:
+SUBJECT: <the subject line>
+BODY:
+<the email body>`, facts(u) + (b.tone ? `\nTone: ${str(b.tone, 60)}` : ''));
+      const j = parseDraft(text);
+      if (!j?.body) { console.error('sb draft parse', text.slice(0, 400)); return res.status(502).json({ error: 'AI could not write that. Try again.' }); }
       return res.status(200).json({ subject: str(j.subject, 150), body: str(j.body, 4000) });
     }
     if (b.a === 'send') {
