@@ -206,7 +206,7 @@ export default async function handler(req, res) {
         const status = b.status === 'approved' ? 'approved' : 'declined';
         await saveUser({ ...u, sponsor: { ...u.sponsor, status, decidedAt: Date.now() } });
         const o2 = origin(req);
-        if (status === 'approved') sendPlainEmail(u.email, "You're a AMPED sponsored athlete", `Good news: you're approved as a AMPED sponsored athlete.\n\nYou get every Max feature (3 sports, 50 coach emails a day, AI emails, film breakdowns and full tracking) for $50 a month plus the $200 setup.\n\nStart here: ${o2}/app#account\n\nThe deal: post about AMPED on your socials at least twice a month, tag us, and keep your AMPED profile link in your bio.\n\nAMPED Recruiting`, null, null, 'AMPED Recruiting').catch(() => {});
+        if (status === 'approved') sendPlainEmail(u.email, "You're an AMPED sponsored athlete", `Good news: you're approved as an AMPED sponsored athlete.\n\nYou get every Max feature (3 sports, 50 coach emails a day, AI emails, film breakdowns and full tracking) for $50 a month plus the $200 setup.\n\nStart here: ${o2}/app#account\n\nThe deal: post about AMPED on your socials at least twice a month, tag us, and keep your AMPED profile link in your bio.\n\nAMPED Recruiting`, null, null, 'AMPED Recruiting').catch(() => {});
         return res.status(200).json({ ok: true });
       }
       const users = (await listDocs('sb/users').catch(() => [])).filter(x => !x.deleted);
