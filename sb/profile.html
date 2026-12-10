@@ -38,8 +38,8 @@ body{background:#f3f5fa}
 const SP = { fb: 'Football', mbb: "Men's basketball", wbb: "Women's basketball", bsb: 'Baseball', sb: 'Softball', msoc: "Men's soccer", wsoc: "Women's soccer", wvb: "Women's volleyball" };
 function yt(u) { const m = String(u).match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/); return m ? m[1] : null; }
 (async () => {
-  const slug = location.pathname.split('/')[2] || '', r = new URLSearchParams(location.search).get('r') || '';
-  const res = await fetch(`/api/sb?a=profile&slug=${encodeURIComponent(slug)}${r ? '&r=' + encodeURIComponent(r) : ''}`);
+  const slug = location.pathname.split('/')[2] || '', r = new URLSearchParams(location.search).get('r') || '', av = new URLSearchParams(location.search).get('av') || '';
+  const res = await fetch(`/api/sb?a=profile&slug=${encodeURIComponent(slug)}${r ? '&r=' + encodeURIComponent(r) : ''}${av ? '&av=' + encodeURIComponent(av) : ''}`);
   if (!res.ok) { $('#nf').hidden = false; return; }
   const p = (await res.json()).profile;
   document.title = `${p.name} · ${p.gradYear || ''} ${p.position || ''} · Recruiting profile`;
