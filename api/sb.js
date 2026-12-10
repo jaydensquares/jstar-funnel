@@ -2,7 +2,7 @@
 // POST { a: <action>, ... }   Public GETs: ?a=px (open pixel), ?a=profile, ?a=unsub, ?a=reset
 import { getDoc, putDoc, newId, listDocs } from '../lib/db.js';
 import { sha, sendPlainEmail } from '../lib/auth.js';
-import { stripe } from '../lib/stripe.js';
+import { stripe, stripeReady } from '../lib/sb/stripe.js';
 import { pinMatches } from '../lib/pin.js';
 import { me, cookie, clear, getUser, saveUser, byEmail, bySlug, createUser, checkPassword, hashPassword, isPaid, publicMe, claimSlug, coachRows, bust, mask, search, hmac, today, sentToday, TIERS, PRICE_KEYS, ATH_SPORTS, tierOf, plan, sportsOf } from '../lib/sb/core.js';
 
@@ -322,7 +322,7 @@ Return JSON only: {"subject": "...", "body": "..."}. Subject format like: "2027 
       if (!ap.instagram && !ap.tiktok && !ap.x && !ap.youtube) return res.status(400).json({ error: 'Add at least one social account.' });
       if (!b.agree || !b.nil) return res.status(400).json({ error: 'Please confirm the marketing agreement and NIL rules.' });
       u = await saveUser({ ...u, sponsor: { ...ap, status: 'pending', at: Date.now(), guardian: str(b.guardian, 80) } });
-      const to = String(process.env.NOTIFY_EMAIL || '').split(/[,\s]+/).find(e => e.includes('@'));
+      const to = String(process.env.AMPED_NOTIFY_EMAIL || '').split(/[,\s]+/).find(e => e.includes('@'));
       if (to) sendPlainEmail(to, `Amped Recruiting sponsored athlete application: ${u.name}`, `${u.name} (${u.email}) applied to be a sponsored athlete.\n\nInstagram: ${ap.instagram || '-'}\nTikTok: ${ap.tiktok || '-'}\nX: ${ap.x || '-'}\nYouTube: ${ap.youtube || '-'}\nFollowers: ${ap.followers || '-'}\nWhy: ${ap.why || '-'}\n\nApprove or decline: ${o}/admin`, null, null, 'Amped Recruiting').catch(() => {});
       return res.status(200).json({ me: publicMe(u) });
     }
@@ -335,7 +335,7 @@ Return JSON only: {"subject": "...", "body": "..."}. Subject format like: "2027 
       return res.status(200).json({ ok: true, item: it });
     }
     if (b.a === 'checkout' || b.a === 'portal') {
-      if (!process.env.STRIPE_SECRET_KEY) return res.status(503).json({ error: 'Payments aren’t set up yet.' });
+      if (!stripeReady()) return res.status(503).json({ error: 'Payments aren’t set up yet.' });
       if (!u.stripeCustomerId) {
         const cu = await stripe('POST', 'customers', { email: u.email, name: u.name, 'metadata[app]': 'sb', 'metadata[sbuid]': u.id });
         u = await saveUser({ ...u, stripeCustomerId: cu.id });
