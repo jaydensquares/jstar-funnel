@@ -5,7 +5,7 @@ import { sha, sendPlainEmail } from '../lib/auth.js';
 import { stripe, stripeReady } from '../lib/sb/stripe.js';
 import { refCoupon, REF_CAP } from '../lib/sb/billing.js';
 import { savePhoto, readPhoto, deletePhotos } from '../lib/sb/photo.js';
-import { pinMatches } from '../lib/pin.js';
+import { ampedPinMatches as pinMatches } from '../lib/sb/pin.js';
 import { me, cookie, clear, getUser, saveUser, byEmail, bySlug, createUser, checkPassword, hashPassword, isPaid, publicMe, claimSlug, coachRows, bust, mask, search, hmac, today, sentToday, TIERS, PRICE_KEYS, refCodeFor, byRef, REF_CREDIT, ATH_SPORTS, tierOf, plan, sportsOf, dailyOf, onTrial, TRIAL_DAILY } from '../lib/sb/core.js';
 
 export const maxDuration = 60;
