@@ -322,7 +322,7 @@ Return JSON only: {"subject": "...", "body": "..."}. Subject format like: "2027 
       if (!ap.instagram && !ap.tiktok && !ap.x && !ap.youtube) return res.status(400).json({ error: 'Add at least one social account.' });
       if (!b.agree || !b.nil) return res.status(400).json({ error: 'Please confirm the marketing agreement and NIL rules.' });
       u = await saveUser({ ...u, sponsor: { ...ap, status: 'pending', at: Date.now(), guardian: str(b.guardian, 80) } });
-      const to = String(process.env.NOTIFY_EMAIL || '').split(/[,\s]+/).find(e => e.includes('@'));
+      const to = String(process.env.AMPED_NOTIFY_EMAIL || '').split(/[,\s]+/).find(e => e.includes('@'));
       if (to) sendPlainEmail(to, `Amped Recruiting sponsored athlete application: ${u.name}`, `${u.name} (${u.email}) applied to be a sponsored athlete.\n\nInstagram: ${ap.instagram || '-'}\nTikTok: ${ap.tiktok || '-'}\nX: ${ap.x || '-'}\nYouTube: ${ap.youtube || '-'}\nFollowers: ${ap.followers || '-'}\nWhy: ${ap.why || '-'}\n\nApprove or decline: ${o}/admin`, null, null, 'Amped Recruiting').catch(() => {});
       return res.status(200).json({ me: publicMe(u) });
     }
