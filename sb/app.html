@@ -294,10 +294,10 @@ async function renderReferral() {
   try {
     const r = await api('referral');
     $('#ref').innerHTML = `${r.discount ? `<p style="margin:0 0 12px"><b>Referral discount:</b> $${r.credit} off your first payment, applied at checkout.</p>` : ''}
-      <p class="muted" style="margin:0 0 12px;font-size:14px">Share your code. Your friend gets $${r.credit} off their first payment, and you get $${r.credit} off your next payment when they pay.</p>
+      <p class="muted" style="margin:0 0 12px;font-size:14px">Share your code. Your friend gets $${r.credit} off their first payment, and you earn $${r.credit} in credit when they pay. Credit covers up to ${r.cap}% of each monthly bill; the rest carries over.</p>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><span style="font:700 22px/1 'Barlow Condensed',sans-serif;letter-spacing:2px">${esc(r.code)}</span><button class="btn sm" id="refCopy">Copy link</button></div>
       <div class="hint" style="word-break:break-all">${esc(r.link)}</div>
-      <p class="muted" style="margin:12px 0 0;font-size:13px">${r.count ? `${r.count} friend${r.count > 1 ? 's' : ''} joined · $${r.count * r.credit} earned` : 'No referrals yet.'}</p>`;
+      <p class="muted" style="margin:12px 0 0;font-size:13px">${r.count ? `${r.count} friend${r.count > 1 ? 's' : ''} joined · $${r.count * r.credit} earned · $${r.bank.toFixed(r.bank % 1 ? 2 : 0)} credit left` : 'No referrals yet.'}</p>`;
     $('#refCopy').onclick = async () => { try { await navigator.clipboard.writeText(r.link); toast('Link copied'); } catch { prompt('Copy your link', r.link); } };
   } catch (e) { $('#ref').innerHTML = `<p class="muted" style="margin:0">${esc(e.message)}</p>`; }
 }

@@ -3,7 +3,7 @@
 import { getDoc, putDoc, newId, listDocs } from '../lib/db.js';
 import { sha, sendPlainEmail } from '../lib/auth.js';
 import { stripe, stripeReady } from '../lib/sb/stripe.js';
-import { refCoupon } from '../lib/sb/billing.js';
+import { refCoupon, REF_CAP } from '../lib/sb/billing.js';
 import { pinMatches } from '../lib/pin.js';
 import { me, cookie, clear, getUser, saveUser, byEmail, bySlug, createUser, checkPassword, hashPassword, isPaid, publicMe, claimSlug, coachRows, bust, mask, search, hmac, today, sentToday, TIERS, PRICE_KEYS, refCodeFor, byRef, REF_CREDIT, ATH_SPORTS, tierOf, plan, sportsOf } from '../lib/sb/core.js';
 
@@ -229,7 +229,7 @@ export default async function handler(req, res) {
 
     if (b.a === 'referral') {
       u = await refCodeFor(u);
-      return res.status(200).json({ code: u.refCode, link: `${o}/?ref=${u.refCode}`, count: u.refCount || 0, credit: REF_CREDIT, discount: !!(u.referredBy && !u.paidUntil) });
+      return res.status(200).json({ code: u.refCode, link: `${o}/?ref=${u.refCode}`, count: u.refCount || 0, credit: REF_CREDIT, bank: (u.refBank || 0) / 100, cap: Math.round(REF_CAP * 100), discount: !!(u.referredBy && !u.paidUntil) });
     }
     if (b.a === 'me') {
       const c = await coachRows();
