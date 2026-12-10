@@ -3,8 +3,9 @@
 import { getDoc, putDoc, newId, listDocs } from '../lib/db.js';
 import { sha, sendPlainEmail } from '../lib/auth.js';
 import { stripe, stripeReady } from '../lib/sb/stripe.js';
+import { refCoupon } from '../lib/sb/billing.js';
 import { pinMatches } from '../lib/pin.js';
-import { me, cookie, clear, getUser, saveUser, byEmail, bySlug, createUser, checkPassword, hashPassword, isPaid, publicMe, claimSlug, coachRows, bust, mask, search, hmac, today, sentToday, TIERS, PRICE_KEYS, ATH_SPORTS, tierOf, plan, sportsOf } from '../lib/sb/core.js';
+import { me, cookie, clear, getUser, saveUser, byEmail, bySlug, createUser, checkPassword, hashPassword, isPaid, publicMe, claimSlug, coachRows, bust, mask, search, hmac, today, sentToday, TIERS, PRICE_KEYS, refCodeFor, byRef, REF_CREDIT, ATH_SPORTS, tierOf, plan, sportsOf } from '../lib/sb/core.js';
 
 export const maxDuration = 60;
 const str = (v, n = 200) => String(v ?? '').trim().slice(0, n);
@@ -163,7 +164,10 @@ export default async function handler(req, res) {
       if (!name) return res.status(400).json({ error: 'Enter your name.' });
       if (!b.agree) return res.status(400).json({ error: 'Please accept the terms.' });
       if (await byEmail(email)) return res.status(409).json({ error: 'That email already has an account. Log in instead.' });
+      const referrer = str(b.ref, 20) ? await byRef(b.ref) : null;
+      if (str(b.ref, 20) && !referrer) return res.status(400).json({ error: 'That referral code isn’t valid. Check it or leave it blank.' });
       const u = await createUser({ email, password: pw, name, role: b.role });
+      if (referrer) u.referredBy = referrer.id;
       if (u.role === 'athlete') { const [first, ...rest] = name.split(' '); u.athlete = { first, last: rest.join(' ') }; }
       u.athlete.sport = ATH_SPORTS.includes(b.sport) ? b.sport : undefined;
       await saveUser(u);
@@ -223,6 +227,10 @@ export default async function handler(req, res) {
     let u = await me(req);
     if (!u) return res.status(401).json({ error: 'Log in first.' });
 
+    if (b.a === 'referral') {
+      u = await refCodeFor(u);
+      return res.status(200).json({ code: u.refCode, link: `${o}/?ref=${u.refCode}`, count: u.refCount || 0, credit: REF_CREDIT, discount: !!(u.referredBy && !u.paidUntil) });
+    }
     if (b.a === 'me') {
       const c = await coachRows();
       return res.status(200).json({ me: publicMe(u), db: { coaches: c.rows.length, updatedAt: c.updatedAt } });
@@ -365,6 +373,8 @@ Return JSON only: {"subject": "...", "body": "..."}. Subject format like: "2027 
         success_url: `${o}/app?paid=1#coaches`, cancel_url: `${o}/app#account`, client_reference_id: u.id, allow_promotion_codes: 'true',
         'metadata[app]': 'sb', 'metadata[sbuid]': u.id, 'metadata[tier]': tier, 'subscription_data[metadata][app]': 'sb', 'subscription_data[metadata][sbuid]': u.id, 'subscription_data[metadata][tier]': tier,
       };
+      // Referred friend's first payment: $25 off (Stripe allows a coupon or promo codes, not both)
+      if (u.referredBy && !u.paidUntil) { params['discounts[0][coupon]'] = await refCoupon(); delete params.allow_promotion_codes; }
       if (TIERS[tier].setup && setup && !u.setupPaid) { params['line_items[1][price]'] = setup; params['line_items[1][quantity]'] = '1'; }
       const s = await stripe('POST', 'checkout/sessions', params);
       return res.status(200).json({ url: s.url });

@@ -7,12 +7,14 @@
 <div class="field"><label>Sport</label><select name="sport"><option value="fb">Football</option><option value="mbb">Men's basketball</option><option value="wbb">Women's basketball</option><option value="bsb">Baseball</option><option value="sb">Softball</option><option value="msoc">Men's soccer</option><option value="wsoc">Women's soccer</option></select></div>
 <div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" required></div>
 <div class="field"><label>Password</label><input name="password" type="password" autocomplete="new-password" minlength="8" required><div class="hint">At least 8 characters.</div></div>
+<div class="field"><label>Referral code <span class="muted" style="font-weight:400">(optional)</span></label><input name="ref" autocomplete="off" maxlength="12" style="text-transform:uppercase"><div class="hint" id="refHint">Got a code from a friend? You get $25 off your first payment.</div></div>
 <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:13px"><input type="checkbox" name="agree" style="width:auto;margin-top:3px" required><span>I agree to the <a href="/terms" target="_blank">Terms</a> and <a href="/privacy" target="_blank">Privacy Policy</a>. If the athlete is under 18, a parent or guardian is creating or approving this account.</span></label>
 <div class="err" id="err"></div><button class="btn" style="width:100%">Create account</button></form>
 <p class="muted" style="text-align:center;font-size:14px;margin:16px 0 0">Have an account? <a href="/login">Log in</a></p></div></div>
 <script>
 let role='athlete';
+try{const q=new URLSearchParams(location.search).get('ref');if(q&&/^[A-Za-z0-9]{4,12}$/.test(q))localStorage.setItem('ampRef',q.toUpperCase());const r=localStorage.getItem('ampRef');if(r){$('#f').ref.value=r;$('#refHint').textContent='Code applied: $25 off your first payment.';}}catch{}
 $$('#role button').forEach(b=>b.onclick=()=>{$$('#role button').forEach(x=>x.classList.toggle('on',x===b));role=b.dataset.v;$('#nameL').textContent=role==='parent'?"Your full name (parent)":"Your full name";});
 $('#f').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));$('#err').textContent='';const btn=e.target.querySelector('.btn');btn.disabled=true;
-try{await api('signup',{...d,agree:!!d.agree,role});location.href='/app#profile';}catch(x){$('#err').textContent=x.message;btn.disabled=false;}};
+try{await api('signup',{...d,ref:(d.ref||'').trim().toUpperCase(),agree:!!d.agree,role});try{localStorage.removeItem('ampRef');}catch{}location.href='/app#profile';}catch(x){$('#err').textContent=x.message;btn.disabled=false;}};
 </script></body></html>

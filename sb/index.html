@@ -135,6 +135,7 @@ footer{padding:36px 0;color:var(--mute);font-size:13px;border-top:1px solid var(
 
 <footer><div class="wrap"><span>© <span id="yr"></span> Amped Recruiting</span><span><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/login">Log in</a></span></div></footer>
 <script>
+try { const r = new URLSearchParams(location.search).get('ref'); if (r && /^[A-Za-z0-9]{4,12}$/.test(r)) localStorage.setItem('ampRef', r.toUpperCase()); } catch {}
 document.getElementById('yr').textContent = new Date().getFullYear();
 fetch('/api/sb-scrape').then(r => r.json()).then(j => { const n = Object.values(j.divisions || {}).reduce((a, d) => a + Object.entries(d).filter(([k]) => !['schools', 'sites', 'checked', 'withCoaches'].includes(k)).reduce((x, [, v]) => x + v, 0), 0); if (n > 1000) document.getElementById('fCoaches').textContent = (Math.floor(n / 100) * 100).toLocaleString() + '+'; }).catch(() => {});
 </script>
