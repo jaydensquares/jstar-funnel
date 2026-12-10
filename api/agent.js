@@ -173,7 +173,7 @@ export default async function handler(req, res) {
   const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
   const actor = await getActor(req, {}).catch(() => null);
   if (!actor || actor.owner) return res.status(401).json({ error: 'Log in again.' });
-  if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: 'The AI assistant isn\'t set up yet.' });
+  if (!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY_EMAIL)) return res.status(503).json({ error: 'The AI assistant isn\'t set up yet.' });
 
   // Conversation from the browser: text turns only, most recent last
   const msgs = (Array.isArray(b.messages) ? b.messages : []).slice(-20)
@@ -190,7 +190,7 @@ export default async function handler(req, res) {
     for (let step = 0; step < MAX_STEPS; step++) {
       const r = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
-        headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+        headers: { 'x-api-key': (process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY_EMAIL), 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
         body: JSON.stringify({ model: MODEL(), max_tokens: 1500, system: [{ type: 'text', text: system(actor), cache_control: { type: 'ephemeral' } }],
           tools: TOOLS.map((t, i) => i === TOOLS.length - 1 ? { ...t, cache_control: { type: 'ephemeral' } } : t), messages: convo }),
       });

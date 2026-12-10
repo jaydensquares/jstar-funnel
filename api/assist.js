@@ -37,9 +37,9 @@ const RULES = `You write for a real estate investor (a cash buyer / wholesaler) 
 - Say who is writing (first name and company) in a first message.`;
 
 async function ask(system, user, maxTokens = 700) {
-  if (!process.env.ANTHROPIC_API_KEY) throw Object.assign(new Error('JStar AI is not set up yet.'), { code: 503 });
+  if (!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY_EMAIL)) throw Object.assign(new Error('JStar AI is not set up yet.'), { code: 503 });
   const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST', headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    method: 'POST', headers: { 'x-api-key': (process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY_EMAIL), 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({ model: MODEL(), max_tokens: maxTokens, system, messages: [{ role: 'user', content: user }] }),
   });
   if (!r.ok) { console.error('assist anthropic', r.status, (await r.text()).slice(0, 300)); throw new Error('model'); }
