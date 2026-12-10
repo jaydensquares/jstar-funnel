@@ -39,11 +39,28 @@ function publicProfile(u) {
 
 async function ai(system, user, max = 900) {
   if (!process.env.ANTHROPIC_API_KEY) throw Object.assign(new Error('AI writing isn\'t set up yet.'), { http: 503 });
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST', headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: process.env.ASSIST_MODEL || 'claude-sonnet-5-5', max_tokens: max, system, messages: [{ role: 'user', content: user }] }),
-  });
-  if (!r.ok) { console.error('sb ai', r.status, (await r.text()).slice(0, 200)); throw new Error('AI is busy. Try again.'); }
+  const model = process.env.ASSIST_MODEL || 'claude-sonnet-5-5';
+  let r;
+  try {
+    r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model, max_tokens: max, system, messages: [{ role: 'user', content: user }] }),
+    });
+  } catch (e) {
+    console.error('sb ai network', e.message);
+    throw Object.assign(new Error('Couldn\'t reach the AI. Try again in a minute.'), { http: 502 });
+  }
+  if (!r.ok) {
+    const txt = (await r.text()).slice(0, 500);
+    console.error('sb ai', r.status, 'model=' + model, txt);
+    // Say what actually went wrong so testers can report it (code in brackets).
+    const msg = r.status === 401 || r.status === 403 ? 'AI writing is down: the AI key was rejected.'
+      : /credit balance/i.test(txt) ? 'AI writing is down: the AI account is out of credits.'
+      : r.status === 404 || /model/i.test(txt) ? 'AI writing is down: the AI model setting is wrong.'
+      : r.status === 429 || r.status === 529 || r.status >= 500 ? 'AI is busy. Try again in a minute.'
+      : 'AI writing failed.';
+    throw Object.assign(new Error(`${msg} [AI ${r.status}]`), { http: 502 });
+  }
   return ((await r.json()).content || []).filter(c => c.type === 'text').map(c => c.text).join('').trim();
 }
 const SPORT_NAME = { fb: 'football', mbb: "men's basketball", wbb: "women's basketball", bsb: 'baseball', sb: 'softball', msoc: "men's soccer", wsoc: "women's soccer" };
