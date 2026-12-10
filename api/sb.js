@@ -78,6 +78,13 @@ function parseDraft(text) {
   return null;
 }
 
+// Admin "View profile" links: signed for 12 hours so the admin can open hidden profiles; never counted as coach views
+const adminViewUrl = slug => { const exp = Date.now() + 12 * 3600e3; return `/p/${encodeURIComponent(slug)}?av=${exp}.${hmac(`view:${slug}:${exp}`)}`; };
+function okAdminView(slug, av) {
+  const [exp, sig] = String(av || '').split('.');
+  return !!slug && Number(exp) > Date.now() && !!sig && sig === hmac(`view:${slug}:${exp}`);
+}
+
 function facts(u) {
   const a = u.athlete || {};
   return [
@@ -141,8 +148,9 @@ export default async function handler(req, res) {
       }
       if (q.a === 'profile') {
         const u = await bySlug(str(q.slug, 40));
-        if (!u || u.athlete?.hidden) return res.status(404).json({ error: 'Profile not found.' });
-        if (q.r && /^[a-z0-9]{6,32}$/.test(q.r)) {
+        const adminView = okAdminView(str(q.slug, 40), q.av);
+        if (!u || (u.athlete?.hidden && !adminView)) return res.status(404).json({ error: 'Profile not found.' });
+        if (q.r && !adminView && /^[a-z0-9]{6,32}$/.test(q.r)) {
           const d = await getOut(u.id); const it = d.items.find(i => i.id === q.r);
           if (it) { it.views = (it.views || 0) + 1; it.lastView = Date.now(); if (['sent', 'opened'].includes(it.status)) it.status = 'viewed'; await putDoc(outKey(u.id), d, { keep: 2 }); }
         }
@@ -240,7 +248,7 @@ export default async function handler(req, res) {
       }
       const users = (await listDocs('sb/users').catch(() => [])).filter(x => !x.deleted);
       const bySport = {}; for (const r of c.rows) bySport[`${r.div} ${r.sport}`] = (bySport[`${r.div} ${r.sport}`] || 0) + 1;
-      return res.status(200).json({ coaches: c.rows.length, schools: c.schools, updatedAt: c.updatedAt, bySport, users: users.map(u => ({ email: u.email, name: u.name, role: u.role, paid: isPaid(u), tier: tierOf(u), comp: !!u.comp, createdAt: u.createdAt, athlete: [u.athlete?.first, u.athlete?.last].filter(Boolean).join(' '), sport: u.athlete?.sport, sponsor: u.sponsor || null })).sort((x, y) => y.createdAt - x.createdAt) });
+      return res.status(200).json({ coaches: c.rows.length, schools: c.schools, updatedAt: c.updatedAt, bySport, users: users.map(u => ({ email: u.email, name: u.name, role: u.role, paid: isPaid(u), tier: tierOf(u), comp: !!u.comp, createdAt: u.createdAt, athlete: [u.athlete?.first, u.athlete?.last].filter(Boolean).join(' '), sport: u.athlete?.sport, sponsor: u.sponsor || null, hidden: !!u.athlete?.hidden, view: u.slug ? adminViewUrl(u.slug) : null })).sort((x, y) => y.createdAt - x.createdAt) });
     }
 
     /* ── Signed in ── */
