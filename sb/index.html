@@ -59,13 +59,7 @@ h2.big{font:800 clamp(34px,4.4vw,52px)/1 var(--disp);text-transform:uppercase;ma
 .faq{max-width:780px}.faq details{border-bottom:1px solid var(--line);padding:18px 0}.faq summary{font-weight:600;cursor:pointer;font-size:16px}.faq p{color:var(--ink2);margin:10px 0 0}
 footer{padding:36px 0;color:var(--mute);font-size:13px;border-top:1px solid var(--line)}footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}footer a{color:var(--mute)}
 @media(max-width:480px){header nav a[href="/login"]{display:none}}
-@media(max-width:900px){.tiers{grid-template-columns:1fr}.spons{flex-direction:column;align-items:flex-start}header nav{gap:14px}.logo{font-size:20px}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.facts b{font-size:28px}.facts span{font-size:12px}.hero .wrap,.split,.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.tier{position:relative;background:#fff;color:var(--ink);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:10px}.tier.pick{box-shadow:0 0 0 3px var(--lime)}
-.tier h3{font:800 28px var(--disp);text-transform:uppercase;margin:0}.amt2{font:800 56px/1 var(--disp)}.amt2 small{font-size:20px;color:var(--mute)}.setup{font-size:13px;color:var(--mute)}
-.tier ul{list-style:none;padding:0;margin:4px 0 8px;flex:1}.tier li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.tier li:before{content:'✓';color:var(--lime);font-weight:800;margin-right:8px}.tier li.no{color:#aab2c3}.tier li.no:before{content:'✕';color:#cfd6e4}
-.tag2{position:absolute;top:-12px;left:24px;background:var(--lime);color:#fff;font:700 12px var(--body);padding:3px 10px;border-radius:99px}
-.spons{margin-top:18px;display:flex;justify-content:space-between;align-items:center;gap:20px;border:1px dashed #4a5f93;border-radius:14px;padding:18px 22px}.spons p{margin:4px 0 0;color:#cdd6ea;max-width:760px}
-.price .box{grid-template-columns:1fr}.hero{padding-top:44px}header nav a.hide{display:none}.shot{display:none}.split{gap:28px}.facts{margin-bottom:44px}}
+@media(max-width:900px){.cmp{font-size:13.5px;min-width:560px}.cmp th,.cmp td{padding:10px}.tiers{grid-template-columns:1fr}.spons{flex-direction:column;align-items:flex-start}header nav{gap:14px}.logo{font-size:20px}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.facts b{font-size:28px}.facts span{font-size:12px}.hero .wrap,.split,.price .box{grid-template-columns:1fr}.hero{padding-top:44px}header nav a.hide{display:none}.shot{display:none}.split{gap:28px}.facts{margin-bottom:44px}}
 </style>
 </head><body>
 <header><div class="wrap"><a class="logo" href="/"><i></i><span>Amped<b>Recruiting</b></span></a>
@@ -114,13 +108,13 @@ footer{padding:36px 0;color:var(--mute);font-size:13px;border-top:1px solid var(
 
 <section style="background:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
   <div class="kicker">Compare</div><h2 class="big">Same reach. A fraction of the price.</h2>
-  <table class="cmp"><tr><th></th><th>Amped Recruiting</th><th>Big recruiting services</th><th>Doing it yourself</th></tr>
+  <div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="cmp"><tr><th></th><th>Amped Recruiting</th><th>Big recruiting services</th><th>Doing it yourself</th></tr>
   <tr><td>Cost</td><td>From $50 / month</td><td>Often several thousand dollars</td><td>Free, but weeks of work</td></tr>
   <tr><td>Coach emails (D1, D2, D3, NAIA)</td><td>Football, basketball, baseball, softball, soccer</td><td>Yes</td><td>Look up each school by hand</td></tr>
   <tr><td>Who opened, who watched film</td><td>Yes</td><td>Varies by package</td><td>No</td></tr>
   <tr><td>AI writes your emails</td><td>Yes</td><td>No</td><td>No</td></tr>
   <tr><td>AI film breakdowns</td><td>Up to 20 a month</td><td>No</td><td>No</td></tr>
-  <tr><td>Sales calls to upgrade</td><td>None</td><td>Common</td><td>None</td></tr></table>
+  <tr><td>Sales calls to upgrade</td><td>None</td><td>Common</td><td>None</td></tr></table></div>
 </div></section>
 
 <section class="price" id="pricing"><div class="wrap">
