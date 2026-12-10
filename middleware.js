@@ -1,13 +1,13 @@
 // Custom domains: when a request comes in on a customer's own domain, show their funnel.
 // jstaracquire.com, *.vercel.app and localhost are left alone.
-// Scoutbound (the recruiting app) runs on its own domains from the /sb folder.
+// Amped Recruiting (the recruiting app, formerly Scoutbound) runs on its own domains from the /sb folder.
 import { rewrite } from '@vercel/functions';
 
 export const config = { matcher: ['/', '/privacy', '/terms', '/privacy.html', '/terms.html', '/login', '/signup', '/app', '/admin', '/reset', '/pricing', '/bot', '/p/:path*', '/index.html', '/login.html', '/signup.html', '/app.html', '/admin.html'] };
 
 const OWN = /(^|\.)jstaracquire\.com$|\.vercel\.app$|^localhost$|^127\.0\.0\.1$/i;
 const PLATFORM = /(^|\.)getjstarpro\.com$/i; // JStar Pro's own domain
-const SB = /(^|\.)(getscoutbound\.com|scoutbound\.vercel\.app)$|^scoutbound\.getjstarpro\.com$|^sb\.localhost$/i;
+const SB = /(^|\.)(ampedrecruiting\.com|getscoutbound\.com|scoutbound\.vercel\.app)$|^scoutbound\.getjstarpro\.com$|^sb\.localhost$/i;
 const SB_PAGES = { '': 'index', index: 'index', login: 'login', signup: 'signup', app: 'app', admin: 'admin', reset: 'reset', privacy: 'privacy', terms: 'terms', pricing: 'index', bot: 'bot' };
 
 export default function middleware(request) {

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Scoutbound</title>
+<title>Amped Recruiting</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="/sb/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/sb/sb.css"><script src="/sb/sb.js"></script><script src="/sb/tour.js"></script>
 <style>
@@ -55,7 +55,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px}
 @media(max-width:900px){.layout,.formcols{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.tabs a{padding:8px 7px}.who{display:none}.top .wrap{gap:12px}}
 </style>
 </head><body>
-<div class="top"><div class="wrap"><a class="logo" href="/app" style="color:#fff"><i></i><span>Scout<b>bound</b></span></a>
+<div class="top"><div class="wrap"><a class="logo" href="/app" style="color:#fff"><i></i><span>Amped<b>Recruiting</b></span></a>
 <nav class="tabs"><a href="#profile" data-t="profile">Profile</a><a href="#film" data-t="film">Film room</a><a href="#coaches" data-t="coaches">Coaches</a><a href="#outreach" data-t="outreach">Tracker</a><a href="#account" data-t="account">Account</a></nav><button class="btn ghost sm" id="tourBtn" style="color:#fff;border-color:#3c4a6b">Take the tour</button><span class="who" id="who"></span></div></div>
 <main><div class="wrap">
 
@@ -392,14 +392,14 @@ function renderAccount() {
   $('#sportPick').onchange = e => { const on = $$('#sportPick input:checked'); if (on.length > max) { e.target.checked = false; toast(`${ME.plan.name} covers ${max} sport${max > 1 ? 's' : ''}`); } };
   // sponsored
   const sp = ME.sponsor, sT = T.sponsored;
-  $('#sponsor').innerHTML = cur === 'sponsored' ? `<p style="margin:0"><b>You're a sponsored athlete.</b> Keep posting about Scoutbound at least twice a month and keep your profile link in your bio.</p>`
+  $('#sponsor').innerHTML = cur === 'sponsored' ? `<p style="margin:0"><b>You're a sponsored athlete.</b> Keep posting about Amped Recruiting at least twice a month and keep your profile link in your bio.</p>`
     : sp?.status === 'approved' ? `<p style="margin-top:0"><b>You're approved.</b> Full Max access for $${sT.price}/month + $${sT.setup} setup.</p><button class="btn" data-tier="sponsored">Start sponsored plan</button>`
     : sp?.status === 'pending' ? `<p style="margin:0"><b>Application received.</b> We'll email you once it's reviewed.</p>`
-    : `<p style="margin-top:0;font-size:14px">Every Max feature for the Starter price ($${sT.price}/month + $${sT.setup} setup). In return you promote Scoutbound: <b>at least 2 posts a month</b> that mention and tag Scoutbound, and your Scoutbound profile link in your bio. ${sp?.status === 'declined' ? '<br><span class="muted">Your last application wasn’t approved. You can apply again.</span>' : ''}</p>
+    : `<p style="margin-top:0;font-size:14px">Every Max feature for the Starter price ($${sT.price}/month + $${sT.setup} setup). In return you promote Amped Recruiting: <b>at least 2 posts a month</b> that mention and tag Amped Recruiting, and your Amped Recruiting profile link in your bio. ${sp?.status === 'declined' ? '<br><span class="muted">Your last application wasn’t approved. You can apply again.</span>' : ''}</p>
       <form id="spf" onsubmit="return false"><div class="grid2"><div class="field"><label>Instagram</label><input name="instagram" placeholder="@handle"></div><div class="field"><label>TikTok</label><input name="tiktok" placeholder="@handle"></div><div class="field"><label>X / Twitter</label><input name="x" placeholder="@handle"></div><div class="field"><label>Total followers</label><input name="followers" placeholder="2,500"></div></div>
-      <div class="field"><label>Why you?</label><textarea name="why" style="min-height:70px" placeholder="Your sport, your following, how you'd post about Scoutbound"></textarea></div>
+      <div class="field"><label>Why you?</label><textarea name="why" style="min-height:70px" placeholder="Your sport, your following, how you'd post about Amped Recruiting"></textarea></div>
       <div class="field"><label>Parent / guardian name <span class="muted">(if under 18)</span></label><input name="guardian"></div>
-      <label style="display:flex;gap:8px;font-weight:400;font-size:13px;margin-bottom:8px"><input type="checkbox" name="agree" style="width:auto;margin-top:3px"><span>I agree to post about Scoutbound at least twice a month and keep my profile link in my bio. If I stop, my plan moves to Starter features. If I'm under 18, my parent or guardian agrees too.</span></label>
+      <label style="display:flex;gap:8px;font-weight:400;font-size:13px;margin-bottom:8px"><input type="checkbox" name="agree" style="width:auto;margin-top:3px"><span>I agree to post about Amped Recruiting at least twice a month and keep my profile link in my bio. If I stop, my plan moves to Starter features. If I'm under 18, my parent or guardian agrees too.</span></label>
       <label style="display:flex;gap:8px;font-weight:400;font-size:13px;margin-bottom:10px"><input type="checkbox" name="nil" style="width:auto;margin-top:3px"><span>I checked that a promotion deal like this is allowed under my state high school association's NIL rules (or my college's rules).</span></label>
       <button class="btn" id="spGo">Apply</button></form>`;
   $$('#sponsor [data-tier]').forEach(b => b.onclick = () => choose(b.dataset.tier));
