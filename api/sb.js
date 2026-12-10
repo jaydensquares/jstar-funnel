@@ -90,7 +90,7 @@ export async function ownerAccount() {
   if (!u.comp) u = await saveUser({ ...u, comp: true });
   return u;
 }
-export const ownerLink = () => { const x = Date.now() + 5 * 6e4; return `${process.env.SB_PUBLIC_URL || 'https://scoutbound.getjstarpro.com'}/api/sb?a=owner&x=${x}&k=${hmac('own:' + x, 32)}`; };
+export const ownerLink = () => { const x = Date.now() + 5 * 6e4; return `${process.env.SB_PUBLIC_URL || 'https://ampedrecruiting.com'}/api/sb?a=owner&x=${x}&k=${hmac('own:' + x, 32)}`; };
 
 async function sendReset(u, o) {
   const exp = Date.now() + 36e5, k = hmac(`r:${u.id}:${exp}:${u.pw}`, 32);
