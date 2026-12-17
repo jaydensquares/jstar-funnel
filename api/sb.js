@@ -234,6 +234,16 @@ export default async function handler(req, res) {
         return res.status(200).json({ csv, n: rows.length });
       }
       if (b.a === 'adminOwner') { await ownerAccount(); res.setHeader('Set-Cookie', cookie((await ownerAccount()).id)); return res.status(200).json({ url: '/app' }); }
+      if (b.a === 'adminDataExport') { // one-time move of all Amped data to another store
+        const { buildPart } = await import('../lib/sb/export.js');
+        const r = await buildPart(await import('@vercel/blob'), Math.max(0, Number(b.part) || 0));
+        res.setHeader('X-Parts', String(r.parts)); res.setHeader('X-Files', String(r.files));
+        if (!r.zip) return res.status(404).json({ error: 'No such part.', parts: r.parts });
+        console.log('sb data export part', b.part, 'of', r.parts, r.inPart, 'files');
+        res.setHeader('Content-Type', 'application/zip');
+        res.setHeader('Content-Disposition', `attachment; filename="amped-export-part${(Number(b.part) || 0) + 1}.zip"`);
+        return res.status(200).send(r.zip);
+      }
       if (b.a === 'adminComp') {
         const u = await byEmail(str(b.email, 120)); if (!u) return res.status(404).json({ error: 'No account with that email.' });
         await saveUser({ ...u, comp: !!b.on, compTier: TIERS[b.tier] ? b.tier : 'max' }); return res.status(200).json({ ok: true });
